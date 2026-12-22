@@ -3,10 +3,11 @@ import {defaultCatalog,accountTypeLabels,seedOpening,currencyOf,type Catalog} fr
 import {currencies,nativeMoney,type Currency} from "./currency.ts";
 import type {Item} from "./movement-detail.ts";
 import type {LoanMeta} from "./loans.ts";
+import type {VehicleExpense} from "./vehicles.ts";
 import type {AssetMeta} from "./assets.ts";
 import type {CardMeta} from "./cards.ts";
 // E01 fixtures only. Amounts in cents of PEN; not a production ledger.
-export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[]; legs?: Leg[]; items?:Item[]; card?:CardMeta; loan?:LoanMeta; asset?:AssetMeta };
+export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[]; legs?: Leg[]; items?:Item[]; card?:CardMeta; loan?:LoanMeta; asset?:AssetMeta; vehicle?:VehicleExpense };
 export const movements: DemoMovement[] = [
   { id: "m1", date: "2026-12-21", label: "Jornada de taxi", category: "Trabajo", account: "Efectivo", amount: 24500 },
   { id: "m2", date: "2026-12-21", label: "Abastecimiento GNV", category: "Transporte", account: "Efectivo", amount: -4500 },
