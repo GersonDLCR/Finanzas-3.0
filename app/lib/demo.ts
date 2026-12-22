@@ -1,7 +1,8 @@
-import {openingEntries,type EntryKind,type Posting} from "./ledger.ts";
-import {defaultCatalog,accountTypeLabels,seedOpening,type Catalog} from "./catalog.ts";
+import {openingEntries,type EntryKind,type Posting,type Leg} from "./ledger.ts";
+import {defaultCatalog,accountTypeLabels,seedOpening,currencyOf,type Catalog} from "./catalog.ts";
+import {currencies,nativeMoney,type Currency} from "./currency.ts";
 // E01 fixtures only. Amounts in cents of PEN; not a production ledger.
-export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[] };
+export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[]; legs?: Leg[] };
 export const movements: DemoMovement[] = [
   { id: "m1", date: "2026-12-21", label: "Jornada de taxi", category: "Trabajo", account: "Efectivo", amount: 24500 },
   { id: "m2", date: "2026-12-21", label: "Abastecimiento GNV", category: "Transporte", account: "Efectivo", amount: -4500 },
@@ -19,7 +20,7 @@ export const movements: DemoMovement[] = [
   { id: "m14", date: "2026-11-09", label: "Abastecimiento GNV", category: "Transporte", account: "Efectivo", amount: -14500 },
 ];
 export const periods = [{value:"2026-12", label:"Diciembre 2026"},{value:"2026-11", label:"Noviembre 2026"}];
-export const money = (cents: number) => new Intl.NumberFormat("es-PE", {style:"currency",currency:"PEN"}).format(cents / 100);
+export const money=(cents:number,currency:Currency="PEN")=>nativeMoney(cents,currency);
 export function summarize(month: string, extra: DemoMovement[] = [], seeded = true, catalog:Catalog=defaultCatalog) {
   const all = [...extra, ...openingEntries(catalog), ...(seeded?movements:[])].sort((a,b)=>b.date.localeCompare(a.date));
   const rows = all.filter(row => row.date.startsWith(month));
@@ -27,8 +28,9 @@ export function summarize(month: string, extra: DemoMovement[] = [], seeded = tr
   const operatingRows=rows.filter(r=>r.kind!=="transfer"&&r.kind!=="reversal"&&r.kind!=="opening"&&!reversedIds.has(r.id));
   const income=operatingRows.reduce((n,r)=>n+Math.max(0,r.amount),0);
   const expense=operatingRows.reduce((n,r)=>n+Math.max(0,-r.amount),0);
-  const balances=catalog.accounts.filter(a=>a.openingDate.slice(0,7)<=month).map(a=>({...a,detail:accountTypeLabels[a.type]+" · PEN",color:a.type==="cash"?"mint":a.type==="bank"||a.type==="savings"?"blue":"amber",balance:(seeded?(seedOpening[a.id]??0):0)+all.filter(m=>m.date.slice(0,7)<=month).reduce((n,m)=>n+(m.postings?m.postings.filter(p=>p.account==="Activo:"+a.id).reduce((v,p)=>v+p.debit-p.credit,0):m.account===a.id?m.amount:0),0)}));
-  return { rows, operatingRows, reversedIds, income, expense, net:income-expense, balances, balance:balances.reduce((n,a)=>n+a.balance,0) };
+  const balances=catalog.accounts.filter(a=>a.openingDate.slice(0,7)<=month).map(a=>({...a,currency:currencyOf(a),detail:accountTypeLabels[a.type]+" · "+currencyOf(a),color:a.type==="cash"?"mint":a.type==="bank"||a.type==="savings"?"blue":"amber",balance:(seeded?(seedOpening[a.id]??0):0)+all.filter(m=>m.date.slice(0,7)<=month).reduce((n,m)=>n+(m.legs?m.legs.filter(l=>l.account===a.id).reduce((v,l)=>v+l.minor,0):m.postings?m.postings.filter(p=>p.account==="Activo:"+a.id).reduce((v,p)=>v+p.debit-p.credit,0):m.account===a.id?m.amount:0),0)}));
+  const currencyBalances=currencies.map(currency=>({currency,balance:balances.filter(a=>a.currency===currency).reduce((n,a)=>n+a.balance,0)}));
+  return { rows, operatingRows, reversedIds, income, expense, net:income-expense, balances, currencyBalances, balance:currencyBalances[0].balance };
 }
 export const roadmap = [
   ["E02","Núcleo financiero y seguridad","Organizaciones, permisos, partida doble y almacenamiento"],

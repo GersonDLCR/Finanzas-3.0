@@ -16,7 +16,7 @@ npm run build
 Abrir http://localhost:3000.
 
 ## Estado
-E00–E03-A: plan de producto, rediseño adaptable, dashboard, cuentas y movimientos ficticios, filtros, búsqueda global, modo oscuro y exportación CSV. Registro de ingresos, gastos y transferencias en PEN con persistencia local al navegador, asientos equilibrados, consulta de debe/haber y reversiones compensatorias. Espacios personales, familiares, empresariales y laborales con saldos, movimientos y exportación separados; creación y renombrado local y vista previa de permisos. Cuentas PEN y categorías/subcategorías personalizables por espacio, apertura patrimonial (no ingreso), renombrado y archivado sin pérdida de historial. Los datos v1 del espacio personal son compatibles; el guardado requiere Web Locks en un navegador actualizado. Pantalla de acceso y ruta de perfil protegida con NextAuth, deshabilitada por defecto hasta configurar credenciales oficiales; no hay sesión con proveedores verificada, sincronización, almacenamiento durable en servidor ni conexión bancaria o tributaria. No ingresar datos personales o financieros reales.
+E00–E03-B: plan de producto, rediseño adaptable, dashboard, cuentas y movimientos ficticios, filtros, búsqueda global, modo oscuro y exportación CSV. Registro de ingresos, gastos y transferencias en PEN con persistencia local al navegador, asientos equilibrados, consulta de debe/haber y reversiones compensatorias. Espacios personales, familiares, empresariales y laborales con saldos, movimientos y exportación separados; creación y renombrado local y vista previa de permisos. Cuentas PEN, USD y EUR y categorías/subcategorías personalizables por espacio, apertura patrimonial (no ingreso), renombrado y archivado sin pérdida de historial. Transferencias multimoneda con importes reales y valoración común en PEN; ingresos y gastos con tipo de cambio manual y distribución en hasta cinco cuentas. Saldos separados por moneda, sin revaluación ni resultado cambiario. Los datos v1 del espacio personal son compatibles; el guardado requiere Web Locks en un navegador actualizado. Pantalla de acceso y ruta de perfil protegida con NextAuth, deshabilitada por defecto hasta configurar credenciales oficiales; no hay sesión con proveedores verificada, sincronización, almacenamiento durable en servidor ni conexión bancaria o tributaria. No ingresar datos personales o financieros reales.
 
 - [Plan maestro](docs/PLAN_MAESTRO.md)
 - [Matriz de 135 requisitos](docs/requisitos.csv)
@@ -27,6 +27,7 @@ E00–E03-A: plan de producto, rediseño adaptable, dashboard, cuentas y movimie
 - [Preparación de autenticación](docs/AUTENTICACION_PREPARACION.md)
 - [Validación E02-D](docs/E02D_VALIDACION.md)
 - [Validación E03-A](docs/E03A_VALIDACION.md)
+- [Validación E03-B](docs/E03B_VALIDACION.md)
 - [Preparación PostgreSQL](db/README.md)
 
 La persistencia durable, el núcleo transaccional completo y la seguridad continúan pendientes en E02. Las reglas y pruebas históricas no se consideran aprobadas.

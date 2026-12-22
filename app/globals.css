@@ -123,3 +123,23 @@ select,input{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .catalog-category-row.subcategory{margin-left:20px;padding:10px 0;border-top:1px solid var(--border)}
 .catalog-category-row.subcategory .account-mark{height:28px;width:28px}
 @media(max-width:760px){.catalog-categories{grid-template-columns:1fr}.heading-actions{flex-wrap:wrap}.heading-actions .secondary-button{font-size:11px;padding:10px}.catalog-account>strong{font-size:26px}}
+
+/* E03-B: native currencies and split allocation */
+.currency-strip{display:flex;gap:7px;flex-wrap:wrap;margin-top:6px}
+.currency-strip>span{font-size:11px;border:1px solid #ffffff40;background:#ffffff13;padding:6px 9px;border-radius:8px;white-space:nowrap}
+.currency-strip b{margin-left:5px;font-size:13px}
+.currency-totals{display:flex;gap:18px;flex-wrap:wrap;justify-content:flex-end}
+.currency-totals>div{display:grid;text-align:right;gap:3px}
+.currency-totals small{color:var(--muted);font-size:11px}
+.currency-totals strong{font-size:21px;color:var(--accent);white-space:nowrap}
+.movement-accounts{white-space:normal;max-width:190px;overflow-wrap:anywhere}
+.split-panel{margin-top:16px;padding:12px;border-radius:11px;background:var(--bg);border:1px solid var(--border)}
+.split-head{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:10px}
+.split-head strong,.split-head small{display:block}.split-head strong{font-size:13px}.split-head small{font-size:11px;color:var(--muted);margin-top:4px}
+.split-row{display:grid;grid-template-columns:1.4fr 1fr 1fr auto;gap:7px;align-items:end;padding:10px 0;border-top:1px solid var(--border)}
+.split-row label,.split-row input,.split-row select{min-width:0;width:100%}
+.split-row label span{font-size:10px}.split-row .icon-btn{width:32px;height:36px}
+.split-total{display:flex;justify-content:space-between;gap:10px;font-size:12px;border-top:1px solid var(--border);padding-top:10px;margin-top:10px}.split-total strong{color:var(--accent);white-space:nowrap}
+.journal-native>div{display:flex;align-items:center;justify-content:space-between;gap:9px;border-bottom:1px solid var(--border);padding:9px 0;font-size:12px}
+.journal-native>div>div{min-width:0;overflow-wrap:anywhere}.journal-native small,.journal-native strong{display:block}.journal-native small{font-size:11px;color:var(--muted);margin-top:4px}.journal-native b{white-space:nowrap}
+@media(max-width:480px){.split-row{grid-template-columns:1fr 1fr auto}.split-row label:first-child{grid-column:1/-1}.split-head{flex-wrap:wrap}.currency-totals{justify-content:flex-start}.currency-totals>div{text-align:left}.currency-totals strong{font-size:18px}}
