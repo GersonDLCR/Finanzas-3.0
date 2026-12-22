@@ -1,36 +1,27 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GR – Finanzas Gliwy
 
-## Getting Started
+Aplicación web modular para gestión financiera personal, familiar, laboral y empresarial en Perú.
 
-First, run the development server:
+## Inicio local
+
+Requiere Node.js compatible con Next.js 16.5.3 y npm.
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abrir http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Estado
+E00–E01: plan de producto, identidad visual, dashboard, consulta de cuentas y movimientos ficticios, filtros por periodo, búsqueda, modo oscuro y exportación CSV de muestra. No hay inicio de sesión real ni almacenamiento de operaciones, ni conexión bancaria o tributaria. No ingresar datos personales o financieros reales. Vercel sirve esta versión estática de demostración.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- [Plan maestro](docs/PLAN_MAESTRO.md)
+- [Matriz de 135 requisitos](docs/requisitos.csv)
 
-## Learn More
+El núcleo transaccional, la persistencia y la seguridad se implementarán en la siguiente etapa. Las reglas y pruebas históricas no se consideran aprobadas.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Autenticación prevista
+Google y Apple ID como proveedores iniciales, ampliables mediante OAuth/OIDC según requerimientos. Requiere configurar credenciales oficiales por entorno y comprobar sesión segura, recuperación y pertenencia a organizaciones. No hay autenticación simulada presentada como real.
