@@ -6,6 +6,8 @@ import { assertSpace } from "./local-spaces";
 import {readCatalog} from "./local-catalog";
 import type {Catalog} from "./catalog";
 import {decodeOperations,buildOccurrence,todayLima} from "./operations";
+import {readCards} from "./local-cards";
+import {buildCardEntry,type CardInput} from "./cards";
 const EMPTY:Entry[]=[];
 const cached=new Map<string,{raw:string|null;rows:Entry[];catalog:Catalog}>();
 const listeners=new Set<()=>void>();
@@ -58,5 +60,19 @@ export function postOccurrence(workspaceId:string,role:Role,ruleId:string,due:st
   const rule=rules.find(r=>r.id===ruleId);
   if(!rule)throw Error("Regla no encontrada.");
   return buildOccurrence(rule,due,rate,all,catalog,todayLima());
+ });
+}
+
+export function postCardOperation(workspaceId:string,role:Role,cardId:string,input:CardInput,id:string){
+ return commit(workspaceId,role,"post",(all,catalog)=>{
+  const card=readCards(workspaceId).find(c=>c.id===cardId);
+  if(!card)throw Error("Tarjeta no encontrada.");
+  const existing=all.find(e=>e.id===id);
+  if(existing){
+   const rebuilt=buildCardEntry(card,input,id,all.filter(e=>e.id!==id),catalog,todayLima());
+   if(JSON.stringify(existing)===JSON.stringify(rebuilt))return existing;
+   throw Error("El identificador ya pertenece a otra operación.");
+  }
+  return buildCardEntry(card,input,id,all,catalog,todayLima());
  });
 }
