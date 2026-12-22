@@ -1,5 +1,6 @@
+import type { EntryKind, Posting } from "./ledger";
 // E01 fixtures only. Amounts in cents of PEN; not a production ledger.
-export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number };
+export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[] };
 export const accounts = [
   { name: "Efectivo", detail: "Caja personal", opening: 45000, mark: "ₛ", color: "mint" },
   { name: "Cuenta bancaria", detail: "Ahorros · PEN", opening: 180000, mark: "B", color: "blue" },
@@ -26,10 +27,12 @@ export const money = (cents: number) => new Intl.NumberFormat("es-PE", {style:"c
 export function summarize(month: string, extra: DemoMovement[] = []) {
   const all = [...extra, ...movements].sort((a,b)=>b.date.localeCompare(a.date));
   const rows = all.filter(row => row.date.startsWith(month));
-  const income = rows.reduce((n,r)=>n+Math.max(0,r.amount),0);
-  const expense = rows.reduce((n,r)=>n+Math.max(0,-r.amount),0);
-  const balances = accounts.map(a=>({...a, balance:a.opening+all.filter(m=>m.account===a.name && m.date.slice(0,7)<=month).reduce((n,m)=>n+m.amount,0)}));
-  return { rows, income, expense, net: income-expense, balances, balance: balances.reduce((n,a)=>n+a.balance,0) };
+  const reversedIds=new Set(all.flatMap(r=>r.reversalOf?[r.reversalOf]:[]));
+  const operatingRows=rows.filter(r=>r.kind!=="transfer"&&r.kind!=="reversal"&&!reversedIds.has(r.id));
+  const income=operatingRows.reduce((n,r)=>n+Math.max(0,r.amount),0);
+  const expense=operatingRows.reduce((n,r)=>n+Math.max(0,-r.amount),0);
+  const balances=accounts.map(a=>({...a,balance:a.opening+all.filter(m=>m.date.slice(0,7)<=month).reduce((n,m)=>n+(m.postings?m.postings.filter(p=>p.account==="Activo:"+a.name).reduce((v,p)=>v+p.debit-p.credit,0):m.account===a.name?m.amount:0),0)}));
+  return { rows, operatingRows, reversedIds, income, expense, net:income-expense, balances, balance:balances.reduce((n,a)=>n+a.balance,0) };
 }
 export const roadmap = [
   ["E02","Núcleo financiero y seguridad","Organizaciones, permisos, partida doble y almacenamiento"],
