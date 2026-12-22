@@ -57,3 +57,10 @@ Se prioriza inicio de sesión real con Google y Apple (cuentas Google e iCloud/A
 Referencia visual autorizada por el propietario: https://finanzas-gliwy.vercel.app/. Se conserva la intención del diseño (marfil, detalles dorados, navegación modular) con una interfaz propia, tonos verde profundo, mayor contraste, espacios, jerarquía, animaciones moderadas y adaptación móvil. La referencia no se modifica.
 
 Se incorpora registro local de ingresos y gastos en PEN, con importes exactos en céntimos y un asiento equilibrado por operación. Se reconstruyen entradas válidas al leer el almacenamiento local. Las cuentas, el resumen, los gráficos y las listas se actualizan según los datos. No se da por cerrada E02: faltan persistencia durable, aislamiento, membresías, autenticación, reversión, idempotencia transaccional y pruebas de integración. Los módulos futuros se identifican explícitamente como en desarrollo.
+
+
+## Avance E02-B – transferencias, asientos y reversión local
+
+Se amplía la demostración a transferencias entre las tres cuentas PEN, consulta de debe/haber y reversión compensatoria de movimientos locales. Se conserva el original y se registra un asiento inverso con la fecha original; ambos quedan visibles. Los gráficos y resultados excluyen los pares revertidos, las transferencias son neutras para resultado y liquidez total, y los saldos se calculan a partir de los asientos locales. El guardado coordina pestañas del mismo origen mediante Web Locks e identifica cada operación con un UUID estable durante su formulario. Los datos anteriores se reconstruyen sin modificar el formato de almacenamiento. No se permite revertir datos semilla ni una reversión.
+
+La fecha de reversión es una regla provisional de demostración, no de contabilidad formal. No se ha implementado cierre de periodos, moneda extranjera, auditoría durable, sincronización o seguridad multiusuario. E02 sigue abierta; la autenticación Google/Apple exige configuraciones oficiales del propietario y almacenamiento seguro. Los 135 requisitos permanecen sujetos a sus puertas de aceptación.

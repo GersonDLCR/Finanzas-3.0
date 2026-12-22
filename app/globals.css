@@ -24,3 +24,29 @@ select,input{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 @media(max-width:355px){.metrics{grid-template-columns:1fr}.metric:last-child{grid-column:auto}.heading-actions{flex-wrap:wrap}.heading-actions .period{max-width:none;width:100%;flex-basis:100%}.hero-amount{font-size:31px}.hero-mini strong{font-size:17px}.top-actions{gap:5px}}
 @media(prefers-reduced-motion:no-preference){.panel,.metric,.hero{animation:appear .2s ease-out}.primary-button,.secondary-button,.nav-item,.icon-btn{transition:background .15s,color .15s,transform .15s,border-color .15s}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* E02-B: transfer and immutable journal detail */
+.segmented.three{grid-template-columns:repeat(3,minmax(0,1fr));display:grid}
+.segmented.three button{min-width:0;justify-content:center;gap:5px;padding-inline:7px;font-size:12px}
+.info-note{padding:11px 13px;background:var(--surface-alt,var(--bg));border:1px solid var(--border);border-radius:10px;font-size:12px;line-height:1.5;color:var(--muted)}
+.movement-icon.neutral{background:#bf955b26;color:var(--text)}
+.movement-link{font:inherit;font-weight:650;color:var(--text);background:none;border:0;padding:0;text-align:left;cursor:pointer;white-space:normal;overflow-wrap:anywhere;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:3px}
+.movement-link:hover,.movement-link:focus-visible{text-decoration-color:currentColor}
+.reversed-tag{color:var(--muted);font-weight:650}
+.journal-modal{max-width:560px;width:calc(100% - 28px)}
+.journal-overview{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
+.journal-overview>div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.journal-overview small{color:var(--muted);font-size:12px}
+.journal-overview b{white-space:nowrap;font-size:20px}
+.journal-modal h3{font-size:15px;margin:20px 0 8px}
+.journal-table{width:100%;font-size:12px;border-collapse:collapse;white-space:normal}
+.journal-table th,.journal-table td{padding:12px 8px;border-bottom:1px solid var(--border);text-align:right}
+.journal-table th:first-child,.journal-table td:first-child{text-align:left;overflow-wrap:anywhere}
+.journal-balanced{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:14px 0}
+.danger-button{border:1px solid #b66150;color:#a54437;background:transparent;font:inherit;font-weight:650;font-size:13px;border-radius:10px;padding:10px 14px;cursor:pointer}
+.danger-button:hover{background:#b6615015}
+.dark-ui .danger-button{color:#f5a698}
+.reverse-confirm{border:1px solid #b6615066;padding:13px;border-radius:12px}
+.reverse-confirm p{font-size:12px;line-height:1.6;color:var(--muted)}
+.filters{flex-wrap:wrap}
+@media(max-width:480px){.journal-overview{flex-wrap:wrap}.journal-overview b{font-size:18px}.journal-table td,.journal-table th{padding:9px 5px}.activity .movement-label{min-width:0}.segmented.three button svg{width:14px}}
