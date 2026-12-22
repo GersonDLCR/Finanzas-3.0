@@ -71,3 +71,10 @@ La fecha de reversión es una regla provisional de demostración, no de contabil
 Se incorpora selector de espacios personales, familiares, empresariales y laborales, creación y renombrado con identidad estable, registro de movimientos por clave independiente y saldo cero para nuevos espacios. El espacio personal conserva su almacenamiento v1 y datos semilla; la selección se conserva en la pestaña. La consulta, búsqueda, reversión y CSV trabajan sobre el espacio activo. Se añade vista previa de permisos de roles y política de referencia con denegación por defecto por membresía y organización. La simulación no autentica usuarios, ni garantiza aislamiento contra manipulación del navegador.
 
 La preparación de Google, Apple y otros proveedores se documenta en AUTENTICACION_PREPARACION.md. No se habilitan botones de acceso sin configuración ni se crean usuarios reales. El siguiente avance exige elegir almacenamiento durable y configurar los proveedores mediante credenciales oficiales en Vercel, tras seleccionar biblioteca. Sin MySQL; ninguna etapa o requisito se declara cerrado por esta simulación.
+
+
+## Avance E02-D – primera integración de acceso y migración PostgreSQL
+
+El propietario autorizó preparar PostgreSQL gestionado compatible con Vercel, sin activar un servicio ni generar gastos. Se incluye SQL inicial para usuarios, identidades externas, espacios, membresías, cuentas y partida doble con claves compuestas por espacio, idempotencia, reversión, publicación balanceada e inmutabilidad. RLS se habilita sin políticas de acceso (denegación por defecto); no existe conexión ni se han concedido permisos a un runtime. El esquema se probó en un motor PostgreSQL embebido descartable, no una base gestionada.
+
+NextAuth 4.24.15 integrado con Google y Apple. Pantalla de acceso, ruta de perfil protegida y configuración server-only con activación explícita. Las credenciales, callbacks oficiales, almacén durable, sesión revocable, MFA, recuperación y membresías de servidor quedan pendientes. No se habilita el manejo de datos reales o se importa la demo. E02 permanece abierta, sin nuevos servicios externos ni costos.
