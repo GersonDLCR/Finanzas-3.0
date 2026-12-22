@@ -1,11 +1,7 @@
-import type { EntryKind, Posting } from "./ledger";
+import {openingEntries,type EntryKind,type Posting} from "./ledger.ts";
+import {defaultCatalog,accountTypeLabels,seedOpening,type Catalog} from "./catalog.ts";
 // E01 fixtures only. Amounts in cents of PEN; not a production ledger.
 export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[] };
-export const accounts = [
-  { name: "Efectivo", detail: "Caja personal", opening: 45000, mark: "ₛ", color: "mint" },
-  { name: "Cuenta bancaria", detail: "Ahorros · PEN", opening: 180000, mark: "B", color: "blue" },
-  { name: "Billetera digital", detail: "Pagos móviles", opening: 12000, mark: "W", color: "amber" },
-];
 export const movements: DemoMovement[] = [
   { id: "m1", date: "2026-12-21", label: "Jornada de taxi", category: "Trabajo", account: "Efectivo", amount: 24500 },
   { id: "m2", date: "2026-12-21", label: "Abastecimiento GNV", category: "Transporte", account: "Efectivo", amount: -4500 },
@@ -24,14 +20,14 @@ export const movements: DemoMovement[] = [
 ];
 export const periods = [{value:"2026-12", label:"Diciembre 2026"},{value:"2026-11", label:"Noviembre 2026"}];
 export const money = (cents: number) => new Intl.NumberFormat("es-PE", {style:"currency",currency:"PEN"}).format(cents / 100);
-export function summarize(month: string, extra: DemoMovement[] = [], seeded = true) {
-  const all = [...extra, ...(seeded?movements:[])].sort((a,b)=>b.date.localeCompare(a.date));
+export function summarize(month: string, extra: DemoMovement[] = [], seeded = true, catalog:Catalog=defaultCatalog) {
+  const all = [...extra, ...openingEntries(catalog), ...(seeded?movements:[])].sort((a,b)=>b.date.localeCompare(a.date));
   const rows = all.filter(row => row.date.startsWith(month));
   const reversedIds=new Set(all.flatMap(r=>r.reversalOf?[r.reversalOf]:[]));
-  const operatingRows=rows.filter(r=>r.kind!=="transfer"&&r.kind!=="reversal"&&!reversedIds.has(r.id));
+  const operatingRows=rows.filter(r=>r.kind!=="transfer"&&r.kind!=="reversal"&&r.kind!=="opening"&&!reversedIds.has(r.id));
   const income=operatingRows.reduce((n,r)=>n+Math.max(0,r.amount),0);
   const expense=operatingRows.reduce((n,r)=>n+Math.max(0,-r.amount),0);
-  const balances=accounts.map(a=>({...a,balance:(seeded?a.opening:0)+all.filter(m=>m.date.slice(0,7)<=month).reduce((n,m)=>n+(m.postings?m.postings.filter(p=>p.account==="Activo:"+a.name).reduce((v,p)=>v+p.debit-p.credit,0):m.account===a.name?m.amount:0),0)}));
+  const balances=catalog.accounts.filter(a=>a.openingDate.slice(0,7)<=month).map(a=>({...a,detail:accountTypeLabels[a.type]+" · PEN",color:a.type==="cash"?"mint":a.type==="bank"||a.type==="savings"?"blue":"amber",balance:(seeded?(seedOpening[a.id]??0):0)+all.filter(m=>m.date.slice(0,7)<=month).reduce((n,m)=>n+(m.postings?m.postings.filter(p=>p.account==="Activo:"+a.id).reduce((v,p)=>v+p.debit-p.credit,0):m.account===a.id?m.amount:0),0)}));
   return { rows, operatingRows, reversedIds, income, expense, net:income-expense, balances, balance:balances.reduce((n,a)=>n+a.balance,0) };
 }
 export const roadmap = [
