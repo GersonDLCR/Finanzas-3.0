@@ -157,3 +157,12 @@ select,input{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .financing-table{overflow-x:auto;max-width:100%;margin:12px 0}
 .financing-table .journal-table{min-width:540px}
 .financing-table .journal-table td,.financing-table .journal-table th{white-space:nowrap}
+
+/* E05-A • contract selector and scrollable installment detail */
+.loan-choice {width:100%;text-align:left;color:inherit;background:var(--surface);cursor:pointer;gap:16px}
+.loan-choice[aria-pressed="true"] {border-color:#36ad91;box-shadow:inset 3px 0 #36ad91}
+.loan-choice>div:last-child {text-align:right;display:grid;gap:3px;flex-shrink:0}
+.loan-choice strong {overflow-wrap:anywhere}
+.loan-table {min-width:760px}
+.loan-table th,.loan-table td {white-space:nowrap;display:table-cell}
+@media(max-width:600px){.loan-choice {align-items:flex-start;flex-wrap:wrap}.loan-choice>div:last-child{text-align:left}.loan-table th,.loan-table td{display:table-cell!important}}

@@ -8,6 +8,7 @@ import type {Catalog} from "./catalog";
 import {decodeOperations,buildOccurrence,todayLima} from "./operations";
 import {readCards} from "./local-cards";
 import {buildCardEntry,reverseCardEntry,type CardInput} from "./cards";
+import {buildLoanOpening,buildLoanPayment,reverseLoanEntry,type Contract} from "./loans";
 const EMPTY:Entry[]=[];
 const cached=new Map<string,{raw:string|null;rows:Entry[];catalog:Catalog}>();
 const listeners=new Set<()=>void>();
@@ -78,3 +79,7 @@ export function postCardOperation(workspaceId:string,role:Role,cardId:string,inp
 }
 
 export function reverseCardOperation(workspaceId:string,role:Role,originalId:string,id:string){return commit(workspaceId,role,"reverse",(all)=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===originalId)return existing;const original=all.find(e=>e.id===originalId),card=readCards(workspaceId).find(c=>c.id===original?.card?.id);if(!original||!card)throw Error("Operación no encontrada.");return reverseCardEntry(card,original,id,all);});}
+
+export function postLoanOpening(space:string,role:Role,id:string,date:string,label:string,account:string,contract:Contract){return commit(space,role,"post",(_,catalog)=>buildLoanOpening(id,date,label,account,contract,catalog,todayLima()));}
+export function postLoanPayment(space:string,role:Role,id:string,openId:string,date:string,account:string,amount:string,reference:string){return commit(space,role,"post",(all,catalog)=>{const open=all.find(e=>e.id===openId);if(!open)throw Error("Contrato no encontrado.");return buildLoanPayment(id,open,date,account,amount,reference,all.filter(e=>e.id!==id),catalog,todayLima());});}
+export function reverseLoanOperation(space:string,role:Role,id:string,originalId:string){return commit(space,role,"reverse",all=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===originalId)return existing;const original=all.find(e=>e.id===originalId);if(!original)throw Error("Movimiento no encontrado.");return reverseLoanEntry(original,id,all);});}

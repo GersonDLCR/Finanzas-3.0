@@ -3,11 +3,12 @@ import {defaultCatalog,parseCents,validDate,currencyOf,type Catalog} from "./cat
 import {parseRate,rateText,toPen,rateScale,maxMinor,type Currency} from "./currency.ts";
 import {buildItems,itemInputs,type Item,type ItemInput} from "./movement-detail.ts";
 import {rebuildCardEntry,rebuildCardReversal,type CardMeta} from "./cards.ts";
+import {rebuildLoanEvent,type LoanMeta} from "./loans.ts";
 export {accountNames,categoryNames,parseCents,validDate} from "./catalog.ts";
 export type Posting={account:string;debit:number;credit:number};
 export type EntryKind="income"|"expense"|"transfer"|"reversal"|"opening";
 export type Leg={account:string;currency:Currency;minor:number;pen:number;rate?:number};
-export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[];card?:CardMeta};
+export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[];card?:CardMeta;loan?:LoanMeta};
 export type SplitInput={account:string;amount:string;rate?:string};
 export type MovementInput={date:string;label:string;category:string;account:string;amount:string;type:"income"|"expense"|"transfer";destination?:string;rate?:string;destinationAmount?:string;exchangeValue?:string;splits?:SplitInput[];items?:ItemInput[]};
 const posting=(account:string,debit:number,credit:number):Posting=>({account,debit,credit});
@@ -62,6 +63,7 @@ export function isBalanced(entry:Entry){
 }
 export function buildReversal(original:Entry,id:string,entries:Entry[]):Entry{
  if(!id.startsWith("local-")||id.length>100||id===original.id)throw new Error("Identificador inválido.");
+ if(original.loan)throw Error("Las operaciones de préstamo requieren reversión desde su módulo.");
  if(original.card)throw Error("Las operaciones de tarjeta requieren reversión especializada (pendiente).");
  if(original.kind==="reversal"||original.kind==="opening"||!original.id.startsWith("local-")||!isBalanced(original))throw new Error("Solo se pueden revertir movimientos locales originales.");
  if(entries.some(e=>e.reversalOf===original.id))throw new Error("Este movimiento ya fue revertido.");
@@ -96,15 +98,20 @@ export function decodeEntries(raw:string|null,catalog:Catalog=defaultCatalog):En
   if(!Array.isArray(parsed)||parsed.length>1000)return [];
   const originals=new Map<string,Entry>(),reversals=new Map<string,Entry>();
   for(const item of parsed){
-   if(!item||typeof item!=="object"||originals.has(item.id)||item.kind==="reversal")continue;
+   if(!item||typeof item!=="object"||originals.has(item.id)||item.loan!==undefined||item.kind==="reversal")continue;
    try{const e=rebuild(item,catalog);originals.set(e.id,e);}catch{continue;}
   }
   for(const item of parsed){
    if(!item||typeof item!=="object")continue;
    const x=item as Partial<Entry>;
-   if(x.kind!=="reversal"||typeof x.id!=="string"||typeof x.reversalOf!=="string"||originals.has(x.id)||reversals.has(x.id))continue;
+   if(x.loan!==undefined||x.kind!=="reversal"||typeof x.id!=="string"||typeof x.reversalOf!=="string"||originals.has(x.id)||reversals.has(x.id))continue;
    const original=originals.get(x.reversalOf);if(!original)continue;
    try{reversals.set(x.id,original.card?rebuildCardReversal(original,x.id,[...reversals.values()]):buildReversal(original,x.id,[...reversals.values()]));}catch{continue;}
+  }
+  const loans:Entry[]=[];
+  for(const item of [...parsed].reverse()){
+   if(!item||typeof item!=="object"||item.loan===undefined||originals.has(item.id)||reversals.has(item.id)||loans.some(e=>e.id===item.id))continue;
+   try{const e=rebuildLoanEvent(item,loans,catalog);loans.unshift(e);(e.kind==="reversal"?reversals:originals).set(e.id,e);}catch{continue;}
   }
   const seen=new Set<string>();
   return parsed.flatMap(item=>{const id=item?.id;if(typeof id!=="string"||seen.has(id))return [];const entry=originals.get(id)??reversals.get(id);if(!entry)return [];seen.add(id);return [entry];});
