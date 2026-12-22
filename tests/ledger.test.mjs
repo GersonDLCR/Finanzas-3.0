@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {parseCents, buildEntry, isBalanced, decodeEntries} from "../app/lib/ledger.ts";
+import {summarize} from "../app/lib/demo.ts";
+const base={date:"2026-12-22",label:"Prueba",category:"Trabajo",account:"Efectivo",amount:"12.34",type:"income"};
+test("parseo decimal exacto",()=>{assert.equal(parseCents("0,01"),1);assert.equal(parseCents("345.67"),34567);for(const v of ["0","-2","1.001","1e3","NaN","100000000",""])assert.throws(()=>parseCents(v));});
+test("ingreso y gasto equilibran debe y haber",()=>{for(const type of ["income","expense"]){const e=buildEntry({...base,type},"local-prueba");assert.ok(isBalanced(e));assert.equal(e.amount,type==="income"?1234:-1234);assert.equal(e.postings[0].debit,type==="income"?1234:0);}});
+test("rechaza fechas imposibles o anteriores al saldo inicial y cuentas inexistentes",()=>{for(const patch of [{date:"2026-02-30"},{date:"2026-10-31"},{account:"Otra"},{category:"Otra"},{label:" "}])assert.throws(()=>buildEntry({...base,...patch},"local-prueba"));});
+test("recuperación local valida y reconstruye asientos, elimina duplicados",()=>{const e=buildEntry(base,"local-prueba");const result=decodeEntries(JSON.stringify([e,e,{...e,id:"local-invalido",amount:"100"}]));assert.equal(result.length,1);assert.ok(isBalanced(result[0]));assert.deepEqual(decodeEntries("invalid"),[]);});
+test("resumen sin doble conteo y periodo anterior intacto",()=>{const e=buildEntry(base,"local-prueba");const orig=summarize("2026-12"),next=summarize("2026-12",[e]);assert.equal(next.income-orig.income,1234);assert.equal(next.balance-orig.balance,1234);assert.equal(next.net-orig.net,1234);assert.deepEqual(summarize("2026-11",[e]),summarize("2026-11"));});

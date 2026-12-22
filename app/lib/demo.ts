@@ -23,11 +23,12 @@ export const movements: DemoMovement[] = [
 ];
 export const periods = [{value:"2026-12", label:"Diciembre 2026"},{value:"2026-11", label:"Noviembre 2026"}];
 export const money = (cents: number) => new Intl.NumberFormat("es-PE", {style:"currency",currency:"PEN"}).format(cents / 100);
-export function summarize(month: string) {
-  const rows = movements.filter(row => row.date.startsWith(month));
+export function summarize(month: string, extra: DemoMovement[] = []) {
+  const all = [...extra, ...movements].sort((a,b)=>b.date.localeCompare(a.date));
+  const rows = all.filter(row => row.date.startsWith(month));
   const income = rows.reduce((n,r)=>n+Math.max(0,r.amount),0);
   const expense = rows.reduce((n,r)=>n+Math.max(0,-r.amount),0);
-  const balances = accounts.map(a=>({...a, balance:a.opening+movements.filter(m=>m.account===a.name && m.date.slice(0,7)<=month).reduce((n,m)=>n+m.amount,0)}));
+  const balances = accounts.map(a=>({...a, balance:a.opening+all.filter(m=>m.account===a.name && m.date.slice(0,7)<=month).reduce((n,m)=>n+m.amount,0)}));
   return { rows, income, expense, net: income-expense, balances, balance: balances.reduce((n,a)=>n+a.balance,0) };
 }
 export const roadmap = [

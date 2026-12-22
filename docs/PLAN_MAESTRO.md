@@ -50,3 +50,10 @@ Se prioriza inicio de sesión real con Google y Apple (cuentas Google e iCloud/A
 - Los secretos de integración se configuran únicamente en variables de entorno seguras de Vercel y nunca se publican en el repositorio ni se envían por chat.
 - Google y Apple requieren sus credenciales y configuración oficial (incluidos callback y dominio); el acceso real y la persistencia durable se validarán antes de usar información de clientes. No introducir MySQL en la versión inicial.
 - En E01 seguir mostrando exclusivamente datos ficticios; ningún usuario debe ingresar datos reales.
+
+
+## Avance E02-A – identidad visual y núcleo local
+
+Referencia visual autorizada por el propietario: https://finanzas-gliwy.vercel.app/. Se conserva la intención del diseño (marfil, detalles dorados, navegación modular) con una interfaz propia, tonos verde profundo, mayor contraste, espacios, jerarquía, animaciones moderadas y adaptación móvil. La referencia no se modifica.
+
+Se incorpora registro local de ingresos y gastos en PEN, con importes exactos en céntimos y un asiento equilibrado por operación. Se reconstruyen entradas válidas al leer el almacenamiento local. Las cuentas, el resumen, los gráficos y las listas se actualizan según los datos. No se da por cerrada E02: faltan persistencia durable, aislamiento, membresías, autenticación, reversión, idempotencia transaccional y pruebas de integración. Los módulos futuros se identifican explícitamente como en desarrollo.
