@@ -183,3 +183,8 @@ select,input{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .planning-item details,.operations-stack details{margin-top:12px;color:var(--muted);font-size:12px}
 .planning-item summary,.operations-stack summary{cursor:pointer}
 @media(max-width:480px){.planning-values{gap:10px;grid-template-columns:1fr 1fr}.planning-values strong{font-size:16px}.planning-item{padding:14px}.planning-toolbar label{width:100%}.planning-toolbar .segmented{width:100%}}
+
+/* E06-B: four headline figures with compact adaptive composition. */
+.asset-module{display:grid;gap:16px}.asset-module>.card-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.asset-module .planning-values{margin:16px 0 20px}.asset-module details{margin-top:16px}.asset-module details summary{cursor:pointer;color:var(--muted);font-size:13px}.asset-module details .table-wrap{margin-top:12px}.asset-module>.panel>p:not(.info-note){margin:10px 0;color:var(--muted);font-size:13px}.asset-module .card-actions{margin-top:18px}
+@media(max-width:1100px){.asset-module>.card-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.asset-module>.card-metrics{grid-template-columns:1fr}}
