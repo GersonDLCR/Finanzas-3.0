@@ -1,4 +1,5 @@
-// E03-A: stable identifiers, local PEN asset accounts and one-level categories.
+import {currencies,validRate,toPen,type Currency} from "./currency.ts";
+// E03-B: stable identifiers, local multi-currency asset accounts and one-level categories.
 export const accountTypes=["cash","bank","wallet","savings","other"] as const;
 export type AccountType=typeof accountTypes[number];
 export const accountTypeLabels:Record<AccountType,string>={cash:"Efectivo",bank:"Cuenta bancaria",wallet:"Billetera digital",savings:"Ahorros",other:"Otra cuenta"};
@@ -7,7 +8,7 @@ export type CategoryType=typeof categoryTypes[number];
 export const categoryTypeLabels:Record<CategoryType,string>={both:"Ingreso y gasto",income:"Ingreso",expense:"Gasto"};
 export const accountNames=["Efectivo","Cuenta bancaria","Billetera digital"] as const;
 export const categoryNames=["Trabajo","Hogar","Transporte","Alimentación","Salud","Educación","Otros"] as const;
-export type Account={id:string;name:string;type:AccountType;opening:number;openingDate:string;archived:boolean};
+export type Account={id:string;name:string;type:AccountType;opening:number;openingDate:string;archived:boolean;currency?:Currency;openingRate?:number};
 export type Category={id:string;name:string;type:CategoryType;parentId:string|null;archived:boolean};
 export type Catalog={accounts:Account[];categories:Category[]};
 const UUID="[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}";
@@ -44,13 +45,17 @@ function cleanName(value:string){
 function uniqueName(name:string,id:string,existing:readonly {id:string;name:string}[]){
  if(existing.some(e=>e.id!==id&&e.name.toLocaleLowerCase("es")===name.toLocaleLowerCase("es")))throw new Error("Ya existe un registro con ese nombre.");
 }
+export function currencyOf(account:Account):Currency{return account.currency??"PEN";}
 export function validateAccount(input:Account,existing:readonly Account[]):Account{
  const name=cleanName(input.name);
  if(typeof input.id!=="string"||(!accountNames.includes(input.id as typeof accountNames[number])&&!accountId.test(input.id))||!accountTypes.includes(input.type)||typeof input.archived!=="boolean")throw new Error("Cuenta inválida.");
  if(!Number.isSafeInteger(input.opening)||input.opening<0||input.opening>9999999999||!validDate(input.openingDate))throw new Error("Saldo o fecha de apertura inválidos.");
- if(accountNames.includes(input.id as typeof accountNames[number])&&(input.opening!==0||input.openingDate!==minDate))throw new Error("La apertura de las cuentas iniciales no puede cambiarse.");
+ const currency=currencyOf(input);
+ if(!currencies.includes(currency))throw new Error("Moneda no admitida.");
+ if(currency!=="PEN"&&input.opening>0){if(!validRate(input.openingRate))throw new Error("Indica el tipo de cambio de apertura.");toPen(input.opening,input.openingRate);}
+ if(accountNames.includes(input.id as typeof accountNames[number])&&(input.opening!==0||input.openingDate!==minDate||currency!=="PEN"))throw new Error("La apertura de las cuentas iniciales no puede cambiarse.");
  uniqueName(name,input.id,existing);
- return {id:input.id,name,type:input.type,opening:input.opening,openingDate:input.openingDate,archived:input.archived};
+ return {id:input.id,name,type:input.type,opening:input.opening,openingDate:input.openingDate,archived:input.archived,...(currency!=="PEN"?{currency,...(input.opening>0?{openingRate:input.openingRate}:{})}:{})};
 }
 export function validateCategory(input:Category,existing:readonly Category[]):Category{
  const name=cleanName(input.name);
@@ -90,7 +95,7 @@ export function selectableCategories(catalog:Catalog,type:"income"|"expense"|"tr
 export function replaceAccount(catalog:Catalog,input:Account):Catalog{
  const old=catalog.accounts.find(a=>a.id===input.id);
  if(!old&&catalog.accounts.length>=60)throw new Error("Máximo 60 cuentas por espacio.");
- if(old&&(old.opening!==input.opening||old.openingDate!==input.openingDate))throw new Error("No se puede modificar una apertura registrada.");
+ if(old&&(old.opening!==input.opening||old.openingDate!==input.openingDate||currencyOf(old)!==currencyOf(input)||old.openingRate!==input.openingRate))throw new Error("No se puede modificar una apertura registrada.");
  const a=validateAccount(input,catalog.accounts);
  return {...catalog,accounts:old?catalog.accounts.map(x=>x.id===a.id?a:x):[...catalog.accounts,a]};
 }

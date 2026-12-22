@@ -1,74 +1,111 @@
-// Local demonstration: exact PEN cents, immutable entries and compensating reversals.
-import {defaultCatalog,parseCents,validDate,type Catalog} from "./catalog.ts";
+// Local demo: exact native and PEN minor units; immutable, balanced postings.
+import {defaultCatalog,parseCents,validDate,currencyOf,type Catalog} from "./catalog.ts";
+import {parseRate,rateText,toPen,rateScale,maxMinor,type Currency} from "./currency.ts";
 export {accountNames,categoryNames,parseCents,validDate} from "./catalog.ts";
-export type Posting = { account: string; debit: number; credit: number };
-export type EntryKind = "income"|"expense"|"transfer"|"reversal"|"opening";
-export type Entry = { id: string; date: string; label: string; category: string; account: string; amount: number; kind: EntryKind; destination?: string; reversalOf?: string; postings: [Posting, Posting] };
-export type MovementInput = { date: string; label: string; category: string; account: string; amount: string; type: "income"|"expense"|"transfer"; destination?: string };
-
+export type Posting={account:string;debit:number;credit:number};
+export type EntryKind="income"|"expense"|"transfer"|"reversal"|"opening";
+export type Leg={account:string;currency:Currency;minor:number;pen:number;rate?:number};
+export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[]};
+export type SplitInput={account:string;amount:string;rate?:string};
+export type MovementInput={date:string;label:string;category:string;account:string;amount:string;type:"income"|"expense"|"transfer";destination?:string;rate?:string;destinationAmount?:string;exchangeValue?:string;splits?:SplitInput[]};
 const posting=(account:string,debit:number,credit:number):Posting=>({account,debit,credit});
+const assetPosting=(leg:Leg)=>posting("Activo:"+leg.account,Math.max(0,leg.pen),Math.max(0,-leg.pen));
 export function buildEntry(input:MovementInput,id:string,catalog:Catalog=defaultCatalog,history=false):Entry{
  const label=input.label.trim();
  if(!id||id.length>100||!label||label.length>100)throw new Error("Escribe un concepto de 1 a 100 caracteres.");
  if(!validDate(input.date))throw new Error("Selecciona una fecha válida desde noviembre de 2026.");
- const source=catalog.accounts.find(a=>a.id===input.account);
- if(!source||(!history&&source.archived)||input.date<source.openingDate)throw new Error("Selecciona una cuenta activa y una fecha igual o posterior a su apertura.");
- const account=source.id,cents=parseCents(input.amount);
- const common={id,date:input.date,label,account};
+ function getAccount(id:string|undefined){
+  const account=catalog.accounts.find(a=>a.id===id);
+  if(!account||(!history&&account.archived)||input.date<account.openingDate)throw new Error("Selecciona una cuenta activa y una fecha igual o posterior a su apertura.");
+  return account;
+ }
+ function valuedLeg(accountId:string,amount:string,rateInput:string|undefined,sign:number):Leg{
+  const a=getAccount(accountId),currency=currencyOf(a),minor=parseCents(amount);
+  const rate=currency==="PEN"?rateScale:parseRate(rateInput??"");
+  const pen=toPen(minor,rate);
+  return {account:a.id,currency,minor:sign*minor,pen:sign*pen,...(currency!=="PEN"?{rate}:{})};
+ }
  if(input.type==="transfer"){
-  const target=catalog.accounts.find(a=>a.id===input.destination);
-  if(!target||(!history&&target.archived)||target.id===account||input.date<target.openingDate)throw new Error("Selecciona una cuenta de destino distinta a la de origen y abierta en esa fecha.");
-  const destination=target.id;
-  return {...common,kind:"transfer",category:"Transferencia",destination,amount:cents,postings:[posting("Activo:"+account,0,cents),posting("Activo:"+destination,cents,0)]};
+  if(input.splits?.length)throw new Error("Una transferencia tiene solo origen y destino.");
+  const from=getAccount(input.account),target=getAccount(input.destination);
+  if(from.id===target.id)throw new Error("Selecciona una cuenta de destino distinta a la de origen.");
+  const fromCurrency=currencyOf(from),targetCurrency=currencyOf(target),sourceMinor=parseCents(input.amount);
+  let destMinor:number,pen:number,rate:number|undefined;
+  if(fromCurrency===targetCurrency){
+   destMinor=sourceMinor;rate=fromCurrency==="PEN"?undefined:parseRate(input.rate??"");pen=toPen(sourceMinor,rate??rateScale);
+  }else{
+   destMinor=parseCents(input.destinationAmount??"");
+   // The actual PEN leg defines the common valuation, or the user explicitly
+   // enters a common PEN equivalent for two foreign currencies. No FX P&L.
+   pen=fromCurrency==="PEN"?sourceMinor:targetCurrency==="PEN"?destMinor:parseCents(input.exchangeValue??"");
+  }
+  const legs:Leg[]=[{account:from.id,currency:fromCurrency,minor:-sourceMinor,pen:-pen,...(rate?{rate}:{})},{account:target.id,currency:targetCurrency,minor:destMinor,pen,...(rate?{rate}:{})}];
+  return {id,date:input.date,label,account:from.id,kind:"transfer",category:"Transferencia",destination:target.id,amount:pen,postings:legs.map(assetPosting),...(fromCurrency!=="PEN"||targetCurrency!=="PEN"?{legs}:{})};
  }
  if(input.type!=="income"&&input.type!=="expense")throw new Error("Tipo de movimiento inválido.");
  const c=catalog.categories.find(a=>a.id===input.category);
  if(!c||(!history&&c.archived)||(c.type!=="both"&&c.type!==input.type))throw new Error("Selecciona una categoría activa y compatible.");
- const income=input.type==="income",category=c.id;
- return {...common,kind:input.type,category,amount:income?cents:-cents,postings:[posting("Activo:"+account,income?cents:0,income?0:cents),posting((income?"Ingreso:":"Gasto:")+category,income?0:cents,income?cents:0)]};
+ const income=input.type==="income",sign=income?1:-1;
+ const split=input.splits;
+ if(split&&(split.length<2||split.length>5||new Set(split.map(l=>l.account)).size!==split.length))throw new Error("Distribuye entre 2 y 5 cuentas distintas.");
+ const legs=(split??[{account:input.account,amount:input.amount,rate:input.rate}]).map(l=>valuedLeg(l.account,l.amount,l.rate,sign));
+ const total=legs.reduce((n,l)=>n+Math.abs(l.pen),0);
+ if(total>maxMinor||(split&&parseCents(input.amount)!==total))throw new Error("La suma equivalente en PEN de los medios de pago debe coincidir exactamente con el total.");
+ return {id,date:input.date,label,account:legs[0].account,kind:input.type,category:c.id,amount:sign*total,postings:[...legs.map(assetPosting),posting((income?"Ingreso:":"Gasto:")+c.id,income?0:total,income?total:0)],...(split||legs[0].currency!=="PEN"?{legs}:{})};
 }
 export function isBalanced(entry:Entry){
- return entry.postings.length===2&&entry.postings.every(p=>Number.isSafeInteger(p.debit)&&Number.isSafeInteger(p.credit)&&p.debit>=0&&p.credit>=0&&(p.debit===0)!==(p.credit===0))&&entry.postings.reduce((sum,p)=>sum+p.debit-p.credit,0)===0;
+ return entry.postings.length>=2&&entry.postings.length<=6&&entry.postings.every(p=>Number.isSafeInteger(p.debit)&&Number.isSafeInteger(p.credit)&&p.debit>=0&&p.credit>=0&&(p.debit===0)!==(p.credit===0))&&entry.postings.reduce((sum,p)=>sum+p.debit-p.credit,0)===0;
 }
-// The demo reverses on the original date to preserve period reporting. An original
-// is retained; production needs posting dates, period locks and authenticated audit.
 export function buildReversal(original:Entry,id:string,entries:Entry[]):Entry{
  if(!id.startsWith("local-")||id.length>100||id===original.id)throw new Error("Identificador inválido.");
- if((original.kind==="reversal"||original.kind==="opening")||!original.id.startsWith("local-")||!isBalanced(original))throw new Error("Solo se pueden revertir movimientos locales originales.");
+ if(original.kind==="reversal"||original.kind==="opening"||!original.id.startsWith("local-")||!isBalanced(original))throw new Error("Solo se pueden revertir movimientos locales originales.");
  if(entries.some(e=>e.reversalOf===original.id))throw new Error("Este movimiento ya fue revertido.");
- return {...original,id,kind:"reversal",label:"Reversión: "+original.label.slice(0,89),reversalOf:original.id,amount:original.destination?original.amount:-original.amount,account:original.destination??original.account,destination:original.destination?original.account:undefined,postings:original.postings.map(p=>posting(p.account,p.credit,p.debit)) as [Posting,Posting]};
+ return {...original,id,kind:"reversal",label:"Reversión: "+original.label.slice(0,89),reversalOf:original.id,amount:original.destination?original.amount:-original.amount,account:original.destination??original.account,destination:original.destination?original.account:undefined,postings:original.postings.map(p=>posting(p.account,p.credit,p.debit)),...(original.legs?{legs:original.legs.map(l=>({...l,minor:-l.minor,pen:-l.pen}))}:{})};
+}
+const decimal=(n:number)=>(Math.abs(n)/100).toFixed(2);
+function rebuild(x:Partial<Entry>,catalog:Catalog):Entry{
+ if(typeof x.id!=="string"||!x.id.startsWith("local-")||typeof x.date!=="string"||typeof x.label!=="string"||typeof x.category!=="string"||typeof x.account!=="string"||typeof x.amount!=="number"||!Number.isSafeInteger(x.amount)||x.amount===0)throw Error("Entry");
+ if(x.kind!==undefined&&x.kind!=="income"&&x.kind!=="expense"&&x.kind!=="transfer")throw Error("Kind");
+ const type=x.kind??(x.amount>0?"income":"expense");
+ if((type==="expense")!==(x.amount<0))throw Error("Sign");
+ const base:MovementInput={date:x.date,label:x.label,category:x.category,account:x.account,amount:decimal(x.amount),type,destination:x.destination};
+ if(x.legs){
+  if(!Array.isArray(x.legs)||x.legs.length<1||x.legs.length>5||x.legs.some(l=>!l||typeof l.account!=="string"||!Number.isSafeInteger(l.minor)||!Number.isSafeInteger(l.pen)||!l.minor||!l.pen))throw Error("Legs");
+  const leg=x.legs[0];
+  if(type==="transfer"){
+   if(x.legs.length!==2)throw Error("Transfer");
+   base.amount=decimal(leg.minor);base.destinationAmount=decimal(x.legs[1].minor);base.exchangeValue=decimal(leg.pen);base.rate=leg.rate?rateText(leg.rate):undefined;
+  }else if(x.legs.length===1){base.amount=decimal(leg.minor);base.rate=leg.rate?rateText(leg.rate):undefined;}
+  else{base.splits=x.legs.map(l=>({account:l.account,amount:decimal(l.minor),rate:l.rate?rateText(l.rate):undefined}));}
+ }
+ const rebuilt=buildEntry(base,x.id,catalog,true);
+ if(rebuilt.amount!==x.amount||rebuilt.account!==x.account||(x.legs&&JSON.stringify(rebuilt.legs)!==JSON.stringify(x.legs)))throw Error("Inconsistent native units");
+ return rebuilt;
 }
 export function decodeEntries(raw:string|null,catalog:Catalog=defaultCatalog):Entry[]{
  if(!raw)return [];
  try{
   const parsed:unknown=JSON.parse(raw);
   if(!Array.isArray(parsed)||parsed.length>1000)return [];
-  const originals=new Map<string,Entry>(), reversals=new Map<string,Entry>();
-  // Reconstruct validated postings; preserve v1 entries that did not have a kind.
+  const originals=new Map<string,Entry>(),reversals=new Map<string,Entry>();
   for(const item of parsed){
-   if(!item||typeof item!=="object")continue;
-   const x=item as Partial<Entry>;
-   if(typeof x.id!=="string"||!x.id.startsWith("local-")||originals.has(x.id)||x.kind==="reversal"||typeof x.date!=="string"||typeof x.label!=="string"||typeof x.category!=="string"||typeof x.account!=="string"||typeof x.amount!=="number"||!Number.isSafeInteger(x.amount)||x.amount===0)continue;
-   if(x.kind!==undefined&&x.kind!=="income"&&x.kind!=="expense"&&x.kind!=="transfer")continue;
-   const type=x.kind??(x.amount>0?"income":"expense");
-   if((type==="expense")!==(x.amount<0))continue;
-   try{originals.set(x.id,buildEntry({date:x.date,label:x.label,category:x.category,account:x.account,amount:(Math.abs(x.amount)/100).toFixed(2),type,destination:x.destination},x.id,catalog,true));}catch{continue;}
+   if(!item||typeof item!=="object"||originals.has(item.id)||item.kind==="reversal")continue;
+   try{const e=rebuild(item,catalog);originals.set(e.id,e);}catch{continue;}
   }
   for(const item of parsed){
    if(!item||typeof item!=="object")continue;
    const x=item as Partial<Entry>;
    if(x.kind!=="reversal"||typeof x.id!=="string"||typeof x.reversalOf!=="string"||originals.has(x.id)||reversals.has(x.id))continue;
-   const original=originals.get(x.reversalOf);
-   if(!original)continue;
+   const original=originals.get(x.reversalOf);if(!original)continue;
    try{reversals.set(x.id,buildReversal(original,x.id,[...reversals.values()]));}catch{continue;}
   }
   const seen=new Set<string>();
   return parsed.flatMap(item=>{const id=item?.id;if(typeof id!=="string"||seen.has(id))return [];const entry=originals.get(id)??reversals.get(id);if(!entry)return [];seen.add(id);return [entry];});
  }catch{return [];}
 }
-
-// A customized account opening is derived from immutable catalog metadata. No separate
-// write or entry can double-count it. Legacy fixture openings remain separate.
 export function openingEntries(catalog:Catalog):Entry[]{
- return catalog.accounts.filter(a=>a.opening>0).map(a=>({id:"opening-"+a.id,date:a.openingDate,label:"Saldo inicial: "+a.name,category:"Apertura",account:a.id,amount:a.opening,kind:"opening",postings:[posting("Activo:"+a.id,a.opening,0),posting("Patrimonio:Saldo inicial",0,a.opening)]}));
+ return catalog.accounts.filter(a=>a.opening>0).map(a=>{
+  const currency=currencyOf(a),pen=toPen(a.opening,currency==="PEN"?rateScale:a.openingRate!),leg:Leg={account:a.id,currency,minor:a.opening,pen,...(currency!=="PEN"?{rate:a.openingRate}:{})};
+  return {id:"opening-"+a.id,date:a.openingDate,label:"Saldo inicial: "+a.name,category:"Apertura",account:a.id,amount:pen,kind:"opening",postings:[assetPosting(leg),posting("Patrimonio:Saldo inicial",0,pen)],...(currency!=="PEN"?{legs:[leg]}:{})};
+ });
 }
