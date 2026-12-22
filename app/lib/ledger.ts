@@ -2,11 +2,12 @@
 import {defaultCatalog,parseCents,validDate,currencyOf,type Catalog} from "./catalog.ts";
 import {parseRate,rateText,toPen,rateScale,maxMinor,type Currency} from "./currency.ts";
 import {buildItems,itemInputs,type Item,type ItemInput} from "./movement-detail.ts";
+import {rebuildCardEntry,type CardMeta} from "./cards.ts";
 export {accountNames,categoryNames,parseCents,validDate} from "./catalog.ts";
 export type Posting={account:string;debit:number;credit:number};
 export type EntryKind="income"|"expense"|"transfer"|"reversal"|"opening";
 export type Leg={account:string;currency:Currency;minor:number;pen:number;rate?:number};
-export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[]};
+export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[];card?:CardMeta};
 export type SplitInput={account:string;amount:string;rate?:string};
 export type MovementInput={date:string;label:string;category:string;account:string;amount:string;type:"income"|"expense"|"transfer";destination?:string;rate?:string;destinationAmount?:string;exchangeValue?:string;splits?:SplitInput[];items?:ItemInput[]};
 const posting=(account:string,debit:number,credit:number):Posting=>({account,debit,credit});
@@ -61,12 +62,14 @@ export function isBalanced(entry:Entry){
 }
 export function buildReversal(original:Entry,id:string,entries:Entry[]):Entry{
  if(!id.startsWith("local-")||id.length>100||id===original.id)throw new Error("Identificador inválido.");
+ if(original.card)throw Error("Las operaciones de tarjeta requieren reversión especializada (pendiente).");
  if(original.kind==="reversal"||original.kind==="opening"||!original.id.startsWith("local-")||!isBalanced(original))throw new Error("Solo se pueden revertir movimientos locales originales.");
  if(entries.some(e=>e.reversalOf===original.id))throw new Error("Este movimiento ya fue revertido.");
  return {...original,id,kind:"reversal",label:"Reversión: "+original.label.slice(0,89),reversalOf:original.id,amount:original.destination?original.amount:-original.amount,account:original.destination??original.account,destination:original.destination?original.account:undefined,postings:original.postings.map(p=>posting(p.account,p.credit,p.debit)),...(original.legs?{legs:original.legs.map(l=>({...l,minor:-l.minor,pen:-l.pen}))}:{})};
 }
 const decimal=(n:number)=>(Math.abs(n)/100).toFixed(2);
 function rebuild(x:Partial<Entry>,catalog:Catalog):Entry{
+ if(x.card!==undefined)return rebuildCardEntry(x,catalog);
  if(typeof x.id!=="string"||!x.id.startsWith("local-")||typeof x.date!=="string"||typeof x.label!=="string"||typeof x.category!=="string"||typeof x.account!=="string"||typeof x.amount!=="number"||!Number.isSafeInteger(x.amount)||x.amount===0)throw Error("Entry");
  if(x.kind!==undefined&&x.kind!=="income"&&x.kind!=="expense"&&x.kind!=="transfer")throw Error("Kind");
  const type=x.kind??(x.amount>0?"income":"expense");
