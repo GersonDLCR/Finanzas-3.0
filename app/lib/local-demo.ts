@@ -7,7 +7,7 @@ import {readCatalog} from "./local-catalog";
 import type {Catalog} from "./catalog";
 import {decodeOperations,buildOccurrence,todayLima} from "./operations";
 import {readCards} from "./local-cards";
-import {buildCardEntry,type CardInput} from "./cards";
+import {buildCardEntry,reverseCardEntry,type CardInput} from "./cards";
 const EMPTY:Entry[]=[];
 const cached=new Map<string,{raw:string|null;rows:Entry[];catalog:Catalog}>();
 const listeners=new Set<()=>void>();
@@ -76,3 +76,5 @@ export function postCardOperation(workspaceId:string,role:Role,cardId:string,inp
   return buildCardEntry(card,input,id,all,catalog,todayLima());
  });
 }
+
+export function reverseCardOperation(workspaceId:string,role:Role,originalId:string,id:string){return commit(workspaceId,role,"reverse",(all)=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===originalId)return existing;const original=all.find(e=>e.id===originalId),card=readCards(workspaceId).find(c=>c.id===original?.card?.id);if(!original||!card)throw Error("Operación no encontrada.");return reverseCardEntry(card,original,id,all);});}
