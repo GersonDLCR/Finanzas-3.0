@@ -166,3 +166,20 @@ select,input{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .loan-table {min-width:760px}
 .loan-table th,.loan-table td {white-space:nowrap;display:table-cell}
 @media(max-width:600px){.loan-choice {align-items:flex-start;flex-wrap:wrap}.loan-choice>div:last-child{text-align:left}.loan-table th,.loan-table td{display:table-cell!important}}
+
+/* E06-A planning: native progress and budget controls */
+.planning-toolbar{display:flex;align-items:end;gap:18px;margin-bottom:20px;flex-wrap:wrap}
+.planning-toolbar .segmented{margin-bottom:0;min-width:210px}
+.planning-toolbar label{display:grid;gap:6px;font-size:11px;font-weight:700;color:var(--muted)}
+.planning-item{border:1px solid var(--border);border-radius:14px;padding:18px;min-width:0}
+.planning-item h3{font-size:16px;margin:0;color:var(--text)}
+.planning-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:12px 0}
+.planning-values small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.planning-values strong{font-size:18px;overflow-wrap:anywhere}
+.planning-track{height:10px;background:var(--border);border-radius:10px;overflow:hidden;margin:12px 0}
+.planning-track span{display:block;height:100%;background:var(--accent);border-radius:10px;transition:width .2s}
+.planning-track span.warning{background:var(--gold)}
+.planning-percent{display:block;color:var(--muted);font-size:12px;margin:6px 0}
+.planning-item details,.operations-stack details{margin-top:12px;color:var(--muted);font-size:12px}
+.planning-item summary,.operations-stack summary{cursor:pointer}
+@media(max-width:480px){.planning-values{gap:10px;grid-template-columns:1fr 1fr}.planning-values strong{font-size:16px}.planning-item{padding:14px}.planning-toolbar label{width:100%}.planning-toolbar .segmented{width:100%}}
