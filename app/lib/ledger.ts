@@ -2,7 +2,7 @@
 import {defaultCatalog,parseCents,validDate,currencyOf,type Catalog} from "./catalog.ts";
 import {parseRate,rateText,toPen,rateScale,maxMinor,type Currency} from "./currency.ts";
 import {buildItems,itemInputs,type Item,type ItemInput} from "./movement-detail.ts";
-import {rebuildCardEntry,type CardMeta} from "./cards.ts";
+import {rebuildCardEntry,rebuildCardReversal,type CardMeta} from "./cards.ts";
 export {accountNames,categoryNames,parseCents,validDate} from "./catalog.ts";
 export type Posting={account:string;debit:number;credit:number};
 export type EntryKind="income"|"expense"|"transfer"|"reversal"|"opening";
@@ -104,7 +104,7 @@ export function decodeEntries(raw:string|null,catalog:Catalog=defaultCatalog):En
    const x=item as Partial<Entry>;
    if(x.kind!=="reversal"||typeof x.id!=="string"||typeof x.reversalOf!=="string"||originals.has(x.id)||reversals.has(x.id))continue;
    const original=originals.get(x.reversalOf);if(!original)continue;
-   try{reversals.set(x.id,buildReversal(original,x.id,[...reversals.values()]));}catch{continue;}
+   try{reversals.set(x.id,original.card?rebuildCardReversal(original,x.id,[...reversals.values()]):buildReversal(original,x.id,[...reversals.values()]));}catch{continue;}
   }
   const seen=new Set<string>();
   return parsed.flatMap(item=>{const id=item?.id;if(typeof id!=="string"||seen.has(id))return [];const entry=originals.get(id)??reversals.get(id);if(!entry)return [];seen.add(id);return [entry];});
