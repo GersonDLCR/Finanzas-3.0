@@ -1,0 +1,52 @@
+# GR – Finanzas Gliwy | Plan maestro
+Versión 0.1 · 22/12/2026.
+
+## Alcance y base documental
+
+Preservar los 135 identificadores de Finanzas 4.0 F01-D v1.0-rc1 (99 requisitos y 36 ampliaciones), las reglas de negocio y los controles de calidad. El registro público derivado `requisitos.csv` omite documentos fuente privados y conserva identificadores, dominios, nombres y fase objetivo; no acredita implementación. Los 93 controles de auditoría, 27 precisiones y diez pendientes A01–A10 deberán contrastarse individualmente al implementar cada dominio.
+
+La aplicación inicial será Next.js, TypeScript, GitHub y Vercel, sin MySQL. La persistencia de demostración será local al navegador, no sincronizada ni apta para información real. No usar el filesystem de Vercel como almacenamiento mutable. Preparar una capa de repositorios para sustituirla por almacenamiento durable y autorizado antes de operar con usuarios reales.
+
+## Etapas y puertas de aceptación
+
+| Etapa | Entregable | Aceptación |
+|---|---|---|
+| E00 | Plan, matriz y diagnóstico | 135 IDs únicos y asignación de etapas |
+| E01 | Identidad visual, shell adaptable, dashboard de muestra | Compilación, lint, navegación y datos claramente ficticios |
+| E02 | Modelo de dominio, núcleo de partida doble, organizaciones y persistencia | Asientos equilibrados, reversión, idempotencia y aislamiento; distinguir demo y autenticación real |
+| E03 | Cuentas, movimientos, categorías, transferencia, conciliación | Pagos mixtos, multimoneda, saldo inicial sin ingreso, no duplicación |
+| E04 | Tarjetas y cuotas | Consumo, saldo, pagos, ciclos, cargos y beneficios coherentes |
+| E05 | Deudas y préstamos | Capital/interés, cronogramas, amortización y reversión |
+| E06 | Presupuestos, metas, patrimonio e inversiones | Reservas no son gasto, valoración separada, rendimiento verificable |
+| E07 | Vehículos | Combustible, kilometraje, documentos, llantas, seguros, siniestros |
+| E08 | Trabajo y taxi | Jornadas cruzando medianoche, bonos, comisiones, gastos vinculados y rentabilidad |
+| E09 | Negocios | Compras, ventas, terceros, inventarios, cobros y pagos sin duplicación |
+| E10 | SUNAT e integraciones | Registro y simulación; servicios reales solo con contratos oficiales y autorización |
+| E11 | Calendario, alertas, reportes y documentos | Conciliación, exportación y vínculos de origen |
+| E12 | Calidad transversal, seguridad, recuperación y manual | Pruebas negativas, accesibilidad, regresión y revisión de los 135 requisitos |
+
+La asignación a una etapa es objetivo, no una exclusión de dependencias: seguridad, permisos, documentación, pruebas y UX son transversales desde el inicio. El plan podrá refinarse con decisiones explícitas, sin sustituir IDs ni borrar requisitos.
+
+## Reglas no negociables
+- Un hecho económico tiene una identidad estable, aunque aparezca en varios módulos.
+- Dinero en unidades menores o decimal exacto; no usar coma flotante para sumas contables.
+- Separar liquidez, resultado, reservas, deuda, patrimonio y estimaciones.
+- Un préstamo recibido, transferir entre cuentas propias o amortizar capital no son ingreso/gasto ordinario.
+- Los borradores y simulaciones no contabilizan. Los eventos publicados son inmutables y sus correcciones se compensan.
+- No guardar credenciales SOL ni PAN/CVV; no presentar datos tributarios sin autorización y contrato vigente.
+- No usar datos privados en fixtures, logs o repositorio público.
+
+## Estado inicial
+E00 documentado; E01 interfaz de demostración implementada y comprobada localmente. Los 135 requisitos conservan estado PENDIENTE hasta contar con evidencias de aceptación. No se declara cerrada ninguna incidencia histórica por la existencia de documentación.
+
+## Identidad y acceso (confirmación del propietario 22/12/2026)
+
+Se prioriza inicio de sesión real con Google y Apple (cuentas Google e iCloud/Apple ID), y una arquitectura extensible a otros proveedores OAuth/OIDC definidos durante E02, según viabilidad y autorización. Confirmación explícita del propietario, coherente con F4-RF-093/094/097 y AMP-001/002/003/004.
+
+- No construir formularios que imiten Google o Apple ni pedir contraseñas de terceros.
+- Usar flujos oficiales del proveedor; validar callback, state, nonce/PKCE según el protocolo y establecer sesión de servidor segura.
+- Mantener identidad del proveedor separada del perfil interno y las membresías de organizaciones. No vincular cuentas automáticamente solo por coincidencia de correo; exigir un proceso autenticado y verificado.
+- Registrar recuperación, cierre de sesión, revocación y protección de rutas privadas. No considerar un selector de perfil de demostración como inicio de sesión.
+- Los secretos de integración se configuran únicamente en variables de entorno seguras de Vercel y nunca se publican en el repositorio ni se envían por chat.
+- Google y Apple requieren sus credenciales y configuración oficial (incluidos callback y dominio); el acceso real y la persistencia durable se validarán antes de usar información de clientes. No introducir MySQL en la versión inicial.
+- En E01 seguir mostrando exclusivamente datos ficticios; ningún usuario debe ingresar datos reales.

@@ -1,0 +1,45 @@
+// E01 fixtures only. Amounts in cents of PEN; not a production ledger.
+export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number };
+export const accounts = [
+  { name: "Efectivo", detail: "Caja personal", opening: 45000, mark: "ₛ", color: "mint" },
+  { name: "Cuenta bancaria", detail: "Ahorros · PEN", opening: 180000, mark: "B", color: "blue" },
+  { name: "Billetera digital", detail: "Pagos móviles", opening: 12000, mark: "W", color: "amber" },
+];
+export const movements: DemoMovement[] = [
+  { id: "m1", date: "2026-12-21", label: "Jornada de taxi", category: "Trabajo", account: "Efectivo", amount: 24500 },
+  { id: "m2", date: "2026-12-21", label: "Abastecimiento GNV", category: "Transporte", account: "Efectivo", amount: -4500 },
+  { id: "m3", date: "2026-12-19", label: "Servicios del hogar", category: "Hogar", account: "Cuenta bancaria", amount: -12500 },
+  { id: "m4", date: "2026-12-18", label: "Servicio independiente", category: "Trabajo", account: "Cuenta bancaria", amount: 85000 },
+  { id: "m5", date: "2026-12-17", label: "Mercado y alimentación", category: "Alimentación", account: "Billetera digital", amount: -5800 },
+  { id: "m6", date: "2026-12-15", label: "Jornada de taxi", category: "Trabajo", account: "Efectivo", amount: 26000 },
+  { id: "m7", date: "2026-12-12", label: "Mantenimiento preventivo", category: "Transporte", account: "Cuenta bancaria", amount: -26000 },
+  { id: "m8", date: "2026-12-09", label: "Remuneración", category: "Trabajo", account: "Cuenta bancaria", amount: 185000 },
+  { id: "m9", date: "2026-12-07", label: "Compras del hogar", category: "Hogar", account: "Cuenta bancaria", amount: -42500 },
+  { id: "m10", date: "2026-12-03", label: "Alimentación", category: "Alimentación", account: "Billetera digital", amount: -2400 },
+  { id: "m11", date: "2026-11-28", label: "Servicio independiente", category: "Trabajo", account: "Cuenta bancaria", amount: 80000 },
+  { id: "m12", date: "2026-11-25", label: "Compras del hogar", category: "Hogar", account: "Cuenta bancaria", amount: -34000 },
+  { id: "m13", date: "2026-11-15", label: "Jornada de taxi", category: "Trabajo", account: "Efectivo", amount: 48000 },
+  { id: "m14", date: "2026-11-09", label: "Abastecimiento GNV", category: "Transporte", account: "Efectivo", amount: -14500 },
+];
+export const periods = [{value:"2026-12", label:"Diciembre 2026"},{value:"2026-11", label:"Noviembre 2026"}];
+export const money = (cents: number) => new Intl.NumberFormat("es-PE", {style:"currency",currency:"PEN"}).format(cents / 100);
+export function summarize(month: string) {
+  const rows = movements.filter(row => row.date.startsWith(month));
+  const income = rows.reduce((n,r)=>n+Math.max(0,r.amount),0);
+  const expense = rows.reduce((n,r)=>n+Math.max(0,-r.amount),0);
+  const balances = accounts.map(a=>({...a, balance:a.opening+movements.filter(m=>m.account===a.name && m.date.slice(0,7)<=month).reduce((n,m)=>n+m.amount,0)}));
+  return { rows, income, expense, net: income-expense, balances, balance: balances.reduce((n,a)=>n+a.balance,0) };
+}
+export const roadmap = [
+  ["E02","Núcleo financiero y seguridad","Organizaciones, permisos, partida doble y almacenamiento"],
+  ["E03","Cuentas y movimientos","Categorías, transferencias, pagos mixtos y conciliación"],
+  ["E04","Tarjetas de crédito","Consumos, cuotas, ciclos, pagos y beneficios"],
+  ["E05","Deudas y préstamos","Cronogramas, mora, amortización y refinanciación"],
+  ["E06","Planificación y patrimonio","Presupuestos, ahorros, metas, inversiones y activos"],
+  ["E07","Vehículos","Combustible, documentos, mantenimiento y neumáticos"],
+  ["E08","Trabajo y taxi","Jornadas, comisiones, bonos y rentabilidad"],
+  ["E09","Negocios","Compras, ventas, inventario y terceros"],
+  ["E10","Tributación","SUNAT, honorarios y comprobantes"],
+  ["E11","Calendario y reportes","Alertas, documentos y exportaciones"],
+  ["E12","Calidad y seguridad","Pruebas, recuperación y manual de usuario"],
+];
