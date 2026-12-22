@@ -23,13 +23,15 @@ export const movements: DemoMovement[] = [
 ];
 export const periods = [{value:"2026-12", label:"Diciembre 2026"},{value:"2026-11", label:"Noviembre 2026"}];
 export const money=(cents:number,currency:Currency="PEN")=>nativeMoney(cents,currency);
+export const movementIncome=(r:DemoMovement)=>r.card?(r.postings??[]).filter(p=>p.account.startsWith("Ingreso:")).reduce((n,p)=>n+p.credit-p.debit,0):r.kind==="transfer"||r.kind==="opening"||r.kind==="reversal"?0:Math.max(0,r.amount);
+export const movementExpense=(r:DemoMovement)=>r.card?(r.postings??[]).filter(p=>p.account.startsWith("Gasto:")).reduce((n,p)=>n+p.debit-p.credit,0):r.kind==="transfer"||r.kind==="opening"||r.kind==="reversal"?0:Math.max(0,-r.amount);
 export function summarize(month: string, extra: DemoMovement[] = [], seeded = true, catalog:Catalog=defaultCatalog) {
   const all = [...extra, ...openingEntries(catalog), ...(seeded?movements:[])].sort((a,b)=>b.date.localeCompare(a.date));
   const rows = all.filter(row => row.date.startsWith(month));
   const reversedIds=new Set(all.flatMap(r=>r.reversalOf?[r.reversalOf]:[]));
-  const operatingRows=rows.filter(r=>r.kind!=="transfer"&&r.kind!=="reversal"&&r.kind!=="opening"&&!reversedIds.has(r.id));
-  const income=operatingRows.reduce((n,r)=>n+Math.max(0,r.amount),0);
-  const expense=operatingRows.reduce((n,r)=>n+Math.max(0,-r.amount),0);
+  const operatingRows=rows.filter(r=>(r.kind!=="transfer"||movementIncome(r)!==0||movementExpense(r)!==0)&&r.kind!=="reversal"&&r.kind!=="opening"&&!reversedIds.has(r.id));
+  const income=operatingRows.reduce((n,r)=>n+movementIncome(r),0);
+  const expense=operatingRows.reduce((n,r)=>n+movementExpense(r),0);
   const balances=catalog.accounts.filter(a=>a.openingDate.slice(0,7)<=month).map(a=>({...a,currency:currencyOf(a),detail:accountTypeLabels[a.type]+" · "+currencyOf(a),color:a.type==="cash"?"mint":a.type==="bank"||a.type==="savings"?"blue":"amber",balance:(seeded?(seedOpening[a.id]??0):0)+all.filter(m=>m.date.slice(0,7)<=month).reduce((n,m)=>n+(m.legs?m.legs.filter(l=>l.account===a.id).reduce((v,l)=>v+l.minor,0):m.postings?m.postings.filter(p=>p.account==="Activo:"+a.id).reduce((v,p)=>v+p.debit-p.credit,0):m.account===a.id?m.amount:0),0)}));
   const currencyBalances=currencies.map(currency=>({currency,balance:balances.filter(a=>a.currency===currency).reduce((n,a)=>n+a.balance,0)}));
   return { rows, operatingRows, reversedIds, income, expense, net:income-expense, balances, currencyBalances, balance:currencyBalances[0].balance };

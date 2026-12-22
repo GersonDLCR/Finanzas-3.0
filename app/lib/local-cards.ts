@@ -3,6 +3,7 @@ import {useSyncExternalStore} from "react";
 import {workspaceKey,allows,type Role} from "./workspaces";
 import {assertSpace} from "./local-spaces";
 import {readCatalog} from "./local-catalog";
+import {todayLima} from "./operations";
 import {decodeEntries} from "./ledger";
 import {decodeCards,replaceCard,type Card} from "./cards";
 const empty:Card[]=[],cache=new Map<string,{raw:string|null;cards:Card[]}>(),listeners=new Set<()=>void>();
@@ -20,6 +21,6 @@ export async function saveCard(space:string,role:Role,card:Card){
  return navigator.locks.request(workspaceKey(space),()=>{
   assertSpace(space);const raw=localStorage.getItem(workspaceKey(space)),entries=decodeEntries(raw,readCatalog(space));
   if(raw&&JSON.parse(raw).length!==entries.length)throw Error("Historial local inconsistente.");
-  const next=replaceCard(readCards(space),card,entries);localStorage.setItem(keyFor(space),JSON.stringify(next));listeners.forEach(fn=>fn());return next;
+  const next=replaceCard(readCards(space),card,entries,todayLima());localStorage.setItem(keyFor(space),JSON.stringify(next));listeners.forEach(fn=>fn());return next;
  });
 }
