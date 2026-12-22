@@ -5,6 +5,7 @@ import { allows,workspaceKey,type Role } from "./workspaces";
 import { assertSpace } from "./local-spaces";
 import {readCatalog} from "./local-catalog";
 import type {Catalog} from "./catalog";
+import {decodeOperations,buildOccurrence,todayLima} from "./operations";
 const EMPTY:Entry[]=[];
 const cached=new Map<string,{raw:string|null;rows:Entry[];catalog:Catalog}>();
 const listeners=new Set<()=>void>();
@@ -50,3 +51,12 @@ export function reverseDemoMovement(originalId:string,id:string,workspaceId:stri
  if(!original)throw new Error("Movimiento original no encontrado en este espacio.");
  return buildReversal(original,id,all);
 });}
+
+export function postOccurrence(workspaceId:string,role:Role,ruleId:string,due:string,rate:string){
+ return commit(workspaceId,role,"post",(all,catalog)=>{
+  const rules=decodeOperations(localStorage.getItem(workspaceKey(workspaceId)+":operations:v1"),catalog).rules;
+  const rule=rules.find(r=>r.id===ruleId);
+  if(!rule)throw Error("Regla no encontrada.");
+  return buildOccurrence(rule,due,rate,all,catalog,todayLima());
+ });
+}

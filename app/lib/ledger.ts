@@ -1,13 +1,14 @@
 // Local demo: exact native and PEN minor units; immutable, balanced postings.
 import {defaultCatalog,parseCents,validDate,currencyOf,type Catalog} from "./catalog.ts";
 import {parseRate,rateText,toPen,rateScale,maxMinor,type Currency} from "./currency.ts";
+import {buildItems,itemInputs,type Item,type ItemInput} from "./movement-detail.ts";
 export {accountNames,categoryNames,parseCents,validDate} from "./catalog.ts";
 export type Posting={account:string;debit:number;credit:number};
 export type EntryKind="income"|"expense"|"transfer"|"reversal"|"opening";
 export type Leg={account:string;currency:Currency;minor:number;pen:number;rate?:number};
-export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[]};
+export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[]};
 export type SplitInput={account:string;amount:string;rate?:string};
-export type MovementInput={date:string;label:string;category:string;account:string;amount:string;type:"income"|"expense"|"transfer";destination?:string;rate?:string;destinationAmount?:string;exchangeValue?:string;splits?:SplitInput[]};
+export type MovementInput={date:string;label:string;category:string;account:string;amount:string;type:"income"|"expense"|"transfer";destination?:string;rate?:string;destinationAmount?:string;exchangeValue?:string;splits?:SplitInput[];items?:ItemInput[]};
 const posting=(account:string,debit:number,credit:number):Posting=>({account,debit,credit});
 const assetPosting=(leg:Leg)=>posting("Activo:"+leg.account,Math.max(0,leg.pen),Math.max(0,-leg.pen));
 export function buildEntry(input:MovementInput,id:string,catalog:Catalog=defaultCatalog,history=false):Entry{
@@ -26,6 +27,7 @@ export function buildEntry(input:MovementInput,id:string,catalog:Catalog=default
   return {account:a.id,currency,minor:sign*minor,pen:sign*pen,...(currency!=="PEN"?{rate}:{})};
  }
  if(input.type==="transfer"){
+  if(input.items!==undefined)throw Error("Las transferencias no admiten detalle de productos o servicios.");
   if(input.splits?.length)throw new Error("Una transferencia tiene solo origen y destino.");
   const from=getAccount(input.account),target=getAccount(input.destination);
   if(from.id===target.id)throw new Error("Selecciona una cuenta de destino distinta a la de origen.");
@@ -51,7 +53,8 @@ export function buildEntry(input:MovementInput,id:string,catalog:Catalog=default
  const legs=(split??[{account:input.account,amount:input.amount,rate:input.rate}]).map(l=>valuedLeg(l.account,l.amount,l.rate,sign));
  const total=legs.reduce((n,l)=>n+Math.abs(l.pen),0);
  if(total>maxMinor||(split&&parseCents(input.amount)!==total))throw new Error("La suma equivalente en PEN de los medios de pago debe coincidir exactamente con el total.");
- return {id,date:input.date,label,account:legs[0].account,kind:input.type,category:c.id,amount:sign*total,postings:[...legs.map(assetPosting),posting((income?"Ingreso:":"Gasto:")+c.id,income?0:total,income?total:0)],...(split||legs[0].currency!=="PEN"?{legs}:{})};
+ const items=buildItems(input.items,total);
+ return {id,date:input.date,label,account:legs[0].account,kind:input.type,category:c.id,amount:sign*total,postings:[...legs.map(assetPosting),posting((income?"Ingreso:":"Gasto:")+c.id,income?0:total,income?total:0)],...(split||legs[0].currency!=="PEN"?{legs}:{}),...(items?{items}:{})};
 }
 export function isBalanced(entry:Entry){
  return entry.postings.length>=2&&entry.postings.length<=6&&entry.postings.every(p=>Number.isSafeInteger(p.debit)&&Number.isSafeInteger(p.credit)&&p.debit>=0&&p.credit>=0&&(p.debit===0)!==(p.credit===0))&&entry.postings.reduce((sum,p)=>sum+p.debit-p.credit,0)===0;
@@ -78,8 +81,9 @@ function rebuild(x:Partial<Entry>,catalog:Catalog):Entry{
   }else if(x.legs.length===1){base.amount=decimal(leg.minor);base.rate=leg.rate?rateText(leg.rate):undefined;}
   else{base.splits=x.legs.map(l=>({account:l.account,amount:decimal(l.minor),rate:l.rate?rateText(l.rate):undefined}));}
  }
+ if(x.items!==undefined)base.items=itemInputs(x.items);
  const rebuilt=buildEntry(base,x.id,catalog,true);
- if(rebuilt.amount!==x.amount||rebuilt.account!==x.account||(x.legs&&JSON.stringify(rebuilt.legs)!==JSON.stringify(x.legs)))throw Error("Inconsistent native units");
+ if(rebuilt.amount!==x.amount||rebuilt.account!==x.account||(x.legs&&JSON.stringify(rebuilt.legs)!==JSON.stringify(x.legs))||(x.items!==undefined&&JSON.stringify(rebuilt.items)!==JSON.stringify(x.items)))throw Error("Inconsistent native units");
  return rebuilt;
 }
 export function decodeEntries(raw:string|null,catalog:Catalog=defaultCatalog):Entry[]{
