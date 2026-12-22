@@ -3,9 +3,10 @@ import {defaultCatalog,accountTypeLabels,seedOpening,currencyOf,type Catalog} fr
 import {currencies,nativeMoney,type Currency} from "./currency.ts";
 import type {Item} from "./movement-detail.ts";
 import type {LoanMeta} from "./loans.ts";
+import type {AssetMeta} from "./assets.ts";
 import type {CardMeta} from "./cards.ts";
 // E01 fixtures only. Amounts in cents of PEN; not a production ledger.
-export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[]; legs?: Leg[]; items?:Item[]; card?:CardMeta; loan?:LoanMeta };
+export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[]; legs?: Leg[]; items?:Item[]; card?:CardMeta; loan?:LoanMeta; asset?:AssetMeta };
 export const movements: DemoMovement[] = [
   { id: "m1", date: "2026-12-21", label: "Jornada de taxi", category: "Trabajo", account: "Efectivo", amount: 24500 },
   { id: "m2", date: "2026-12-21", label: "Abastecimiento GNV", category: "Transporte", account: "Efectivo", amount: -4500 },
@@ -24,8 +25,8 @@ export const movements: DemoMovement[] = [
 ];
 export const periods = [{value:"2026-12", label:"Diciembre 2026"},{value:"2026-11", label:"Noviembre 2026"}];
 export const money=(cents:number,currency:Currency="PEN")=>nativeMoney(cents,currency);
-export const movementIncome=(r:DemoMovement)=>(r.card||r.loan)?(r.postings??[]).filter(p=>p.account.startsWith("Ingreso:")).reduce((n,p)=>n+p.credit-p.debit,0):r.kind==="transfer"||r.kind==="opening"||r.kind==="reversal"?0:Math.max(0,r.amount);
-export const movementExpense=(r:DemoMovement)=>(r.card||r.loan)?(r.postings??[]).filter(p=>p.account.startsWith("Gasto:")).reduce((n,p)=>n+p.debit-p.credit,0):r.kind==="transfer"||r.kind==="opening"||r.kind==="reversal"?0:Math.max(0,-r.amount);
+export const movementIncome=(r:DemoMovement)=>(r.card||r.loan||r.asset)?(r.postings??[]).filter(p=>p.account.startsWith("Ingreso:")).reduce((n,p)=>n+p.credit-p.debit,0):r.kind==="transfer"||r.kind==="opening"||r.kind==="reversal"?0:Math.max(0,r.amount);
+export const movementExpense=(r:DemoMovement)=>(r.card||r.loan||r.asset)?(r.postings??[]).filter(p=>p.account.startsWith("Gasto:")).reduce((n,p)=>n+p.debit-p.credit,0):r.kind==="transfer"||r.kind==="opening"||r.kind==="reversal"?0:Math.max(0,-r.amount);
 export function summarize(month: string, extra: DemoMovement[] = [], seeded = true, catalog:Catalog=defaultCatalog) {
   const all = [...extra, ...openingEntries(catalog), ...(seeded?movements:[])].sort((a,b)=>b.date.localeCompare(a.date));
   const rows = all.filter(row => row.date.startsWith(month));
