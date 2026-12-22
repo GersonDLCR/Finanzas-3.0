@@ -50,3 +50,42 @@ select,input{border:1px solid var(--border);border-radius:9px;padding:11px 12px;
 .reverse-confirm p{font-size:12px;line-height:1.6;color:var(--muted)}
 .filters{flex-wrap:wrap}
 @media(max-width:480px){.journal-overview{flex-wrap:wrap}.journal-overview b{font-size:18px}.journal-table td,.journal-table th{padding:9px 5px}.activity .movement-label{min-width:0}.segmented.three button svg{width:14px}}
+
+/* E02-C — scoped financial spaces and permission preview */
+.space-switch{width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer;min-width:0}
+.space-switch:hover{border-color:var(--accent);background:var(--soft)}
+.space-switch .space-text{min-width:0;flex:1}
+.space-switch strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.space-switch>svg{flex-shrink:0;color:var(--muted)}
+.compact .space-switch>svg{display:none}
+.crumb-space{max-width:180px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.space-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.space-card{border:1px solid var(--border);border-radius:15px;background:var(--surface);padding:19px;min-width:0;display:flex;flex-direction:column;gap:5px}
+.space-card.selected{border-color:var(--accent);background:var(--soft)}
+.space-card-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.space-card .account-mark{width:44px;height:44px;margin-bottom:10px}
+.space-card h3{font-size:17px;line-height:1.3;overflow-wrap:anywhere;margin:0}
+.space-card p{margin:0}
+.space-card-detail{min-height:36px;margin-top:7px!important}
+.active-space{align-self:flex-start;font-size:11px;color:var(--accent);font-weight:700}
+.space-card-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto}
+.space-card-actions .primary-button,.space-card-actions .secondary-button{font-size:12px;flex:1;justify-content:center;min-width:0;padding-inline:8px}
+.spaces-panel>.info-note{margin-top:18px}
+.role-preview-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--gold-soft);color:var(--text);padding:10px 14px;border-radius:10px;font-size:12px;margin-bottom:18px;border:1px solid var(--border)}
+.role-preview-note .movement-link{margin-left:auto}
+.config-space{margin-top:15px}
+.settings-panel{margin-top:16px}
+.provider-list{display:grid;gap:9px}
+.provider-row{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:11px}
+.provider-mark{display:grid;place-content:center;font-size:19px;font-weight:750;width:38px;height:38px;border-radius:10px;background:var(--bg);color:var(--text);flex-shrink:0}
+.provider-row>div{flex:1;min-width:0}
+.provider-row strong,.provider-row small{display:block}
+.provider-row strong{font-size:13px}.provider-row small{font-size:11px;color:var(--muted);margin-top:3px}
+.role-selector{min-width:145px}
+.permission-table td:first-child{display:table-cell;white-space:normal;min-width:140px}
+.permission-table th:not(:first-child),.permission-table td:not(:first-child){text-align:center}
+.current-role{background:var(--soft)}
+.permission-yes{color:var(--accent);font-weight:700}
+.permission-no{color:var(--muted)}
+@media(max-width:1100px){.space-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.compact .space-switch>svg{display:block}.space-grid{grid-template-columns:1fr}.space-card-detail{min-height:0}.space-card-actions{margin-top:10px}.settings-panel .section-head,.spaces-panel .section-head{flex-wrap:wrap}.role-selector{width:100%}.role-selector select{width:100%}}
