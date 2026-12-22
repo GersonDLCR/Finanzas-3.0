@@ -5,11 +5,12 @@ import {buildItems,itemInputs,type Item,type ItemInput} from "./movement-detail.
 import {rebuildCardEntry,rebuildCardReversal,type CardMeta} from "./cards.ts";
 import {rebuildLoanEvent,type LoanMeta} from "./loans.ts";
 import {rebuildAssetEvent,type AssetMeta} from "./assets.ts";
+import {validateVehicleExpense,type VehicleExpense} from "./vehicles.ts";
 export {accountNames,categoryNames,parseCents,validDate} from "./catalog.ts";
 export type Posting={account:string;debit:number;credit:number};
 export type EntryKind="income"|"expense"|"transfer"|"reversal"|"opening";
 export type Leg={account:string;currency:Currency;minor:number;pen:number;rate?:number};
-export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[];card?:CardMeta;loan?:LoanMeta;asset?:AssetMeta};
+export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[];card?:CardMeta;loan?:LoanMeta;asset?:AssetMeta;vehicle?:VehicleExpense};
 export type SplitInput={account:string;amount:string;rate?:string};
 export type MovementInput={date:string;label:string;category:string;account:string;amount:string;type:"income"|"expense"|"transfer";destination?:string;rate?:string;destinationAmount?:string;exchangeValue?:string;splits?:SplitInput[];items?:ItemInput[]};
 const posting=(account:string,debit:number,credit:number):Posting=>({account,debit,credit});
@@ -73,7 +74,7 @@ export function buildReversal(original:Entry,id:string,entries:Entry[]):Entry{
 }
 const decimal=(n:number)=>(Math.abs(n)/100).toFixed(2);
 function rebuild(x:Partial<Entry>,catalog:Catalog):Entry{
- if(x.card!==undefined)return rebuildCardEntry(x,catalog);
+ if(x.card!==undefined){if(x.vehicle!==undefined)throw Error("Detalle incompatible.");return rebuildCardEntry(x,catalog);}
  if(typeof x.id!=="string"||!x.id.startsWith("local-")||typeof x.date!=="string"||typeof x.label!=="string"||typeof x.category!=="string"||typeof x.account!=="string"||typeof x.amount!=="number"||!Number.isSafeInteger(x.amount)||x.amount===0)throw Error("Entry");
  if(x.kind!==undefined&&x.kind!=="income"&&x.kind!=="expense"&&x.kind!=="transfer")throw Error("Kind");
  const type=x.kind??(x.amount>0?"income":"expense");
@@ -91,6 +92,7 @@ function rebuild(x:Partial<Entry>,catalog:Catalog):Entry{
  if(x.items!==undefined)base.items=itemInputs(x.items);
  const rebuilt=buildEntry(base,x.id,catalog,true);
  if(rebuilt.amount!==x.amount||rebuilt.account!==x.account||(x.legs&&JSON.stringify(rebuilt.legs)!==JSON.stringify(x.legs))||(x.items!==undefined&&JSON.stringify(rebuilt.items)!==JSON.stringify(x.items)))throw Error("Inconsistent native units");
+ if(x.vehicle!==undefined)return {...rebuilt,vehicle:validateVehicleExpense(x.vehicle,rebuilt)};
  return rebuilt;
 }
 export function decodeEntries(raw:string|null,catalog:Catalog=defaultCatalog):Entry[]{
@@ -112,12 +114,12 @@ export function decodeEntries(raw:string|null,catalog:Catalog=defaultCatalog):En
   }
   const loans:Entry[]=[];
   for(const item of [...parsed].reverse()){
-   if(!item||typeof item!=="object"||item.loan===undefined||item.asset!==undefined||originals.has(item.id)||reversals.has(item.id)||loans.some(e=>e.id===item.id))continue;
+   if(!item||typeof item!=="object"||item.loan===undefined||item.asset!==undefined||item.vehicle!==undefined||originals.has(item.id)||reversals.has(item.id)||loans.some(e=>e.id===item.id))continue;
    try{const e=rebuildLoanEvent(item,loans,catalog);loans.unshift(e);(e.kind==="reversal"?reversals:originals).set(e.id,e);}catch{continue;}
   }
   const assets:Entry[]=[];
   for(const item of [...parsed].reverse()){
-   if(!item||typeof item!=="object"||item.asset===undefined||item.loan!==undefined||item.card!==undefined||originals.has(item.id)||reversals.has(item.id))continue;
+   if(!item||typeof item!=="object"||item.asset===undefined||item.vehicle!==undefined||item.loan!==undefined||item.card!==undefined||originals.has(item.id)||reversals.has(item.id))continue;
    try{const e=rebuildAssetEvent(item,assets,catalog);assets.unshift(e);(e.kind==="reversal"?reversals:originals).set(e.id,e);}catch{continue;}
   }
   const seen=new Set<string>();

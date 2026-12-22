@@ -88,3 +88,7 @@ import {buildAssetOpening,buildAssetEvent,reverseAssetEntry,type AssetTerms,type
 export const postAssetOpening=(space:string,role:Role,id:string,date:string,name:string,account:string,terms:AssetTerms)=>commit(space,role,"post",(_,c)=>buildAssetOpening(id,date,name,account,terms,c,todayLima()));
 export const postAssetEvent=(space:string,role:Role,id:string,asset:string,action:Exclude<AssetAction,"open">,date:string,account:string,amount:string)=>commit(space,role,"post",(all,c)=>buildAssetEvent(id,asset,action,date,account,amount,all.filter(e=>e.id!==id),c,todayLima()));
 export const reverseAssetOperation=(space:string,role:Role,id:string,original:string)=>commit(space,role,"reverse",all=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===original)return existing;const e=all.find(e=>e.id===original);if(!e)throw Error("Operación no encontrada.");return reverseAssetEntry(e,id,all);});
+
+import {readVehicles} from "./local-vehicles";
+import {buildVehicleExpense,type VehicleExpenseInput} from "./vehicles";
+export const postVehicleExpense=(space:string,role:Role,id:string,vehicle:string,input:VehicleExpenseInput)=>commit(space,role,"post",(all,c)=>buildVehicleExpense(id,vehicle,input,readVehicles(space),all.filter(e=>e.id!==id),c,todayLima()));
