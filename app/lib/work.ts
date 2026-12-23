@@ -81,7 +81,7 @@ export function buildWorkCost(id:string,shiftId:string,input:{date:string;label:
 }
 export function eligibleWorkCosts(d:WorkStore,shiftId:string,entries:Entry[],catalog:Catalog){
  const s=shiftFor(d,shiftId);
- return active(entries).filter(e=>e.id.startsWith("local-")&&e.kind==="expense"&&!e.work&&!e.card&&!e.loan&&!e.asset&&!d.links.some(l=>l.entry===e.id)&&e.date>=s.date&&e.date<=s.endDate&&(!e.vehicle||e.vehicle.id===s.vehicle)&&catalog.accounts.some(a=>a.id===e.account&&currencyOf(a)==="PEN")&&(!e.legs||e.legs.every(l=>l.currency==="PEN")));
+ return active(entries).filter(e=>e.id.startsWith("local-")&&e.kind==="expense"&&!e.work&&!e.business&&!e.card&&!e.loan&&!e.asset&&!d.links.some(l=>l.entry===e.id)&&e.date>=s.date&&e.date<=s.endDate&&(!e.vehicle||e.vehicle.id===s.vehicle)&&catalog.accounts.some(a=>a.id===e.account&&currencyOf(a)==="PEN")&&(!e.legs||e.legs.every(l=>l.currency==="PEN")));
 }
 export function addWorkLink(d:WorkStore,l:WorkLink,entries:Entry[],catalog:Catalog){if(!eligibleWorkCosts(d,l.shift,entries,catalog).some(e=>e.id===l.entry))throw Error("Gasto incompatible o ya asignado a otra jornada.");return decodeWork(JSON.stringify({...d,links:[l,...d.links]}));}
 export function shiftSummary(s:Shift,d:WorkStore,entries:Entry[]){
