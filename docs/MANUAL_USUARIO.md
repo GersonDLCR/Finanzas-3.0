@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.29)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.30)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -103,3 +103,8 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 - Alertas: los accesos rápidos filtran sin leer, vencido, límite alcanzado o atención. Combina origen, prioridad, texto y lectura. Los avisos se agrupan por prioridad y los contadores corresponden a todas las alertas habilitadas. Marcar leída no paga, cobra ni resuelve una obligación.
 - Reportes: usa periodos rápidos (desde noviembre de 2026), el selector de módulo o los enlaces de navegación. El comparativo usa una línea de cero común: muestra importes positivos y negativos con la misma escala. El resultado es contable, no necesariamente movimiento de efectivo.
 - Selecciona un módulo en la tabla de resultados para consultar sus operaciones. En el detalle busca concepto/categoría/cuenta/módulo, filtra estado (registrada, revertida o reversión) y elige 10, 20 o 50 registros por página. Los filtros de detalle afectan el CSV de página y el CSV total filtrado, pero no el CSV resumen ni los totales del periodo. Guardar PDF utiliza la impresión del navegador.
+
+### Espacios y configuración (v0.30)
+- En Espacios, comprueba el activo y el límite de 20; busca por nombre o tipo y limpia los filtros. Pulsa Cambiar espacio antes de registrar operaciones de otro contexto.
+- Configuración ofrece accesos a preferencias, proveedores, roles y recuperación. El tema seleccionado se conserva en el navegador; los roles son pruebas, no autenticación.
+- Para recuperar datos, genera una copia global actual y consérvala; selecciona el JSON a restaurar y verifica la vista previa. Escribe RESTAURAR y confirma el reemplazo global. Si los datos locales cambiaron tras generar la copia, descarga otra. Quitar archivo no modifica registros.

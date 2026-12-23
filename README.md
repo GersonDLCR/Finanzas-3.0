@@ -65,3 +65,5 @@ v0.27 — UX de presupuestos, ahorros y patrimonio: clasificación accionable, m
 v0.28 — UX comercial, tributaria y documental: preparación de catálogos, prioridades de inventario y vencimientos, filtros de historiales y clasificación de vínculos. [Validación v0.28](docs/UIUX_V028.md).
 
 v0.29 — UX de calendario, alertas y reportes: prioridades, filtros de lectura, navegación día/mes, gráficos con línea cero, periodos rápidos y detalle filtrable. [Validación v0.29](docs/UIUX_V029.md).
+
+v0.30 — UX de espacios, preferencias y recuperación: estado activo, búsqueda y filtro por tipo, navegación de ajustes, pasos de respaldo y confirmación de reemplazo. [Validación v0.30](docs/UIUX_V030.md).
