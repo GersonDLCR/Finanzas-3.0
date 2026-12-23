@@ -55,3 +55,5 @@ E12: verificación de integridad, copia global JSON y restauración local coordi
 v0.23 — Renovación UI/UX transversal: nueva identidad visual, navegación por URL, búsqueda sin distinción de tildes, accesos contextuales, cambio directo de espacio y preferencias de tema persistentes. [Validación de interfaz](docs/UIUX_V023.md).
 
 v0.24 — Experiencia operativa del núcleo: indicadores navegables al diario, vistas de impacto contable, paginación y exportación completa, alta desde una cuenta y revisión previa del asiento. [Validación v0.24](docs/UIUX_V024.md).
+
+v0.25 — UX de tarjetas, préstamos y deudas: cartera filtrable, vencimientos por estado, próximos importes por fecha, atajos al detalle e historial y controles de operación visibles. [Validación v0.25](docs/UIUX_V025.md).

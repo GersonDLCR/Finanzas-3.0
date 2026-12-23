@@ -199,3 +199,6 @@ Verificador de formatos, diarios y referencias seleccionadas, respaldo global ve
 
 ## Refinamiento operativo UI/UX (v0.24)
 Primera fase de profundización por módulos: Dashboard, Cuentas y Movimientos. Detalle de indicadores, diario filtrable y paginado, registro desde cuentas y revisión del asiento mediante el constructor contable existente. Ver [UIUX_V024.md](UIUX_V024.md).
+
+## Refinamiento operativo UI/UX (v0.25)
+Segunda fase por módulos: Tarjetas, Préstamos y Deudas. Filtros de cartera, resumen de vencimientos y navegación focalizada entre ficha, cronograma y operaciones. [UIUX_V025.md](UIUX_V025.md).
