@@ -1,0 +1,58 @@
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.22)
+
+## 1. Antes de comenzar
+Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
+
+## 2. Navegación y espacios
+En el menú lateral selecciona un módulo; en móvil usa Abrir navegación. El encabezado muestra el espacio activo. Usa Espacios financieros para elegir, crear (hasta 20) o renombrar un espacio personal, familiar, empresarial o laboral. El espacio personal trae ejemplos; los nuevos no heredan movimientos. Buscar (Ctrl K) encuentra opciones y registros; el botón del tema cambia claro/oscuro. El icono de campana abre Alertas. En Configuración puedes cambiar el rol de prueba: propietario, administrador, operador o consulta. Es una simulación de permisos, no una barrera de seguridad real.
+
+## 3. Dashboard, cuentas, categorías y diario
+- Dashboard: cambia el periodo para consultar ingresos, gastos, resultado, saldos por moneda, categorías y movimientos. No sumes saldos de distintas monedas sin valoración.
+- Cuentas: crea cuentas PEN/USD/EUR, nombre/tipo y apertura patrimonial. La apertura no es ingreso; no se modifica una apertura registrada. Renombra o archiva una cuenta sin borrar su historial.
+- Categorías: alta de categorías/subcategorías, tipo de ingreso/gasto/ambos, edición y archivo.
+- Movimientos: registra ingreso, gasto o transferencia con fecha, cuenta, concepto, categoría e importe. Selecciona la cuenta correcta y tipo de cambio manual para moneda extranjera. Ingresos/gastos permiten distribuir en hasta cinco cuentas; las transferencias requieren origen y destino diferentes. El detalle de productos/servicios es opcional en PEN. Antes de guardar verifica importes y moneda.
+- Abre un movimiento para ver debe/haber, importes nativos y valoración PEN. Revierte un original local mediante asiento compensatorio, no editando el original. Para tarjetas, préstamos, patrimonio, negocios y honorarios usa el módulo de origen. Los datos semilla no se revierten. Filtra y exporta CSV con el permiso de prueba correspondiente.
+- Recurrentes: programa ingresos/gastos semanales o mensuales; confirma solo el próximo vencimiento hasta hoy; pausar no modifica los movimientos anteriores.
+- Conciliación: selecciona cuenta y extracto, fecha, importe, referencia y movimientos compatibles; permite asignaciones parciales o múltiples. Desconciliar conserva historial. No registra dinero adicional.
+
+## 4. Tarjetas
+Crea una tarjeta indicando emisor, últimos cuatro dígitos, moneda, línea, fechas de corte y vencimiento. Administra tarjetas adicionales, condiciones y puntos manuales. Registra consumo directo o cuotas sin interés, comisiones u otros cargos, devolución vinculada o disposición de efectivo ya realizada. Consulta deuda, cupo y estados proyectados. Paga desde una cuenta, con conversión explícita si corresponde. Corrige la última operación vigente mediante reversión especializada. Consulta simuladores de financiación/TCEA estimada/pago mínimo sin contabilizar sus resultados. Las fechas y estados son proyecciones, no extractos bancarios.
+
+## 5. Préstamos y deudas
+Usa Préstamos cuando otorgas dinero y Deudas cuando recibes. Registra contraparte, importe, cuenta, moneda, tasa, método, frecuencia, cuotas, comisiones y seguros pactados. El desembolso modifica el diario pero no se trata íntegramente como ingreso/gasto. Consulta capital, cronograma, mora e historial; registra pagos/cobros parciales, mora efectivamente pagada/cobrada, amortización anticipada y refinanciación. Revierte desde el contrato y descarga constancia local. No es comprobante oficial ni contrato jurídico.
+
+## 6. Presupuesto y ahorros
+Crea límites mensuales/anuales generales o por categoría; revisa consumo, alertas y ajustes históricos. Crea metas de ahorro o fondos de emergencia, cuenta de respaldo, monto y fecha. Reserva aportes, libera o reasigna sin registrar un gasto nuevo. Las reservas no son transferencias externas ni saldos adicionales. No excedas la disponibilidad de respaldo.
+
+## 7. Patrimonio
+Registra un activo adquirido o existente (vehículo, inmueble, inversión, criptoactivo u otro), costo, cuenta si corresponde, vida útil y restricciones. Consulta composición y patrimonio histórico; registra valoración de mercado manual separada, depreciación lineal, rendimiento cobrado, venta o baja total. Revierte la última operación permitida. Simula escenarios sin asiento. No incluye cotizaciones, ventas parciales, lotes o tratamiento fiscal integral.
+
+## 8. Vehículos
+Crea ficha con identificación ficticia, combustible, fecha y odómetro inicial; vincula activo/préstamo si aplica. Registra lectura, sustitución de odómetro, abastecimiento (incluso varios combustibles y cuentas PEN), mantenimiento preventivo/correctivo/predictivo y otros gastos. Revisa costo por km y rendimiento lleno a lleno monocom­bustible. Registra SOAT, inspecciones y vencimientos, neumáticos, montaje/desmontaje/rotación, inspecciones, expedientes de seguro, multa, siniestro, plan, manual, mejora y alquiler. Enlaza registros de gasto existentes cuando proceda para evitar duplicarlos. Las coberturas y expedientes son informativos, sin liquidación automática.
+
+## 9. Trabajo y taxi
+Crea jornada indicando actividad, vehículo opcional, inicio/fin, pausas, kilometraje, canales y viajes. Registra bruto, comisión, descuentos y bonos por canal; liquida cobros parciales o completos, guarda gastos o vincula uno existente. Revisa rentabilidad, indicadores y CSV. El simulador de jornada no genera movimientos reales. No se conecta a aplicaciones de transporte.
+
+## 10. Negocios
+Crea productos/servicios y clientes/proveedores. Registra compra o venta interna PEN con cantidades enteras, precio, referencia, tercero, pago inicial o crédito y vencimiento. Revisa stock, costo promedio, márgenes, cuentas pendientes y reposición. Registra cobro/pago parcial sin duplicar ingreso/gasto ya reconocido. Revierte documentos en orden inverso de operaciones vigentes; exporta CSV. No emite comprobantes fiscales; un único almacén por espacio, sin lotes o seriales.
+
+## 11. Tributación
+En Perfil y parámetros registra un contribuyente ficticio, régimen y supuestos de cálculo versionados. En Honorarios registra referencia, cliente, concepto, bruto, vencimiento y condición de retención; el cobro bruto, retención y neto se distinguen. Consulta suspensiones y obligaciones manuales; vincula comprobantes y pagos cuando sean compatibles. Revisa resumen, IGV documental y simulador. No uses resultados como determinación tributaria: los parámetros no han sido validados contra normativa vigente. Conexiones oficiales permanece apagado; no se almacena SOL ni se emiten, importan o presentan declaraciones.
+
+## 12. Calendario, alertas, reportes y documentos
+- Calendario: navega meses, selecciona día, filtra origen/búsqueda, consulta pendientes sin fecha y abre el origen del vencimiento. Crea, completa o reabre recordatorios manuales. No liquida pagos.
+- Alertas: ajusta anticipación (1–365 días), fuentes y Solo sin leer; marca leída/no leída. No envía correos, SMS ni notificaciones externas.
+- Reportes: selecciona hasta 24 meses (desde noviembre de 2026), módulo y término para el detalle. Compara ingresos/gastos reconocidos, categorías, resultado y efectivo por moneda; el patrimonio/saldo global es independiente del filtro de módulo. CSV resumen, página o total filtrado. Imprimir/guardar PDF incluye resumen y página visible. Simula saldo futuro PEN con entradas/salidas supuestas sin registrar operaciones.
+- Documentos: guarda nombre, fecha, tipo, referencia textual, observación y asiento opcional. Edita/archiva. No se suben archivos.
+
+## 13. Configuración, copias y recuperación
+Solo con rol de prueba Propietario:
+1. Abre Configuración → Integridad y recuperación local. Pulsa Verificar integridad; examina los espacios, asientos y registros auxiliares. Es una revisión estructural, no una auditoría legal.
+2. Descarga copia global JSON; guárdala fuera de la carpeta de descargas habitual, idealmente en almacenamiento protegido. Contiene datos locales sin cifrar; no la compartas públicamente. Incluye todos los espacios y módulos, no sesiones ni cookies.
+3. Para restaurar, conserva primero una copia del estado actual. Selecciona el JSON de destino (hasta 12 MiB). Comprueba fecha, espacios, registros y huella SHA-256. Una huella correcta detecta daño accidental, no prueba autenticidad.
+4. Escribe RESTAURAR y pulsa Restaurar todos los espacios. Se reemplaza el conjunto de datos local, no se fusiona. Si hubo cambios desde la copia previa, vuelve a descargarla. Si una escritura falla se intenta recuperar el estado previo; ante cierre abrupto o fallo de almacenamiento no hay garantía transaccional.
+5. Si el estado actual está dañado, descarga la copia de rescate antes de sustituirlo con una copia válida. Una copia dañada no es restaurable directamente.
+6. No borres el almacenamiento ni cierres el navegador durante la restauración. Si cambias de dispositivo, usa una copia descargada y el mismo sitio; no hay sincronización automática. Mantén datos ficticios.
+
+## 14. Diagnóstico y soporte
+Si aparece un error de guardado, revisa campos, permisos de prueba y espacio activo. Si el navegador no tiene Web Locks, actualízalo. Si el registro está inconsistente, no lo sobreescribas: verifica y conserva copia de rescate. Si el sitio está en proceso de despliegue, recarga al terminar. Consulta Plan de desarrollo y la matriz de requerimientos para ver qué funciones son parciales o pendientes. No confundas una demo operativa con un sistema apto para producción.

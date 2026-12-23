@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "verify": "npm run test && npm run lint && tsc --noEmit && npm run build"
   },
   "dependencies": {
     "next": "16.5.3",
