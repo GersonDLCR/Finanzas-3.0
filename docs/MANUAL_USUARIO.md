@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.22)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.23)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -56,3 +56,10 @@ Solo con rol de prueba Propietario:
 
 ## 14. Diagnóstico y soporte
 Si aparece un error de guardado, revisa campos, permisos de prueba y espacio activo. Si el navegador no tiene Web Locks, actualízalo. Si el registro está inconsistente, no lo sobreescribas: verifica y conserva copia de rescate. Si el sitio está en proceso de despliegue, recarga al terminar. Consulta Plan de desarrollo y la matriz de requerimientos para ver qué funciones son parciales o pendientes. No confundas una demo operativa con un sistema apto para producción.
+
+## Navegación renovada (v0.23)
+- Usa el selector Espacio activo para cambiar directamente de espacio. El icono de configuración junto al selector abre la administración de espacios.
+- Cada módulo tiene enlaces a las siguientes tareas relacionadas; el dashboard incluye accesos rápidos a cuentas, movimientos, calendario y reportes.
+- La URL conserva el módulo seleccionado y los botones Atrás/Adelante del navegador permiten regresar a las vistas anteriores. La URL no comparte los datos financieros.
+- Busca sin necesidad de escribir tildes y con varias palabras. El buscador distingue módulos y registros del periodo activo.
+- El tema claro u oscuro se recuerda en este navegador, independientemente de las copias de datos financieros.
