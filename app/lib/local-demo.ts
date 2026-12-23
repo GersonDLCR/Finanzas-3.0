@@ -97,3 +97,9 @@ import {readWork} from "./local-work";
 import {buildReceipt,buildWorkCost,type ReceiptInput} from "./work";
 export const postWorkReceipt=(s:string,r:Role,id:string,shift:string,input:ReceiptInput)=>commit(s,r,"post",(all,c)=>buildReceipt(id,shift,input,readWork(s),all.filter(e=>e.id!==id),c,todayLima()));
 export const postWorkCost=(s:string,r:Role,id:string,shift:string,input:{date:string;label:string;account:string;category:string;amount:string})=>commit(s,r,"post",(_,c)=>buildWorkCost(id,shift,input,readWork(s),c,todayLima()));
+
+import {readBusiness} from "./local-business";
+import {buildBusinessInvoice,buildSettlement,reverseBusiness,type Invoice,type Settlement} from "./business";
+export const postBusinessInvoice=(s:string,r:Role,id:string,date:string,input:Invoice)=>commit(s,r,"post",(all,c)=>buildBusinessInvoice(id,date,input,all.filter(e=>e.id!==id),c,todayLima(),readBusiness(s)));
+export const postBusinessSettlement=(s:string,r:Role,id:string,date:string,input:Settlement)=>commit(s,r,"post",(all,c)=>buildSettlement(id,date,input,all.filter(e=>e.id!==id),c,todayLima()));
+export const reverseBusinessOperation=(s:string,r:Role,id:string,original:string)=>commit(s,r,"reverse",all=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===original)return existing;const e=all.find(e=>e.id===original);if(!e)throw Error("Documento no encontrado.");return reverseBusiness(id,e,all);});
