@@ -236,3 +236,6 @@ Segunda fase por módulos: Tarjetas, Préstamos y Deudas. Filtros de cartera, re
 - Configuración: acceso por secciones, preferencias seleccionadas y permisos de prueba.
 - Recuperación: pasos explícitos, estado local y vista previa del archivo, confirmación de reemplazo.
 - Próxima etapa: revisión integral de los recorridos y corrección de incidencias; no activar servicios externos.
+
+## Banco de escenarios QA (v0.31)
+Antes de la auditoría funcional módulo por módulo: cargar fixtures deterministas mediante las reglas de dominio, sin alterar datos anteriores. Ver [inventario de escenarios](DATOS_DE_PRUEBA_V031.md). La siguiente revisión debe confrontar matriz, documentación original y controles; no se interpreta la existencia de datos como requisito satisfecho.
