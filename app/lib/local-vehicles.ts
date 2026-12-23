@@ -5,7 +5,7 @@ import {assertSpace} from "./local-spaces";
 import {readCatalog} from "./local-catalog";
 import {decodeEntries,type Entry} from "./ledger";
 import {todayLima} from "./operations";
-import {decodeVehicles,emptyVehicles,saveVehicle,addReading,addVehicleDoc,type VehicleStore,type Vehicle,type Reading,type VehicleDoc} from "./vehicles";
+import {decodeVehicles,emptyVehicles,saveVehicle,addReading,addVehicleDoc,replaceMeter,type VehicleStore,type Vehicle,type Reading,type VehicleDoc} from "./vehicles";
 const empty={data:emptyVehicles,error:""},damaged={data:emptyVehicles,error:"Registro vehicular inconsistente; no se sobrescribirá."};
 const keyFor=(space:string)=>workspaceKey(space)+":vehicles:v1",cache=new Map<string,{raw:string|null;value:typeof empty}>(),listeners=new Set<()=>void>();
 export const readVehicles=(space:string)=>decodeVehicles(localStorage.getItem(keyFor(space)));
@@ -16,3 +16,5 @@ function mutate(space:string,role:Role,action:"post"|"rename",fn:(data:VehicleSt
 export const changeVehicle=(space:string,role:Role,v:Vehicle)=>mutate(space,role,"rename",(d,e)=>saveVehicle(d,v,e,todayLima()));
 export const recordMileage=(space:string,role:Role,r:Reading)=>mutate(space,role,"post",(d,e)=>addReading(d,r,e,todayLima()));
 export const recordVehicleDoc=(space:string,role:Role,d:VehicleDoc)=>mutate(space,role,"post",(data)=>addVehicleDoc(data,d,todayLima()));
+
+export const recordMeterChange=(space:string,role:Role,id:string,vehicle:string,date:string,old:number,next:number,note:string)=>mutate(space,role,"post",(d,e)=>replaceMeter(d,id,vehicle,date,old,next,note,e,todayLima()));

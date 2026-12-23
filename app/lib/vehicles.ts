@@ -11,7 +11,7 @@ export const vehicleKinds={car:"Automóvil",suv:"Camioneta / SUV",motorcycle:"Mo
 export const serviceKinds={preventive:"Preventivo",corrective:"Correctivo",predictive:"Predictivo"} as const;
 export const documentKinds={soat:"SOAT",inspection:"Revisión técnica",insurance:"Seguro vehicular",permit:"Permiso / autorización",tax:"Impuesto vehicular",other:"Otro documento"} as const;
 export type Vehicle={id:string;name:string;kind:keyof typeof vehicleKinds;brand:string;model:string;year:number;version:string;plate:string;vin:string;engine:string;color:string;transmission:string;fuels:Fuel[];date:string;km:number;assetId:string;loanId:string;archived:boolean};
-export type Reading={id:string;vehicle:string;date:string;km:number;note:string};
+export type Reading={id:string;vehicle:string;date:string;km:number;note:string;replacement?:{old:number;next:number}};
 export type VehicleDoc={id:string;vehicle:string;kind:keyof typeof documentKinds;issuer:string;reference:string;issued:string;expires:string;note:string};
 export type VehicleStore={vehicles:Vehicle[];readings:Reading[];documents:VehicleDoc[]};
 export const emptyVehicles:VehicleStore={vehicles:[],readings:[],documents:[]};
@@ -30,7 +30,7 @@ function profile(raw:Vehicle):Vehicle{
  const plate=text(raw.plate,16).toUpperCase(),vin=text(raw.vin,24).toUpperCase(),assetId=text(raw.assetId,100),loanId=text(raw.loanId,100);
  return {id,name:text(raw.name,60,true),kind,brand:text(raw.brand,40,true),model:text(raw.model,40,true),year,version:text(raw.version,40),plate,vin,engine:text(raw.engine,24),color:text(raw.color,24),transmission:text(raw.transmission,24),fuels:[...fuels],date,km,assetId,loanId,archived};
 }
-function reading(r:Reading):Reading{if(!idOk(r.id)||!idOk(r.vehicle)||!validDate(r.date)||!kmOk(r.km))throw Error("Lectura inválida.");return {...r,note:text(r.note,160)};}
+function reading(r:Reading):Reading{if(!idOk(r.id)||!idOk(r.vehicle)||!validDate(r.date)||!kmOk(r.km))throw Error("Lectura inválida.");if(r.replacement&&(!kmOk(r.replacement.old)||!kmOk(r.replacement.next)))throw Error("Sustitución inválida.");return {...r,note:text(r.note,160)};}
 function docDate(d:string){return typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&d>="1900-01-01"&&d<="2099-12-31"&&Number.isFinite(Date.parse(d))&&new Date(d+"T00:00:00Z").toISOString().slice(0,10)===d;}
 function document(d:VehicleDoc):VehicleDoc{if(!idOk(d.id)||!idOk(d.vehicle)||!Object.hasOwn(documentKinds,d.kind)||!docDate(d.issued)||!docDate(d.expires)||d.expires<d.issued)throw Error("Documento o vigencia inválidos.");return {id:d.id,vehicle:d.vehicle,kind:d.kind,issuer:text(d.issuer,60,true),reference:text(d.reference,60),issued:d.issued,expires:d.expires,note:text(d.note,160)};}
 export function decodeVehicles(raw:string|null):VehicleStore{
@@ -41,6 +41,7 @@ export function decodeVehicles(raw:string|null):VehicleStore{
  for(const v of vehicles){if(ids.has(v.id)||v.plate&&plates.has(v.plate)||v.vin&&vins.has(v.vin)||v.assetId&&assets.has(v.assetId)||v.loanId&&loans.has(v.loanId))throw Error("Ficha duplicada.");ids.add(v.id);if(v.plate)plates.add(v.plate);if(v.vin)vins.add(v.vin);if(v.assetId)assets.add(v.assetId);if(v.loanId)loans.add(v.loanId);}
  for(const r of readings){const v=vehicles.find(v=>v.id===r.vehicle);if(!v||ids.has(r.id)||r.date<v.date||r.km<v.km)throw Error("Lectura huérfana.");ids.add(r.id);}
  for(const v of vehicles){let km=v.km;for(const r of readings.filter(r=>r.vehicle===v.id).sort((a,b)=>a.date.localeCompare(b.date)||a.km-b.km)){if(r.km<km)throw Error("Kilometraje inconsistente.");km=r.km;}}
+ for(const v of vehicles){let offset=0;for(const r of readings.filter(r=>r.vehicle===v.id).slice().reverse()){if(r.replacement){if(r.km!==r.replacement.old+offset)throw Error("Sustitución inconsistente.");offset=r.km-r.replacement.next;}else if(!kmOk(r.km-offset))throw Error("Lectura física inconsistente.");}}
  for(const d of documents){if(!vehicles.some(v=>v.id===d.vehicle)||ids.has(d.id))throw Error("Documento huérfano.");ids.add(d.id);}
  return {vehicles,readings,documents};
 }
@@ -58,8 +59,16 @@ export function latestMileage(v:Vehicle,data:VehicleStore,entries:Entry[]){
  return readings.sort((a,b)=>b.date.localeCompare(a.date)||b.km-a.km)[0];
 }
 function vehicleFor(data:VehicleStore,id:string){const v=data.vehicles.find(x=>x.id===id);if(!v||v.archived)throw Error("Selecciona un vehículo activo.");return v;}
-function validateMileage(v:Vehicle,data:VehicleStore,entries:Entry[],date:string,km:number,today:string){dateCheck(date,today);const last=latestMileage(v,data,entries);if(!kmOk(km)||date<last.date||km<last.km)throw Error("La fecha y el kilometraje no pueden ser anteriores al último registro vigente.");}
-export function addReading(data:VehicleStore,r:Reading,entries:Entry[],today:string){const v=vehicleFor(data,r.vehicle);validateMileage(v,data,entries,r.date,r.km,today);return decodeVehicles(JSON.stringify({...data,readings:[reading(r),...data.readings]}));}
+function validateMileage(v:Vehicle,data:VehicleStore,entries:Entry[],date:string,km:number,today:string){dateCheck(date,today);const last=latestMileage(v,data,entries);if(!kmOk(km)||!kmOk(km-meterOffset(v,data))||date<last.date||km<last.km)throw Error("La fecha y el kilometraje no pueden ser anteriores al último registro vigente.");}
+export function addReading(data:VehicleStore,r:Reading,entries:Entry[],today:string){if(r.replacement)throw Error("Usa la operación de sustitución.");const v=vehicleFor(data,r.vehicle);validateMileage(v,data,entries,r.date,r.km,today);return decodeVehicles(JSON.stringify({...data,readings:[reading(r),...data.readings]}));}
+export function meterOffset(v:Vehicle,data:VehicleStore){const r=data.readings.find(r=>r.vehicle===v.id&&r.replacement);return r?r.km-r.replacement!.next:0;}
+export function physicalMileage(v:Vehicle,data:VehicleStore,entries:Entry[]){return latestMileage(v,data,entries).km-meterOffset(v,data);}
+export function replaceMeter(data:VehicleStore,id:string,vehicle:string,date:string,old:number,next:number,note:string,entries:Entry[],today:string){
+ const v=vehicleFor(data,vehicle),last=latestMileage(v,data,entries),offset=meterOffset(v,data);
+ if(!kmOk(old)||!kmOk(next)||old<last.km-offset)throw Error("La lectura final del odómetro anterior no puede ser inferior a la última lectura física.");
+ const km=old+offset;validateMileage(v,data,entries,date,km,today);
+ return decodeVehicles(JSON.stringify({...data,readings:[reading({id,vehicle,date,km,note,replacement:{old,next}}),...data.readings]}));
+}
 export function addVehicleDoc(data:VehicleStore,d:VehicleDoc,today:string){vehicleFor(data,d.vehicle);if(!docDate(d.issued)||d.issued>today)throw Error("Fecha de emisión inválida o futura.");return decodeVehicles(JSON.stringify({...data,documents:[document(d),...data.documents]}));}
 export function documentStatus(expires:string,today:string){const days=Math.round((Date.parse(expires)-Date.parse(today))/86400000);return {days,status:days<0?"Vencido":days===0?"Vence hoy":days<=30?"Próximo a vencer":"Vigente"};}
 export function currentDocuments(data:VehicleStore,id:string){const map=new Map<VehicleDoc["kind"],VehicleDoc>();for(const d of data.documents.filter(x=>x.vehicle===id).sort((a,b)=>b.issued.localeCompare(a.issued)))if(!map.has(d.kind))map.set(d.kind,d);return [...map.values()];}
