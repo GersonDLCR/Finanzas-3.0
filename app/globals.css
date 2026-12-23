@@ -373,3 +373,22 @@ th{font-size:11px;padding:12px 10px;color:var(--muted)}td{font-size:13px;padding
 .commercial-setup{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin:0 0 16px}
 .commercial-setup p{margin:5px 0 0;font-size:13px;color:var(--muted)}
 .commercial-setup .card-actions{margin:0}.tax-module .panel>.operational-breakdown:only-child{margin:0;border:0;background:transparent;padding:0}
+
+/* Agenda: semantic priority markers and readable report charts. */
+.agenda-filters{margin:16px 0 0}.agenda-month-summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.agenda-priority-button{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:12px;cursor:pointer}
+.agenda-priority-button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.agenda-priority-button i,.agenda-cell-count i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.priority-overdue i{background:var(--red)}.priority-limit i{background:#cf8434}.priority-attention i{background:#d6ad3d}.priority-scheduled i{background:var(--accent)}
+.agenda-day .agenda-cell-count{display:flex;align-items:center;gap:4px}.agenda-day.priority-overdue .agenda-cell-count{color:var(--red)}.agenda-day.priority-attention .agenda-cell-count,.agenda-day.priority-limit .agenda-cell-count{color:var(--gold)}
+.agenda-calendar-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.agenda-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.agenda-read-label{font-size:11px;color:var(--muted)}
+.alert-overview{margin:0}.alert-group{margin:18px 0}.alert-group h3{font-size:14px;display:flex;gap:8px;align-items:center}.alert-group h3 span{font-size:11px;border-radius:10px;padding:3px 8px;background:var(--bg);color:var(--muted)}
+.reports-module .work-presets{margin:0 0 16px}.signed-report-bars{position:relative;display:block!important;border:0;background:var(--bg);border-radius:6px;height:150px;overflow:hidden}
+.report-zero{position:absolute;left:0;right:0;border-top:1px solid var(--muted);z-index:1}
+.signed-bar{position:absolute;width:29%;border-radius:3px}.signed-bar.income{left:17%;background:var(--accent)}.signed-bar.expense{left:54%;background:#d6a34b}
+.page-size{display:flex;align-items:center;gap:10px;font-size:12px;margin-bottom:12px;color:var(--muted)}.page-size select{width:auto}
+@media(max-width:480px){.agenda-priority-button{flex:1 1 44%;font-size:11px;padding:7px}.agenda-calendar-actions button{flex:1}.agenda-day .agenda-cell-count{gap:3px}.agenda-cell-count i{width:6px;height:6px}.signed-report-bars{height:110px}.agenda-event .card-actions{width:100%}.agenda-event .card-actions button{flex:1}}
+@media print{#print-report .signed-report-bars{height:80px;print-color-adjust:exact}#print-report .signed-bar{print-color-adjust:exact}}
+.agenda-month{text-transform:none}.agenda-month::first-letter{text-transform:uppercase}
+@media(max-width:480px){.agenda-filters>label:nth-child(2){flex:1 1 100%}}

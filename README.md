@@ -63,3 +63,5 @@ v0.26 — UX de trabajo y taxi, vehículos: historial filtrable, estados de cobr
 v0.27 — UX de presupuestos, ahorros y patrimonio: clasificación accionable, metas por moneda, progreso y respaldo, composición contable y cartera filtrable. [Validación v0.27](docs/UIUX_V027.md).
 
 v0.28 — UX comercial, tributaria y documental: preparación de catálogos, prioridades de inventario y vencimientos, filtros de historiales y clasificación de vínculos. [Validación v0.28](docs/UIUX_V028.md).
+
+v0.29 — UX de calendario, alertas y reportes: prioridades, filtros de lectura, navegación día/mes, gráficos con línea cero, periodos rápidos y detalle filtrable. [Validación v0.29](docs/UIUX_V029.md).
