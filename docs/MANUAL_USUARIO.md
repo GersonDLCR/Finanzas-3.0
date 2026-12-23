@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.23)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.24)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -63,3 +63,9 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 - La URL conserva el módulo seleccionado y los botones Atrás/Adelante del navegador permiten regresar a las vistas anteriores. La URL no comparte los datos financieros.
 - Busca sin necesidad de escribir tildes y con varias palabras. El buscador distingue módulos y registros del periodo activo.
 - El tema claro u oscuro se recuerda en este navegador, independientemente de las copias de datos financieros.
+
+## Operaciones del núcleo (v0.24)
+- En el dashboard, pulsa **Ver detalle** en Ingresos, Gastos o Resultado directo para consultar los movimientos que contribuyen al indicador. Las vistas consideran los mismos registros operativos que el resumen y no incluyen originales revertidos. Algunas operaciones especializadas generan efectos en ambos indicadores.
+- En Movimientos, usa las vistas de aportes, los filtros de texto, tipo y cuenta, y **Limpiar filtros**. El diario se presenta en páginas de 25 filas; el CSV incluye todos los registros de la selección, no solo la página visible. El importe de la operación no necesariamente coincide con su efecto en ingresos o gastos.
+- En Cuentas, el botón + de cada cuenta activa abre el registro con esa cuenta preseleccionada. Para transferir, el destino no puede coincidir con el origen.
+- En Registrar movimiento, **Revisar operación** valida los datos y muestra el equivalente PEN y las partidas debe/haber sin guardar. Si cambias los datos, la revisión se elimina; debes revisarlos de nuevo si deseas comprobarlos. Guardar vuelve a validar con las reglas del diario. La revisión no es una operación registrada.
