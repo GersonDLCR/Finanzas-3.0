@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.24)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.25)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -69,3 +69,9 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 - En Movimientos, usa las vistas de aportes, los filtros de texto, tipo y cuenta, y **Limpiar filtros**. El diario se presenta en páginas de 25 filas; el CSV incluye todos los registros de la selección, no solo la página visible. El importe de la operación no necesariamente coincide con su efecto en ingresos o gastos.
 - En Cuentas, el botón + de cada cuenta activa abre el registro con esa cuenta preseleccionada. Para transferir, el destino no puede coincidir con el origen.
 - En Registrar movimiento, **Revisar operación** valida los datos y muestra el equivalente PEN y las partidas debe/haber sin guardar. Si cambias los datos, la revisión se elimina; debes revisarlos de nuevo si deseas comprobarlos. Guardar vuelve a validar con las reglas del diario. La revisión no es una operación registrada.
+
+## Tarjetas, préstamos y deudas (v0.25)
+- Busca tarjetas por nombre, emisor o los últimos cuatro dígitos ficticios; filtra por moneda y muestra archivadas cuando corresponda. En préstamos y deudas, busca por nombre o contraparte y filtra por moneda y situación contractual (pendiente, con cuotas vencidas, liquidado).
+- Selecciona una tarjeta o contrato para ir a su ficha. Los accesos Ver vencimientos / Ver cronograma, Ver historial e Ir al simulador llevan a las secciones de consulta correspondientes.
+- En los estados de cuenta de tarjetas y cronogramas de préstamos/deudas, distingue saldo vencido, importe que vence hoy y próxima fecha futura. Pulsa el indicador o un filtro para consultar únicamente los vencimientos de ese estado. La próxima fecha suma solo los importes pendientes de esa fecha, no todas las cuotas futuras.
+- Los totales de la cartera permanecen independientes de los filtros de búsqueda. Los importes se mantienen por moneda. Los registros, reversión y condiciones de pago/cobro conservan las reglas ya existentes y no efectúan operaciones con bancos reales.
