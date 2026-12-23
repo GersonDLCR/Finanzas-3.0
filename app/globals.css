@@ -345,3 +345,21 @@ th{font-size:11px;padding:12px 10px;color:var(--muted)}td{font-size:13px;padding
 .operational-caption{display:block;color:var(--muted);font-size:11px;font-weight:500;text-align:right}
 .work-list .due-badge{display:inline-block;margin:5px 0}
 @media(max-width:480px){.operational-breakdown{padding:12px}.operational-legend>div{grid-template-columns:minmax(0,1fr) auto 42px;gap:6px;font-size:12px}.operational-caption{text-align:left}}
+
+/* Planning: actionable status overview and clear monetary progress. */
+.planning-focus{margin:18px 0;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:14px}
+.planning-focus .section-head{margin:0}.planning-focus h3{font-size:14px}
+.planning-focus p{margin:0;color:var(--muted);font-size:13px}.planning-focus p strong{color:var(--text)}
+.planning-state-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.planning-state{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--surface);color:var(--text);cursor:pointer;min-width:0}
+.planning-state strong{font-size:23px;color:var(--accent)}.planning-state span{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.planning-state.planning-danger strong{color:var(--red)}.planning-state.planning-warning strong{color:var(--gold)}
+.planning-state:hover,.planning-state[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.goal-overview .section-head{margin-bottom:12px}.goal-overview .operational-breakdown{margin-bottom:0}
+.goal-record .due-badge,.asset-record .due-badge{margin-top:6px}
+.op-blue{background:#4089d3}.op-pink{background:#ca6da0}
+@media(max-width:600px){.planning-state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.planning-state{padding:10px}.planning-focus{padding:12px}}
+@media(max-width:480px){
+ .planning-budget .section-head,.planning-goals .section-head,.asset-module .section-head{flex-wrap:wrap;gap:12px}
+ .planning-budget .section-head>button,.planning-goals .section-head>button,.asset-module .section-head>button{width:100%;justify-content:center}
+ .planning-focus .section-head{flex-wrap:nowrap}
+}

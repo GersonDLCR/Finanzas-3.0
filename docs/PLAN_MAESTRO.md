@@ -209,3 +209,10 @@ Segunda fase por módulos: Tarjetas, Préstamos y Deudas. Filtros de cartera, re
 - Vehículos: composición de costos operativos, atajos a documentos y mantenimiento, historial por tipo y búsqueda.
 - Expedientes: clasificación por fecha/kilometraje y estado de cierre.
 - Se conservan cálculos de partida doble y almacenamiento de demostración. Siguiente refinamiento: presupuestos, ahorros y patrimonio.
+
+## Refinamiento operativo UI/UX (v0.27)
+
+- Presupuestos: resumen accionable por estado, saldo/exceso del límite general y búsqueda.
+- Ahorros: progreso separado por moneda, filtros por estado/moneda, respaldo de reservas y navegación.
+- Patrimonio: composición de activos, búsqueda, estado, tipo y atajos; no se suman valoraciones a la contabilidad.
+- Siguiente refinamiento: Negocios, Tributación y Documentos.
