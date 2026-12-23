@@ -47,3 +47,12 @@ test("compatibilidad con registro v1 de movimiento sin tipo ni asientos almacena
  const {id,date,label,category,account,amount}=e,d={[key]:JSON.stringify([{id,date,label,category,account,amount}])};
  assert.ok(healthy(inspectRaw(d)));assert.equal((await parseBackup(JSON.stringify(await makeBackup(d,createdAt)))).inspection.entries,1);
 });
+
+test("integridad detecta vencimiento recurrente confirmado y omitido a la vez",async()=>{
+ const {buildOccurrence,validateRule}=await import("../app/lib/operations.ts");
+ const {defaultCatalog}=await import("../app/lib/catalog.ts");
+ const rule=validateRule({id:"12345678-1234-4123-8123-123456789aaa",label:"Internet",type:"expense",account:"Efectivo",category:"Otros",amount:"20",start:"2026-12-01",frequency:"monthly",paused:false},defaultCatalog);
+ const entry=buildOccurrence(rule,rule.start,"",[],defaultCatalog,"2026-12-23");
+ const raw={"gliwy:local-demo:v1":JSON.stringify([entry]),"gliwy:local-demo:v1:operations:v1":JSON.stringify({rules:[{...rule,skipped:[rule.start]}],matches:[]})};
+ const {inspectRaw,healthy}=await import("../app/lib/backup.ts");assert(!healthy(inspectRaw(raw)));
+});

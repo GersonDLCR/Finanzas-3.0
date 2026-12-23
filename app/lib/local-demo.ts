@@ -5,7 +5,7 @@ import { allows,workspaceKey,type Role } from "./workspaces";
 import { assertSpace } from "./local-spaces";
 import {readCatalog} from "./local-catalog";
 import type {Catalog} from "./catalog";
-import {decodeOperations,buildOccurrence,todayLima} from "./operations";
+import {decodeOperations,confirmOccurrence,todayLima} from "./operations";
 import {readCards} from "./local-cards";
 import {buildCardEntry,reverseCardEntry,type CardInput} from "./cards";
 import {buildLoanOpening,buildLoanPayment,reverseLoanEntry,type Contract,type RefinanceTerms} from "./loans";
@@ -60,7 +60,7 @@ export function postOccurrence(workspaceId:string,role:Role,ruleId:string,due:st
   const rules=decodeOperations(localStorage.getItem(workspaceKey(workspaceId)+":operations:v1"),catalog).rules;
   const rule=rules.find(r=>r.id===ruleId);
   if(!rule)throw Error("Regla no encontrada.");
-  return buildOccurrence(rule,due,rate,all,catalog,todayLima());
+  return confirmOccurrence(rule,due,rate,all,catalog,todayLima());
  });
 }
 

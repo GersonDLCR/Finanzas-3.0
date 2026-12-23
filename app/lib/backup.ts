@@ -3,7 +3,7 @@ import {decodeWorkspaces,workspaceKey,type Workspace} from "./workspaces.ts";
 import {decodeCatalog} from "./catalog.ts";
 import {decodeEntries} from "./ledger.ts";
 import {decodeCards} from "./cards.ts";
-import {decodeOperations} from "./operations.ts";
+import {decodeOperations,checkOccurrenceHistory} from "./operations.ts";
 import {decodePlanning} from "./planning.ts";
 import {decodeValuations} from "./assets.ts";
 import {decodeVehicles} from "./vehicles.ts";
@@ -69,6 +69,7 @@ export function inspectRaw(data:RawData):Inspection{
   const count=(obj:unknown):number=>Array.isArray(obj)?obj.length:obj&&typeof obj==="object"?Object.values(obj).reduce<number>((n,v)=>n+(Array.isArray(v)?v.length:0),0):0;
   row.records=[cards,ops,planning,values,vehicles,fleet,work,business,tax,insights].reduce<number>((n,v)=>n+count(v),0);
   if(entries){
+   if(ops)check("Historial recurrente",()=>checkOccurrenceHistory(ops.rules,entries));
    const ids=new Set(entries.map(e=>e.id)),movementIds=new Set([...ids,...(space.id==="personal"?movements.map(m=>m.id):[])]),has=(id:string)=>!id||ids.has(id);
    check("Referencias a asientos",()=>{if(insights&&[...insights.reminders,...insights.documents].some(v=>!has(v.entry))||fleet?.links.some(v=>!has(v.entry))||work?.links.some(v=>!has(v.entry))||tax?.payments.some(v=>!has(v.entry))||tax?.evidence.some(v=>!has(v.business))||ops?.matches.some(m=>m.allocations.some(a=>!movementIds.has(a.movement))))throw Error("Asiento ausente.");});
    check("Referencias de tarjetas",()=>{if(cards&&entries.some(e=>e.card&&!cards.some(c=>c.id===e.card!.id)))throw Error("Tarjeta ausente.");});

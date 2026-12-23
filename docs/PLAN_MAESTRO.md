@@ -239,3 +239,6 @@ Segunda fase por módulos: Tarjetas, Préstamos y Deudas. Filtros de cartera, re
 
 ## Banco de escenarios QA (v0.31)
 Antes de la auditoría funcional módulo por módulo: cargar fixtures deterministas mediante las reglas de dominio, sin alterar datos anteriores. Ver [inventario de escenarios](DATOS_DE_PRUEBA_V031.md). La siguiente revisión debe confrontar matriz, documentación original y controles; no se interpreta la existencia de datos como requisito satisfecho.
+
+## Auditoría funcional v0.32 (ola 01)
+Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02/E03 y 106 pendientes de nuevas revisiones. Índice separado de 130 registros de control/precisión/pendientes; no se dan por resueltos por asociación. Ver [informe](AUDITORIA_V032.md) y [matriz](AUDITORIA_FUNCIONAL.csv).

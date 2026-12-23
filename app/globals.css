@@ -417,3 +417,14 @@ th{font-size:11px;padding:12px 10px;color:var(--muted)}td{font-size:13px;padding
 .scenario-panel>div:first-child{flex:1 1 300px;min-width:0}.scenario-panel h2{margin:8px 0 4px}.scenario-panel p{margin:0;line-height:1.5}
 .scenario-actions{display:grid;gap:8px;flex:0 1 250px;min-width:0}.scenario-actions small{font-size:12px;color:var(--muted)}.scenario-actions button{justify-content:center;white-space:normal}
 @media(max-width:600px){.scenario-actions{flex:1 1 100%}}
+
+/* Audited journal category selection: multi-select without platform-specific keyboard gestures. */
+.journal-category-picker{align-self:flex-end;min-width:160px;border:1px solid var(--border);border-radius:9px;padding:9px 12px;background:var(--surface);font-size:13px}
+.journal-category-picker summary{cursor:pointer;font-weight:600;min-height:24px}
+.journal-category-options{max-height:230px;overflow:auto;display:grid;gap:8px;padding:8px 0;min-width:0}
+.journal-category-options label{margin:0;align-items:center;overflow-wrap:anywhere;white-space:normal}
+.journal-category-options input[type=checkbox]{width:auto;min-width:16px}
+@media(max-width:600px){.journal-category-picker{width:100%}}
+/* Long currency/account names must not expand filter controls on small screens. */
+.journal-panel .filters label{min-width:0;max-width:100%}
+.journal-panel .filters select,.journal-panel .filters input{width:100%;min-width:0;max-width:100%}

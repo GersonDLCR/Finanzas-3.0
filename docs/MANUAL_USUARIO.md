@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.31)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.32)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -111,3 +111,7 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 
 ### Banco de escenarios de prueba (v0.31)
 En Dashboard o Espacios, pulsa **Cargar escenarios de prueba** como Propietario. Se crean tres espacios ficticios (integral, familiar y comercial) sin tocar tus espacios previos. El sistema abre el integral y puedes seleccionar los demás desde el menú. Explora noviembre y diciembre de 2026, vencimientos 2027 y comprueba Configuración → Copias y recuperación. No vuelvas a cargar si ya existen; no se sobrescriben.
+
+### Diario y recurrentes (v0.32)
+- En Movimientos, abre Categorías y marca una o varias; al elegir una categoría principal se incluyen sus subcategorías. Las archivadas permanecen disponibles como filtro histórico. El CSV respeta la selección junto con los demás filtros.
+- Al crear una regla recurrente, puedes indicar el último vencimiento (incluido). Usa Omitir y confirma la fecha si excepcionalmente no hubo pago/cobro: no se crea ningún asiento y queda el historial. Confirmar registra la fecha mostrada, sin duplicar confirmaciones idénticas.
