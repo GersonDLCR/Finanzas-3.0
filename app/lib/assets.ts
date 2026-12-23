@@ -67,11 +67,12 @@ export function netWorth(entries:Entry[],catalog:Catalog,seeded:boolean,date:str
  for(const e of [...openingEntries(catalog),...entries])if(e.date<=date)for(const p of e.postings)add(p.account,p.debit-p.credit);
  let liquidity=0,overdraft=0,receivables=0,debts=0;
  for(const a of catalog.accounts){const n=totals.get("Activo:"+a.id)??0;liquidity+=Math.max(n,0);overdraft+=Math.max(-n,0);}
- for(const [a,n] of totals){if(a.startsWith("Activo:Préstamo:")||a.startsWith("Activo:Comercial:"))receivables+=n;else if(a.startsWith("Pasivo:"))debts-=n;}
+ for(const [a,n] of totals){if(a.startsWith("Activo:Préstamo:")||a.startsWith("Activo:Comercial:")||a.startsWith("Activo:Honorarios:"))receivables+=n;else if(a.startsWith("Pasivo:"))debts-=n;}
  let book=0,market=0,marked=0;
  for(const open of activeAssets(entries,date).filter(e=>e.asset!.action==="open")){const s=assetState(open.id,entries,date)!;if(s.disposal)continue;book+=s.book;const v=latestValuation(values,s.id,date);market+=v?.value??s.book;if(v)marked++;}
  const inventory=totals.get("Activo:Inventario comercial")??0;
- const assets=liquidity+receivables+book+inventory,liabilities=debts+overdraft;
- return {liquidity,overdraft,inventory,receivables,debts,book,market,marked,assets,liabilities,net:assets-liabilities,estimated:assets-liabilities+market-book};
+ const taxCredits=totals.get("Activo:Retenciones cuarta")??0;
+ const assets=liquidity+receivables+book+inventory+taxCredits,liabilities=debts+overdraft;
+ return {liquidity,overdraft,inventory,taxCredits,receivables,debts,book,market,marked,assets,liabilities,net:assets-liabilities,estimated:assets-liabilities+market-book};
 }
 export const valuationAmount=parseOpening;
