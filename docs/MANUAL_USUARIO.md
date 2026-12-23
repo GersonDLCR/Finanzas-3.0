@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.28)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.29)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -96,3 +96,10 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 - En catálogo, busca por SKU o nombre y filtra productos disponibles, reposición, servicios o archivados. En terceros filtra clientes/proveedores activos o archivados. En Compras y ventas, busca referencias, conceptos o terceros y filtra por estado de vencimiento y tipo de operación; las operaciones revertidas se conservan.
 - En Tributación, consulta la distribución mensual de honorarios percibidos (neto y retenciones registradas), filtra honorarios por vencimiento/cobro/reversión, comprobantes por tipo y vínculo y obligaciones por estado y búsqueda. Los importes del resumen no se modifican al buscar. Los parámetros y comprobantes siguen siendo de prueba, sin conexión a SUNAT.
 - En Documentos, las referencias son textuales: no se almacenan archivos. Busca nombre, referencia o asiento y filtra por tipo, vínculo y archivo. El estado del vínculo identifica asientos revertidos o no disponibles. Selecciona Ver asiento para consultar una operación existente.
+
+## Calendario, alertas y reportes (v0.29)
+
+- Calendario: el resumen mensual clasifica eventos por prioridad. Selecciona una prioridad, un módulo o busca un concepto. Los puntos en el calendario reflejan la mayor prioridad de los eventos visibles del día. Selecciona un día, ve sus eventos o crea un recordatorio para esa fecha. Puedes ver pendientes sin fecha, completar/reabrir recordatorios y exportar la selección.
+- Alertas: los accesos rápidos filtran sin leer, vencido, límite alcanzado o atención. Combina origen, prioridad, texto y lectura. Los avisos se agrupan por prioridad y los contadores corresponden a todas las alertas habilitadas. Marcar leída no paga, cobra ni resuelve una obligación.
+- Reportes: usa periodos rápidos (desde noviembre de 2026), el selector de módulo o los enlaces de navegación. El comparativo usa una línea de cero común: muestra importes positivos y negativos con la misma escala. El resultado es contable, no necesariamente movimiento de efectivo.
+- Selecciona un módulo en la tabla de resultados para consultar sus operaciones. En el detalle busca concepto/categoría/cuenta/módulo, filtra estado (registrada, revertida o reversión) y elige 10, 20 o 50 registros por página. Los filtros de detalle afectan el CSV de página y el CSV total filtrado, pero no el CSV resumen ni los totales del periodo. Guardar PDF utiliza la impresión del navegador.

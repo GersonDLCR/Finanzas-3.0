@@ -223,3 +223,10 @@ Segunda fase por módulos: Tarjetas, Préstamos y Deudas. Filtros de cartera, re
 - Tributación: cobros y retenciones, filtros de honorarios/comprobantes, resumen accionable de obligaciones.
 - Documentos: tipos, búsqueda textual y estado de vínculo contable.
 - Se conserva la demostración local, sin servicios tributarios ni contables externos. Siguiente refinamiento: calendario, alertas y reportes.
+
+## Refinamiento operativo UI/UX (v0.29)
+
+- Calendario: clasificación por prioridad, leyenda seleccionable, marcadores de fecha, recordatorio contextual.
+- Alertas: agrupación, filtros y contadores globales, acceso al módulo y gestión de lectura.
+- Reportes: escala firmada, periodos rápidos, navegación por módulo, filtros de detalle y tamaño de página.
+- Siguiente refinamiento: Espacios financieros, configuración y accesibilidad transversal; mantener modo local y conexiones desactivadas.
