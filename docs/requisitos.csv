@@ -1,136 +1,136 @@
-id,dominio,requisito,etapa_objetivo,estado
-F4-AMP-001,Identidad y organizaciones,Organización activa y autorización por objeto,E02,PENDIENTE
-F4-AMP-002,Identidad y organizaciones,MFA independiente del proveedor de acceso,E02,PENDIENTE
-F4-AMP-003,Identidad y organizaciones,"Invitación, transferencia y recuperación de propiedad",E02,PENDIENTE
-F4-AMP-004,Identidad y organizaciones,Configuración histórica de moneda funcional y zona,E02,PENDIENTE
-F4-AMP-005,Núcleo contable,Publicación balanceada e inmutable,E02,PENDIENTE
-F4-AMP-006,Núcleo contable,Periodos y reversión especializada,E02,PENDIENTE
-F4-AMP-007,Núcleo contable,Idempotencia de publicación,E02,PENDIENTE
-F4-AMP-008,Cuentas y movimientos,Distribución con varias tarjetas y cuentas,E03,PENDIENTE
-F4-AMP-009,Cuentas y movimientos,"Tasas pactadas, referenciales, contables y tributarias",E03,PENDIENTE
-F4-AMP-010,Cuentas y movimientos,Conversión y comisiones por cuenta de financiación,E03,PENDIENTE
-F4-AMP-011,Cuentas y movimientos,"Conciliación parcial, múltiple y desconciliación",E03,PENDIENTE
-F4-AMP-012,Tarjetas,Registro de operación autorizada de obtención de liquidez,E04,PENDIENTE
-F4-AMP-013,Tarjetas,Simulación de financiación y pago mínimo,E04,PENDIENTE
-F4-AMP-014,Préstamos,Historial de cumplimiento contractual,E05,PENDIENTE
-F4-AMP-015,Préstamos,"Simulación de amortización, adelanto y refinanciación",E05,PENDIENTE
-F4-AMP-016,Vehículos,Inventario individual de neumáticos y costo de ciclo de vida,E07,PENDIENTE
-F4-AMP-017,Vehículos,Manuales de fabricante versionados,E07,PENDIENTE
-F4-AMP-018,Trabajo y taxi,Jornada por servicio o resumen y canal,E08,PENDIENTE
-F4-AMP-019,Trabajo y taxi,Costo real y estimado de trabajo,E08,PENDIENTE
-F4-AMP-020,Negocio,"Compras, ventas, inventarios y terceros",E09,PENDIENTE
-F4-AMP-021,Negocio,Interoperabilidad facturación y contabilidad,E09,PENDIENTE
-F4-AMP-022,SUNAT,Credenciales SOL exclusivamente transitorias,E10,PENDIENTE
-F4-AMP-023,SUNAT,Adaptadores oficiales separados por servicio,E10,PENDIENTE
-F4-AMP-024,SUNAT,"Honorarios: emisión, devengo, cobro y retención",E10,PENDIENTE
-F4-AMP-025,SUNAT,Parámetros normativos y fuentes versionadas,E10,PENDIENTE
-F4-AMP-026,Reportes,Exportación total filtrada y exportación de página,E11,PENDIENTE
-F4-AMP-027,Reportes,Proyecciones y simuladores explicables,E11,PENDIENTE
-F4-AMP-028,Documentos,Restauración coordinada de DB y objetos privados,E12,PENDIENTE
-F4-AMP-029,Arquitectura,MySQL y PostgreSQL como paquetes independientes,E12,PENDIENTE
-F4-AMP-030,Arquitectura,Monolito modular y DAL de servidor,E12,PENDIENTE
-F4-AMP-031,Seguridad,Mínimos privilegios y definidores no administrativos,E12,PENDIENTE
-F4-AMP-032,Seguridad,Caché financiera sin intercambio de datos entre usuarios,E12,PENDIENTE
-F4-AMP-033,UI/UX,Accesibilidad y animación reducida,E12,PENDIENTE
-F4-AMP-034,UI/UX,Registro rápido y detallado coherentes,E12,PENDIENTE
-F4-AMP-035,Sitio público,SEO y rendimiento separados de la aplicación privada,E12,PENDIENTE
-F4-AMP-036,Operaciones,"Observabilidad, respaldo y regresión",E12,PENDIENTE
-F4-RF-001,Cuentas y movimientos,Ingresos y concepto,E03,PENDIENTE
-F4-RF-002,Cuentas y movimientos,Gastos y concepto,E03,PENDIENTE
-F4-RF-003,Cuentas y movimientos,Categorías,E03,PENDIENTE
-F4-RF-004,Cuentas y movimientos,Recurrentes de ingreso y gasto,E03,PENDIENTE
-F4-RF-005,Cuentas y movimientos,Medios de pago y pagos combinados,E03,PENDIENTE
-F4-RF-006,Cuentas y movimientos,Detalle de compra por producto y cantidad,E03,PENDIENTE
-F4-RF-007,Cuentas y movimientos,Transferencia entre cuentas,E03,PENDIENTE
-F4-RF-008,Cuentas y movimientos,Transferencia y cambio multimoneda,E03,PENDIENTE
-F4-RF-009,Cuentas y movimientos,Conciliación de extractos,E03,PENDIENTE
-F4-RF-010,Cuentas y movimientos,Apertura de cuenta con saldo,E03,PENDIENTE
-F4-RF-011,Cuentas y movimientos,Edición y archivo de cuentas,E03,PENDIENTE
-F4-RF-012,Cuentas y movimientos,Reversión de ingreso/gasto,E03,PENDIENTE
-F4-RF-013,Tarjetas,"Alta de tarjeta y emisor, últimos cuatro dígitos",E04,PENDIENTE
-F4-RF-014,Tarjetas,"Producto, TEA, TCEA, condiciones y cambios de línea",E04,PENDIENTE
-F4-RF-015,Tarjetas,Tarjetas adicionales o compartidas,E04,PENDIENTE
-F4-RF-016,Tarjetas,"Compra directa e intereses, seguro, membresía y comisión",E04,PENDIENTE
-F4-RF-017,Tarjetas,Compra en cuotas y cronograma,E04,PENDIENTE
-F4-RF-018,Tarjetas,Ruleteo registrado de operaciones autorizadas,E04,PENDIENTE
-F4-RF-019,Tarjetas,Disposición de efectivo,E04,PENDIENTE
-F4-RF-020,Tarjetas,Canales POS/internet y beneficios o puntos,E04,PENDIENTE
-F4-RF-021,Tarjetas,"Cierre, vencimiento y estados",E04,PENDIENTE
-F4-RF-022,Tarjetas,Pagos parciales y totales,E04,PENDIENTE
-F4-RF-023,Tarjetas,Devoluciones y reversión especializada,E04,PENDIENTE
-F4-RF-024,Tarjetas,Operación en moneda distinta,E04,PENDIENTE
-F4-RF-025,Préstamos y deudas,Préstamo recibido y otorgado,E05,PENDIENTE
-F4-RF-026,Préstamos y deudas,Cronograma y desglose capital/interés/seguro/comisión,E05,PENDIENTE
-F4-RF-027,Préstamos y deudas,"Frecuencia diaria, semanal, mensual, anual y pactada",E05,PENDIENTE
-F4-RF-028,Préstamos y deudas,"Interés simple/compuesto, TEA/TCEA y tasas pactadas",E05,PENDIENTE
-F4-RF-029,Préstamos y deudas,Cobros y pagos parciales por componente,E05,PENDIENTE
-F4-RF-030,Préstamos y deudas,Mora y tiempo de atraso,E05,PENDIENTE
-F4-RF-031,Préstamos y deudas,Refinanciación con capital adicional y nueva tasa,E05,PENDIENTE
-F4-RF-032,Préstamos y deudas,Amortización anticipada y adelanto con recálculo,E05,PENDIENTE
-F4-RF-033,Préstamos y deudas,Garantías y garantes,E05,PENDIENTE
-F4-RF-034,Préstamos y deudas,Reversión de pagos,E05,PENDIENTE
-F4-RF-035,Préstamos y deudas,Comprobante de pago y fecha/hora,E05,PENDIENTE
-F4-RF-036,Préstamos y deudas,Facturas por pagar y cobrar,E09,PENDIENTE
-F4-RF-037,Vehículos,"Ficha, marca, modelo, año, versión, placa, VIN, cilindrada, color y transmisión",E07,PENDIENTE
-F4-RF-038,Vehículos,Valor y deuda vinculada,E07,PENDIENTE
-F4-RF-039,Vehículos,Múltiples vehículos y combustibles,E07,PENDIENTE
-F4-RF-040,Vehículos,Odómetro histórico y sustitución,E07,PENDIENTE
-F4-RF-041,Vehículos,"Documentos, emisor, referencia, vencimiento y archivos",E07,PENDIENTE
-F4-RF-042,Vehículos,"Seguros, coberturas y cuotas",E07,PENDIENTE
-F4-RF-043,Vehículos,Mantenimiento preventivo/correctivo/predictivo y plan,E07,PENDIENTE
-F4-RF-044,Vehículos,"Repuestos, mano de obra, taller, responsable y días parado",E07,PENDIENTE
-F4-RF-045,Vehículos,Recomendación por manual del fabricante,E07,PENDIENTE
-F4-RF-046,Vehículos,Llantas individuales y posiciones según carrocería,E07,PENDIENTE
-F4-RF-047,Vehículos,"Montaje, desmontaje y rotación de llantas",E07,PENDIENTE
-F4-RF-048,Vehículos,"Inspección, desgaste y servicios de llantas",E07,PENDIENTE
-F4-RF-049,Vehículos,"Multas, papeletas, impuestos y descuentos",E07,PENDIENTE
-F4-RF-050,Vehículos,"Accidentes y robos, participantes y evidencia",E07,PENDIENTE
-F4-RF-051,Vehículos,"Cotizaciones, daños y reparación de siniestros",E07,PENDIENTE
-F4-RF-052,Vehículos,"Responsabilidad, seguro, indemnización y liquidación",E07,PENDIENTE
-F4-RF-053,Vehículos,"Abastecimiento con cantidad, precio, unidad, lugar y km",E07,PENDIENTE
-F4-RF-054,Vehículos,Abastecer varios combustibles y medios de pago en un evento,E07,PENDIENTE
-F4-RF-055,Vehículos,Mejoras e inversiones vehiculares,E07,PENDIENTE
-F4-RF-056,Vehículos,Alquiler de vehículos y taquilla,E07,PENDIENTE
-F4-RF-057,Vehículos,Rendimiento y consumo por combustible,E07,PENDIENTE
-F4-RF-058,Trabajo y taxi,"Actividades de empleo, independientes y negocio",E08,PENDIENTE
-F4-RF-059,Trabajo y taxi,Jornadas múltiples y nocturnas,E08,PENDIENTE
-F4-RF-060,Trabajo y taxi,"Sueldos, comisiones y cobros parciales",E08,PENDIENTE
-F4-RF-061,Trabajo y taxi,Taxi por aplicativos y calle en una jornada,E08,PENDIENTE
-F4-RF-062,Trabajo y taxi,Comisiones variables y número de viajes por canal,E08,PENDIENTE
-F4-RF-063,Trabajo y taxi,"Bonos por carreras, porcentaje y periodo",E08,PENDIENTE
-F4-RF-064,Trabajo y taxi,Liquidaciones y cobros por canal,E08,PENDIENTE
-F4-RF-065,Trabajo y taxi,Combustible y gastos durante jornada,E08,PENDIENTE
-F4-RF-066,Trabajo y taxi,Escenarios de costo y rentabilidad taxi,E08,PENDIENTE
-F4-RF-067,Trabajo y taxi,Negocio por actividad e ingresos/gastos,E09,PENDIENTE
-F4-RF-068,Planificación,"Meta, monto objetivo, fecha, aporte inicial",E06,PENDIENTE
-F4-RF-069,Planificación,Aportes flexibles y frecuencia pactada,E06,PENDIENTE
-F4-RF-070,Planificación,"Metas personales, familiares y grupales",E06,PENDIENTE
-F4-RF-071,Planificación,"Liberar, reasignar y editar reservas",E06,PENDIENTE
-F4-RF-072,Planificación,Presupuestos y ajuste histórico,E06,PENDIENTE
-F4-RF-073,Patrimonio,Compra y reventa de bienes e inversiones,E06,PENDIENTE
-F4-RF-074,Patrimonio,"Criptoactivos, depósitos y otros instrumentos",E06,PENDIENTE
-F4-RF-075,Patrimonio,Valoración y depreciación,E06,PENDIENTE
-F4-RF-076,Patrimonio,Baja y venta de bien patrimonial,E06,PENDIENTE
-F4-RF-077,Patrimonio,Garantías y restricciones de activos,E06,PENDIENTE
-F4-RF-078,Calendario y alertas,Calendario y detalle de vencimientos,E06,PENDIENTE
-F4-RF-079,Calendario y alertas,Pagar desde vencimiento,E06,PENDIENTE
-F4-RF-080,Calendario y alertas,"Alertas de pagos, vehículo y trabajo",E06,PENDIENTE
-F4-RF-081,Calendario y alertas,Preferencias y entrega automática,E06,PENDIENTE
-F4-RF-082,Reportes e inicio,Dashboard mensual separado de reportes,E11,PENDIENTE
-F4-RF-083,Reportes e inicio,Reportes históricos de módulos,E11,PENDIENTE
-F4-RF-084,Reportes e inicio,Indicadores y proyecciones de salud financiera,E11,PENDIENTE
-F4-RF-085,Reportes e inicio,Exportación CSV e impresión PDF,E11,PENDIENTE
-F4-RF-086,SUNAT,Perfil tributario y régimen,E10,PENDIENTE
-F4-RF-087,SUNAT,Honorarios y suspensiones,E10,PENDIENTE
-F4-RF-088,SUNAT,Obligaciones y calendario,E10,PENDIENTE
-F4-RF-089,SUNAT,Comprobantes y evidencia,E10,PENDIENTE
-F4-RF-090,SUNAT,SIRE y conexiones oficiales,E10,PENDIENTE
-F4-RF-091,SUNAT,Parámetros tributarios vigentes,E10,PENDIENTE
-F4-RF-092,Documentos y administración,Archivos vinculados a operaciones y módulos,E02,PENDIENTE
-F4-RF-093,Documentos y administración,"Registro e ingreso con Gmail, iCloud y otros",E02,PENDIENTE
-F4-RF-094,Documentos y administración,"Perfil, cierre de sesión y configuración",E02,PENDIENTE
-F4-RF-095,Documentos y administración,Miembros y roles por organización,E02,PENDIENTE
-F4-RF-096,Documentos y administración,"Experiencia intuitiva, adaptable y temas",E12,PENDIENTE
-F4-RF-097,Documentos y administración,"Recuperación de cuenta, correo verificado y MFA",E02,PENDIENTE
-F4-RF-098,Documentos y administración,"Auditoría, copias y restauración",E02,PENDIENTE
-F4-RF-099,Documentos y administración,Escalabilidad y normalización,E12,PENDIENTE
+id,dominio,requisito,etapa_objetivo,estado,observacion_e12
+F4-AMP-001,Identidad y organizaciones,Organización activa y autorización por objeto,E02,PARCIAL,Espacios y política de referencia; autorización real por objeto pendiente.
+F4-AMP-002,Identidad y organizaciones,MFA independiente del proveedor de acceso,E02,PENDIENTE,No hay MFA independiente.
+F4-AMP-003,Identidad y organizaciones,"Invitación, transferencia y recuperación de propiedad",E02,PENDIENTE,No hay invitación ni transferencia/recuperación de propiedad.
+F4-AMP-004,Identidad y organizaciones,Configuración histórica de moneda funcional y zona,E02,PARCIAL,PEN y Lima fijos; historial de valoración por operación.
+F4-AMP-005,Núcleo contable,Publicación balanceada e inmutable,E02,DEMO_OPERATIVO,Asientos locales equilibrados y reversión; no inmutabilidad de servidor.
+F4-AMP-006,Núcleo contable,Periodos y reversión especializada,E02,PARCIAL,Reversiones especializadas; sin cierre de periodos.
+F4-AMP-007,Núcleo contable,Idempotencia de publicación,E02,PARCIAL,Identificador y bloqueo local; sin idempotencia durable.
+F4-AMP-008,Cuentas y movimientos,Distribución con varias tarjetas y cuentas,E03,PARCIAL,"Hasta cinco cuentas, tarjeta separada; sin mezcla tarjeta/cuenta."
+F4-AMP-009,Cuentas y movimientos,"Tasas pactadas, referenciales, contables y tributarias",E03,PARCIAL,"Tipo de cambio manual, sin tablas diferenciadas oficiales."
+F4-AMP-010,Cuentas y movimientos,Conversión y comisiones por cuenta de financiación,E03,PARCIAL,Conversión manual y diferencia cambiaria; comisiones no generalizadas.
+F4-AMP-011,Cuentas y movimientos,"Conciliación parcial, múltiple y desconciliación",E03,DEMO_OPERATIVO,"Conciliación parcial/múltiple, anulación conservada."
+F4-AMP-012,Tarjetas,Registro de operación autorizada de obtención de liquidez,E04,DEMO_OPERATIVO,Registro de disposición autorizada ya ejecutada.
+F4-AMP-013,Tarjetas,Simulación de financiación y pago mínimo,E04,DEMO_OPERATIVO,Simuladores aislados de financiación/pago mínimo.
+F4-AMP-014,Préstamos,Historial de cumplimiento contractual,E05,DEMO_OPERATIVO,"Cronograma e historial de pagos, mora y reversiones."
+F4-AMP-015,Préstamos,"Simulación de amortización, adelanto y refinanciación",E05,PARCIAL,Amortización y refinanciación; escenarios limitados.
+F4-AMP-016,Vehículos,Inventario individual de neumáticos y costo de ciclo de vida,E07,PARCIAL,"Neumáticos individuales y costos vinculados, sin ciclo integral."
+F4-AMP-017,Vehículos,Manuales de fabricante versionados,E07,PARCIAL,"Referencias manuales, no repositorio versionado de archivos."
+F4-AMP-018,Trabajo y taxi,Jornada por servicio o resumen y canal,E08,DEMO_OPERATIVO,Jornada con canales y resumen.
+F4-AMP-019,Trabajo y taxi,Costo real y estimado de trabajo,E08,DEMO_OPERATIVO,Gastos vinculados y simulador separado.
+F4-AMP-020,Negocio,"Compras, ventas, inventarios y terceros",E09,DEMO_OPERATIVO,"Compras/ventas, promedio ponderado y terceros en demo PEN."
+F4-AMP-021,Negocio,Interoperabilidad facturación y contabilidad,E09,PARCIAL,Asientos integrados; facturación externa no conectada.
+F4-AMP-022,SUNAT,Credenciales SOL exclusivamente transitorias,E10,PENDIENTE,Integraciones desactivadas; no se solicitan ni almacenan SOL.
+F4-AMP-023,SUNAT,Adaptadores oficiales separados por servicio,E10,PARCIAL,Preparación de adaptadores; sin servicios oficiales activos.
+F4-AMP-024,SUNAT,"Honorarios: emisión, devengo, cobro y retención",E10,PARCIAL,Registro interno y cobro/retención; sin emisión fiscal.
+F4-AMP-025,SUNAT,Parámetros normativos y fuentes versionadas,E10,PARCIAL,"Parámetros versionados manuales, no verificados."
+F4-AMP-026,Reportes,Exportación total filtrada y exportación de página,E11,DEMO_OPERATIVO,CSV de página y total filtrado.
+F4-AMP-027,Reportes,Proyecciones y simuladores explicables,E11,DEMO_OPERATIVO,"Escenarios explicados, sin modificar diario."
+F4-AMP-028,Documentos,Restauración coordinada de DB y objetos privados,E12,PARCIAL,Copia local completa; sin BD u objetos externos.
+F4-AMP-029,Arquitectura,MySQL y PostgreSQL como paquetes independientes,E12,PARCIAL,PostgreSQL preparado; MySQL descartado por instrucción.
+F4-AMP-030,Arquitectura,Monolito modular y DAL de servidor,E12,PARCIAL,Módulos TS y preparación PostgreSQL; DAL durable pendiente.
+F4-AMP-031,Seguridad,Mínimos privilegios y definidores no administrativos,E12,PARCIAL,"Roles de prueba, sin privilegios reales de BD."
+F4-AMP-032,Seguridad,Caché financiera sin intercambio de datos entre usuarios,E12,PARCIAL,Claves locales aisladas por espacio; sin aislamiento entre usuarios autenticados.
+F4-AMP-033,UI/UX,Accesibilidad y animación reducida,E12,PARCIAL,Foco y reducción de movimiento; auditoría WCAG completa pendiente.
+F4-AMP-034,UI/UX,Registro rápido y detallado coherentes,E12,DEMO_OPERATIVO,Formulario común y detalle opcional.
+F4-AMP-035,Sitio público,SEO y rendimiento separados de la aplicación privada,E12,PARCIAL,Acceso separado; no aplicación privada ni sitio público independiente.
+F4-AMP-036,Operaciones,"Observabilidad, respaldo y regresión",E12,PARCIAL,Pruebas de regresión y respaldo local; sin observabilidad de servidor.
+F4-RF-001,Cuentas y movimientos,Ingresos y concepto,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-002,Cuentas y movimientos,Gastos y concepto,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-003,Cuentas y movimientos,Categorías,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-004,Cuentas y movimientos,Recurrentes de ingreso y gasto,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-005,Cuentas y movimientos,Medios de pago y pagos combinados,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-006,Cuentas y movimientos,Detalle de compra por producto y cantidad,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-007,Cuentas y movimientos,Transferencia entre cuentas,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-008,Cuentas y movimientos,Transferencia y cambio multimoneda,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-009,Cuentas y movimientos,Conciliación de extractos,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-010,Cuentas y movimientos,Apertura de cuenta con saldo,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-011,Cuentas y movimientos,Edición y archivo de cuentas,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-012,Cuentas y movimientos,Reversión de ingreso/gasto,E03,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E03.
+F4-RF-013,Tarjetas,"Alta de tarjeta y emisor, últimos cuatro dígitos",E04,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E04.
+F4-RF-014,Tarjetas,"Producto, TEA, TCEA, condiciones y cambios de línea",E04,PARCIAL,TEA/TCEA y cambios manuales; condiciones no contractuales completas.
+F4-RF-015,Tarjetas,Tarjetas adicionales o compartidas,E04,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E04.
+F4-RF-016,Tarjetas,"Compra directa e intereses, seguro, membresía y comisión",E04,PARCIAL,Cargos manuales; sin cálculo automático completo de intereses/seguros.
+F4-RF-017,Tarjetas,Compra en cuotas y cronograma,E04,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E04.
+F4-RF-018,Tarjetas,Ruleteo registrado de operaciones autorizadas,E04,PARCIAL,"Solo registro de movimientos autorizados, no automatización de ruleteo."
+F4-RF-019,Tarjetas,Disposición de efectivo,E04,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E04.
+F4-RF-020,Tarjetas,Canales POS/internet y beneficios o puntos,E04,PARCIAL,Puntos y beneficios manuales; canales no estructurados integralmente.
+F4-RF-021,Tarjetas,"Cierre, vencimiento y estados",E04,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E04.
+F4-RF-022,Tarjetas,Pagos parciales y totales,E04,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E04.
+F4-RF-023,Tarjetas,Devoluciones y reversión especializada,E04,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E04.
+F4-RF-024,Tarjetas,Operación en moneda distinta,E04,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E04.
+F4-RF-025,Préstamos y deudas,Préstamo recibido y otorgado,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
+F4-RF-026,Préstamos y deudas,Cronograma y desglose capital/interés/seguro/comisión,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
+F4-RF-027,Préstamos y deudas,"Frecuencia diaria, semanal, mensual, anual y pactada",E05,PARCIAL,"Periodicidades diaria, semanal, mensual y anual; sin calendario arbitrario pactado."
+F4-RF-028,Préstamos y deudas,"Interés simple/compuesto, TEA/TCEA y tasas pactadas",E05,PARCIAL,Interés simple/efectivo y TCEA estimada; sin motor contractual integral.
+F4-RF-029,Préstamos y deudas,Cobros y pagos parciales por componente,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
+F4-RF-030,Préstamos y deudas,Mora y tiempo de atraso,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
+F4-RF-031,Préstamos y deudas,Refinanciación con capital adicional y nueva tasa,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
+F4-RF-032,Préstamos y deudas,Amortización anticipada y adelanto con recálculo,E05,PARCIAL,Amortización de capital; adelantos/recálculos con variantes limitadas.
+F4-RF-033,Préstamos y deudas,Garantías y garantes,E05,PARCIAL,Garantías referenciales; sin registro integral de garantes.
+F4-RF-034,Préstamos y deudas,Reversión de pagos,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
+F4-RF-035,Préstamos y deudas,Comprobante de pago y fecha/hora,E05,PARCIAL,Constancia local; no comprobante oficial ni hora de operación garantizada.
+F4-RF-036,Préstamos y deudas,Facturas por pagar y cobrar,E09,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E09.
+F4-RF-037,Vehículos,"Ficha, marca, modelo, año, versión, placa, VIN, cilindrada, color y transmisión",E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-038,Vehículos,Valor y deuda vinculada,E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-039,Vehículos,Múltiples vehículos y combustibles,E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-040,Vehículos,Odómetro histórico y sustitución,E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-041,Vehículos,"Documentos, emisor, referencia, vencimiento y archivos",E07,PARCIAL,Documentos con referencia y vencimiento; sin subida de archivos.
+F4-RF-042,Vehículos,"Seguros, coberturas y cuotas",E07,PARCIAL,Expediente informativo; sin liquidación contractual de cuotas/coberturas.
+F4-RF-043,Vehículos,Mantenimiento preventivo/correctivo/predictivo y plan,E07,PARCIAL,Mantenimiento y próximos vencimientos; sin planificador predictivo automático.
+F4-RF-044,Vehículos,"Repuestos, mano de obra, taller, responsable y días parado",E07,PARCIAL,Detalle y responsable manuales; sin expedientes de taller completos.
+F4-RF-045,Vehículos,Recomendación por manual del fabricante,E07,PARCIAL,Referencia de manual y recomendación manual.
+F4-RF-046,Vehículos,Llantas individuales y posiciones según carrocería,E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-047,Vehículos,"Montaje, desmontaje y rotación de llantas",E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-048,Vehículos,"Inspección, desgaste y servicios de llantas",E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-049,Vehículos,"Multas, papeletas, impuestos y descuentos",E07,PARCIAL,Expedientes de multa y descuento informativos.
+F4-RF-050,Vehículos,"Accidentes y robos, participantes y evidencia",E07,PARCIAL,Expediente de siniestro; sin evidencia adjunta.
+F4-RF-051,Vehículos,"Cotizaciones, daños y reparación de siniestros",E07,PARCIAL,"Referencias de cotizaciones/daños, sin cálculo contractual."
+F4-RF-052,Vehículos,"Responsabilidad, seguro, indemnización y liquidación",E07,PARCIAL,Datos de seguro e indemnización informativos.
+F4-RF-053,Vehículos,"Abastecimiento con cantidad, precio, unidad, lugar y km",E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-054,Vehículos,Abastecer varios combustibles y medios de pago en un evento,E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-055,Vehículos,Mejoras e inversiones vehiculares,E07,PARCIAL,Registro de mejoras; sin capitalización automática.
+F4-RF-056,Vehículos,Alquiler de vehículos y taquilla,E07,PARCIAL,Expediente y registros vinculados; sin liquidación automática de taquilla.
+F4-RF-057,Vehículos,Rendimiento y consumo por combustible,E07,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E07.
+F4-RF-058,Trabajo y taxi,"Actividades de empleo, independientes y negocio",E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
+F4-RF-059,Trabajo y taxi,Jornadas múltiples y nocturnas,E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
+F4-RF-060,Trabajo y taxi,"Sueldos, comisiones y cobros parciales",E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
+F4-RF-061,Trabajo y taxi,Taxi por aplicativos y calle en una jornada,E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
+F4-RF-062,Trabajo y taxi,Comisiones variables y número de viajes por canal,E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
+F4-RF-063,Trabajo y taxi,"Bonos por carreras, porcentaje y periodo",E08,PARCIAL,Bonos manuales por canal; sin reglas automáticas completas.
+F4-RF-064,Trabajo y taxi,Liquidaciones y cobros por canal,E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
+F4-RF-065,Trabajo y taxi,Combustible y gastos durante jornada,E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
+F4-RF-066,Trabajo y taxi,Escenarios de costo y rentabilidad taxi,E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
+F4-RF-067,Trabajo y taxi,Negocio por actividad e ingresos/gastos,E09,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E09.
+F4-RF-068,Planificación,"Meta, monto objetivo, fecha, aporte inicial",E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-069,Planificación,Aportes flexibles y frecuencia pactada,E06,PARCIAL,Aportes flexibles; sin programación automática pactada.
+F4-RF-070,Planificación,"Metas personales, familiares y grupales",E06,PARCIAL,Espacios personales/familiares; sin colaboración multiusuario real.
+F4-RF-071,Planificación,"Liberar, reasignar y editar reservas",E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-072,Planificación,Presupuestos y ajuste histórico,E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-073,Patrimonio,Compra y reventa de bienes e inversiones,E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-074,Patrimonio,"Criptoactivos, depósitos y otros instrumentos",E06,PARCIAL,"Alta por tipo de activo; sin unidades, lotes ni cotización."
+F4-RF-075,Patrimonio,Valoración y depreciación,E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-076,Patrimonio,Baja y venta de bien patrimonial,E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-077,Patrimonio,Garantías y restricciones de activos,E06,PARCIAL,"Restricciones y garantías en texto, no gestión legal."
+F4-RF-078,Calendario y alertas,Calendario y detalle de vencimientos,E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-079,Calendario y alertas,Pagar desde vencimiento,E06,PARCIAL,Navega al módulo de origen; no pago directo desde calendario.
+F4-RF-080,Calendario y alertas,"Alertas de pagos, vehículo y trabajo",E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-081,Calendario y alertas,Preferencias y entrega automática,E06,PARCIAL,Configuración y lectura local; sin notificaciones externas.
+F4-RF-082,Reportes e inicio,Dashboard mensual separado de reportes,E11,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E11.
+F4-RF-083,Reportes e inicio,Reportes históricos de módulos,E11,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E11.
+F4-RF-084,Reportes e inicio,Indicadores y proyecciones de salud financiera,E11,PARCIAL,Ratios y simulaciones; sin evaluación financiera completa.
+F4-RF-085,Reportes e inicio,Exportación CSV e impresión PDF,E11,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E11.
+F4-RF-086,SUNAT,Perfil tributario y régimen,E10,PARCIAL,Perfil manual ficticio; no validación tributaria real.
+F4-RF-087,SUNAT,Honorarios y suspensiones,E10,PARCIAL,Registro de honorarios/suspensiones; no verificación ni emisión.
+F4-RF-088,SUNAT,Obligaciones y calendario,E10,PARCIAL,"Obligaciones manuales, sin vencimientos oficiales automáticos."
+F4-RF-089,SUNAT,Comprobantes y evidencia,E10,PARCIAL,Referencias de comprobantes; no adjuntos ni emisión fiscal.
+F4-RF-090,SUNAT,SIRE y conexiones oficiales,E10,PENDIENTE,Servicios oficiales deliberadamente desactivados.
+F4-RF-091,SUNAT,Parámetros tributarios vigentes,E10,PARCIAL,"Reglas manuales, no verificadas vigentes."
+F4-RF-092,Documentos y administración,Archivos vinculados a operaciones y módulos,E02,PARCIAL,Referencias y vínculos; no carga de archivos.
+F4-RF-093,Documentos y administración,"Registro e ingreso con Gmail, iCloud y otros",E02,PARCIAL,NextAuth preparado y apagado; proveedores no verificados.
+F4-RF-094,Documentos y administración,"Perfil, cierre de sesión y configuración",E02,PARCIAL,Perfil y tema de demo; acceso real no activado.
+F4-RF-095,Documentos y administración,Miembros y roles por organización,E02,PARCIAL,Organizaciones y matriz de roles; sin membresías reales.
+F4-RF-096,Documentos y administración,"Experiencia intuitiva, adaptable y temas",E12,PARCIAL,"Diseño adaptable, temas y foco; auditoría completa pendiente."
+F4-RF-097,Documentos y administración,"Recuperación de cuenta, correo verificado y MFA",E02,PENDIENTE,Sin MFA/recuperación de cuenta ni correo verificado real.
+F4-RF-098,Documentos y administración,"Auditoría, copias y restauración",E02,PARCIAL,"Copia y restauración local verificadas, no auditoría durable."
+F4-RF-099,Documentos y administración,Escalabilidad y normalización,E12,PARCIAL,Monolito modular y esquema PostgreSQL preparado; no escalabilidad real validada.
