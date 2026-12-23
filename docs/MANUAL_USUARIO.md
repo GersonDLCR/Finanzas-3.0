@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.30)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.31)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -108,3 +108,6 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 - En Espacios, comprueba el activo y el límite de 20; busca por nombre o tipo y limpia los filtros. Pulsa Cambiar espacio antes de registrar operaciones de otro contexto.
 - Configuración ofrece accesos a preferencias, proveedores, roles y recuperación. El tema seleccionado se conserva en el navegador; los roles son pruebas, no autenticación.
 - Para recuperar datos, genera una copia global actual y consérvala; selecciona el JSON a restaurar y verifica la vista previa. Escribe RESTAURAR y confirma el reemplazo global. Si los datos locales cambiaron tras generar la copia, descarga otra. Quitar archivo no modifica registros.
+
+### Banco de escenarios de prueba (v0.31)
+En Dashboard o Espacios, pulsa **Cargar escenarios de prueba** como Propietario. Se crean tres espacios ficticios (integral, familiar y comercial) sin tocar tus espacios previos. El sistema abre el integral y puedes seleccionar los demás desde el menú. Explora noviembre y diciembre de 2026, vencimientos 2027 y comprueba Configuración → Copias y recuperación. No vuelvas a cargar si ya existen; no se sobrescriben.

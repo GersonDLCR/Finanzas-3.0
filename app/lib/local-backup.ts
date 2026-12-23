@@ -25,3 +25,16 @@ export async function restoreLocal(role:Role,text:string,token:string){
   return inspection;
  });
 }
+
+// Add isolated QA spaces without replacing any pre-existing financial records.
+export async function installScenarioSpaces(role:Role){
+ if(role!=="owner")throw Error("Solo el Propietario de prueba puede cargar escenarios.");
+ const {buildScenarioData,mergeScenarioData,integralScenarioId}=await import("./scenario-data");
+ const scenarios=buildScenarioData();
+ return coordinated(role,scenarios,()=>{
+  const before=collectRaw(localStorage),next=mergeScenarioData(before,scenarios);
+  replaceRaw(localStorage,next);
+  window.dispatchEvent(new StorageEvent("storage",{key:null}));
+  return integralScenarioId;
+ });
+}

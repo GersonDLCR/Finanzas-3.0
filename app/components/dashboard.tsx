@@ -30,6 +30,7 @@ import { saveDemoMovement, reverseDemoMovement, useLocalDemo } from "../lib/loca
 import Icon from "./ui-icon";
 import Link from "next/link";
 import {resultRows,resultScopeLabels,pageOf,readMovementForm,type ResultScope} from "../lib/journal-view";
+import {installScenarioSpaces} from "../lib/local-backup";
 import {resolveModule,searchMatches,workflows,filterSpaces} from "../lib/ui-navigation";
 import { useSpaces,useActiveSpace,selectSpace,saveSpace } from "../lib/local-spaces";
 import { allows,spaceTypes,spaceTypeLabels,roles,roleLabels,type Role,type Workspace,type SpaceType,type Capability } from "../lib/workspaces";
@@ -84,6 +85,7 @@ export default function Dashboard(){
  const operationId=useRef(""),reverseId=useRef(""),busy=useRef(false),detailDialog=useRef<HTMLDialogElement>(null);
  const registration=useRef<HTMLDialogElement>(null),searchDialog=useRef<HTMLDialogElement>(null),form=useRef<HTMLFormElement>(null);
  const spaces=useSpaces(),activeId=useActiveSpace(),space=spaces.find(w=>w.id===activeId)??spaces[0];
+ const [scenarioBusy,setScenarioBusy]=useState(false);const scenarioLock=useRef(false);
  const [spaceQuery,setSpaceQuery]=useState(""),[spaceKind,setSpaceKind]=useState("all");
  const visibleSpaces=filterSpaces(spaces,spaceQuery,spaceKind,space.id);
  const [role,setRole]=useState<Role>("owner"),[spaceDraft,setSpaceDraft]=useState<Workspace|null>(null),[spaceError,setSpaceError]=useState(""),[spaceSaving,setSpaceSaving]=useState(false);
@@ -121,6 +123,12 @@ export default function Dashboard(){
  function switchSpace(id:string){
   if(busy.current||spaceBusy.current||catalogBusy.current)return;
   try{selectSpace(id);setPeriod(periods[0].value);clearJournal();setDetailId("");setGlobalQuery("");setShowArchived(false);setShowArchivedCategories(false);change("dashboard");}catch(err){setNotice(err instanceof Error?err.message:"No se pudo cambiar de espacio.");}
+ }
+ async function loadScenarios(){
+  if(scenarioLock.current||role!=="owner")return;scenarioLock.current=true;setScenarioBusy(true);setNotice("");
+  try{const id=await installScenarioSpaces(role);switchSpace(id);setNotice("Escenarios ficticios cargados. Selecciona Demo integral, familiar o comercial en el menú de espacios.");}
+  catch(error){setNotice(error instanceof Error?error.message:"No se pudieron cargar los escenarios.");}
+  finally{scenarioLock.current=false;setScenarioBusy(false);}
  }
  function openSpaceForm(item:Workspace|null=null){
   setSpaceError("");setSpaceDraft(item??{id:"space-"+crypto.randomUUID(),name:"",type:"personal"});spaceDialog.current?.showModal();
@@ -178,7 +186,7 @@ export default function Dashboard(){
    <div className="brand-row"><button className="brand" onClick={()=>change("dashboard")} aria-label="Gliwy Finanzas, dashboard"><span className="brand-mark">G<span>•</span></span><span className="brand-word">gliwy<span>finanzas</span></span></button><button className="collapse-btn" aria-label={collapsed?"Expandir menú":"Contraer menú"} aria-expanded={!collapsed} aria-controls="main-navigation" onClick={()=>setCollapsed(v=>!v)}><Icon name="chevron"/></button></div>
    <div className="space-picker"><span className="avatar"><Icon name={space.type==="business"?"work":space.type==="family"?"home":"wallet"}/></span><label className="quick-space"><span>Espacio activo</span><select aria-label="Seleccionar espacio activo" value={space.id} onChange={e=>switchSpace(e.target.value)}>{spaces.map(w=><option key={w.id} value={w.id}>{w.name}</option>)}</select></label><button className="space-manage" aria-label="Cambiar espacio financiero" title="Gestionar espacios financieros" onClick={()=>change("espacios")}><Icon name="settings" width="17"/></button></div>
    <nav id="main-navigation" aria-label="Menú principal">{groups.map(g=><div key={g.label} className="nav-group"><p className="nav-label">{g.label}</p>{g.items.map(n=><button key={n.id} aria-label={n.label} title={n.label} aria-current={view===n.id?"page":undefined} className={view===n.id?"nav-item active":"nav-item"} onClick={()=>change(n.id)}><Icon name={n.icon}/><span className="nav-text">{n.label}</span>{n.stage&&<span className="future-dot" title="Pendiente de desarrollo"/>}</button>)}</div>)}</nav>
-   <div className="sidebar-bottom"><div className="side-note"><Icon name="shield"/><div><strong>Modo demostración</strong><p>Datos locales de prueba</p></div></div><Link href="/acceso" className="sidebar-access"><Icon name="shield" width="16"/> <span>Acceso a mi cuenta</span></Link><div className="sidebar-foot">Finanzas Gliwy <span>v0.30</span></div></div>
+   <div className="sidebar-bottom"><div className="side-note"><Icon name="shield"/><div><strong>Modo demostración</strong><p>Datos locales de prueba</p></div></div><Link href="/acceso" className="sidebar-access"><Icon name="shield" width="16"/> <span>Acceso a mi cuenta</span></Link><div className="sidebar-foot">Finanzas Gliwy <span>v0.31</span></div></div>
   </aside>
   <div className="workspace">
    <header className="topbar"><div className="crumb"><button className="menu-toggle icon-btn" onClick={()=>setMenu(v=>!v)} aria-label={menu?"Cerrar navegación":"Abrir navegación"} aria-expanded={menu} aria-controls="main-navigation"><Icon name="menu"/></button><span className="crumb-space">{space.name}</span><Icon name="chevron" width="13"/><strong>{current.label}</strong></div><div className="top-actions"><button className="search-trigger" onClick={openSearch}><Icon name="search"/><span>Buscar en Finanzas</span><kbd>Ctrl K</kbd></button><button className="icon-btn theme-button" aria-label={theme==="light"?"Activar modo oscuro":"Activar modo claro"} onClick={()=>setTheme(v=>v==="light"?"dark":"light")}><Icon name={theme==="light"?"moon":"sun"}/></button><button className="icon-btn" aria-label="Alertas" onClick={()=>change("alertas")}><Icon name="bell"/></button><button className="top-avatar" aria-label="Configuración de mi espacio" onClick={()=>change("configuracion")}>FG</button></div></header>
@@ -187,6 +195,7 @@ export default function Dashboard(){
    {role!=="owner"&&<div className="role-preview-note"><Icon name="shield"/> Vista de prueba: {roleLabels[role]}. No es un control de seguridad real. <button className="movement-link" onClick={()=>change("configuracion")}>Cambiar rol</button></div>}
    {notice&&<div className="notice" role="status">{notice}<button className="icon-btn" aria-label="Cerrar mensaje" onClick={()=>setNotice("")}><Icon name="close"/></button></div>}
    {view!=="dashboard"&&<WorkflowGuide view={view} onNavigate={change}/>}
+   {(view==="dashboard"||view==="espacios")&&<section className="panel scenario-panel"><div><span className="active-space">Datos de prueba</span><h2>Escenarios para explorar Finanzas</h2><p>673 movimientos ficticios y casos relacionados en tres espacios separados: integral, familiar y comercial. Tus registros existentes no se reemplazan.</p></div><div className="scenario-actions">{spaces.some(w=>w.id==="space-c0ffee00-0000-4000-8000-000000000001")?<button className="secondary-button" onClick={()=>switchSpace("space-c0ffee00-0000-4000-8000-000000000001")}>Abrir demo integral</button>:<button className="primary-button" disabled={scenarioBusy||role!=="owner"||spaces.length>17} onClick={()=>void loadScenarios()}>{scenarioBusy?"Preparando escenarios…":"Cargar escenarios de prueba"}</button>}<small>Solo una vez por navegador. Periodos: noviembre y diciembre de 2026.</small></div></section>}
    {view==="dashboard"&&<>
     <AgendaBadge space={space.id} catalog={catalog} entries={extra} onNavigate={change}/>
     <section className="hero"><div className="hero-main"><div className="hero-tag"><Icon name="wallet"/> Liquidez en soles al cierre</div><strong className="hero-amount">{money(data.balance)}</strong><span className="hero-description">Saldo de cuentas en PEN · monedas extranjeras separadas</span>{data.currencyBalances.filter(c=>c.currency!=="PEN"&&data.balances.some(a=>a.currency===c.currency)).length>0&&<div className="currency-strip">{data.currencyBalances.filter(c=>c.currency!=="PEN"&&data.balances.some(a=>a.currency===c.currency)).map(c=><span key={c.currency}>{c.currency} <b>{money(c.balance,c.currency)}</b></span>)}</div>}<button className="hero-button" onClick={()=>change("cuentas")}>Ver mis cuentas <Icon name="chevron" width="15"/></button></div><div className="hero-right"><div className="hero-mini"><span>Resultado del periodo</span><strong>{money(data.net)}</strong><small>Ingresos menos gastos</small></div><div className="hero-mini"><span>Movimientos registrados</span><strong>{data.rows.length}</strong><small>{periodLabel(period)}</small></div></div></section>

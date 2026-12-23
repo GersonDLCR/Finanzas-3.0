@@ -67,3 +67,5 @@ v0.28 — UX comercial, tributaria y documental: preparación de catálogos, pri
 v0.29 — UX de calendario, alertas y reportes: prioridades, filtros de lectura, navegación día/mes, gráficos con línea cero, periodos rápidos y detalle filtrable. [Validación v0.29](docs/UIUX_V029.md).
 
 v0.30 — UX de espacios, preferencias y recuperación: estado activo, búsqueda y filtro por tipo, navegación de ajustes, pasos de respaldo y confirmación de reemplazo. [Validación v0.30](docs/UIUX_V030.md).
+
+v0.31 — Banco de escenarios QA: 673 movimientos y 310 registros auxiliares en tres espacios nuevos, mediante carga local segura desde Dashboard o Espacios. [Casos de prueba y límites](docs/DATOS_DE_PRUEBA_V031.md).
