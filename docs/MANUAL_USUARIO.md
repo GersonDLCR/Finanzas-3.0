@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.25)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.26)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -75,3 +75,11 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 - Selecciona una tarjeta o contrato para ir a su ficha. Los accesos Ver vencimientos / Ver cronograma, Ver historial e Ir al simulador llevan a las secciones de consulta correspondientes.
 - En los estados de cuenta de tarjetas y cronogramas de préstamos/deudas, distingue saldo vencido, importe que vence hoy y próxima fecha futura. Pulsa el indicador o un filtro para consultar únicamente los vencimientos de ese estado. La próxima fecha suma solo los importes pendientes de esa fecha, no todas las cuotas futuras.
 - Los totales de la cartera permanecen independientes de los filtros de búsqueda. Los importes se mantienen por moneda. Los registros, reversión y condiciones de pago/cobro conservan las reglas ya existentes y no efectúan operaciones con bancos reales.
+
+## Trabajo, taxi y vehículos (v0.26)
+
+- Selecciona un periodo y, si procede, un vehículo para consultar tus resultados. En **Jornadas y cobros**, busca por actividad, canal, vehículo o fecha; filtra sin cobros, cobro parcial o sin saldo pendiente. El CSV y los indicadores corresponden al periodo completo, no a la búsqueda del historial.
+- La distribución del neto previsto distingue el cobrado del pendiente. El resultado cobrado descuenta los gastos operativos registrados; el simulador no crea asientos.
+- En Vehículos selecciona una ficha. Usa los atajos a costos, documentos, mantenimientos, historial y gestión avanzada. La composición del gasto del mes separa combustible, mantenimiento y otros gastos.
+- El historial de gastos permite buscar conceptos y establecimientos y filtrar por tipo; el total mensual no cambia. Los mantenimientos próximos consideran todos los registros vigentes del vehículo, no solo el mes mostrado. Se marca atención cuando se alcanza la fecha o el kilometraje definido.
+- En Gestión avanzada > Expedientes, busca por título, entidad o referencia y distingue los abiertos sin alerta, los que requieren atención y los cerrados. Los importes referenciales siguen sin generar asientos.

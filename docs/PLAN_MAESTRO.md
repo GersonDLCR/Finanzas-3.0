@@ -202,3 +202,10 @@ Primera fase de profundización por módulos: Dashboard, Cuentas y Movimientos. 
 
 ## Refinamiento operativo UI/UX (v0.25)
 Segunda fase por módulos: Tarjetas, Préstamos y Deudas. Filtros de cartera, resumen de vencimientos y navegación focalizada entre ficha, cronograma y operaciones. [UIUX_V025.md](UIUX_V025.md).
+
+## Refinamiento operativo UI/UX (v0.26)
+
+- Jornadas: filtros de historial independientes del periodo y del CSV, etiquetas de cobro y distribución del neto previsto.
+- Vehículos: composición de costos operativos, atajos a documentos y mantenimiento, historial por tipo y búsqueda.
+- Expedientes: clasificación por fecha/kilometraje y estado de cierre.
+- Se conservan cálculos de partida doble y almacenamiento de demostración. Siguiente refinamiento: presupuestos, ahorros y patrimonio.
