@@ -230,3 +230,9 @@ Segunda fase por módulos: Tarjetas, Préstamos y Deudas. Filtros de cartera, re
 - Alertas: agrupación, filtros y contadores globales, acceso al módulo y gestión de lectura.
 - Reportes: escala firmada, periodos rápidos, navegación por módulo, filtros de detalle y tamaño de página.
 - Siguiente refinamiento: Espacios financieros, configuración y accesibilidad transversal; mantener modo local y conexiones desactivadas.
+
+## Refinamiento operativo UI/UX (v0.30)
+- Espacios: ubicación activa, capacidad utilizada, búsqueda y filtros por tipo.
+- Configuración: acceso por secciones, preferencias seleccionadas y permisos de prueba.
+- Recuperación: pasos explícitos, estado local y vista previa del archivo, confirmación de reemplazo.
+- Próxima etapa: revisión integral de los recorridos y corrección de incidencias; no activar servicios externos.

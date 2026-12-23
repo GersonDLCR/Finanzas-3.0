@@ -32,3 +32,9 @@ export const workflows:Record<ModuleId,{hint:string;links:ModuleId[]}>={
  configuracion:{hint:"Ajusta apariencia y revisa la integridad o respalda tus registros de prueba.",links:["espacios","documentos"]},
  desarrollo:{hint:"Consulta el alcance de la demostración y las etapas todavía pendientes.",links:["configuracion","dashboard"]},
 };
+
+/** Filter without mutating the registry; show the active workspace first when matched. */
+export function filterSpaces<T extends {id:string;name:string;type:string}>(spaces:readonly T[],query:string,type:string,activeId:string):T[]{
+ const labels:Record<string,string>={personal:"Personal",family:"Familiar",business:"Empresarial",work:"Laboral"};
+ return spaces.filter(w=>(type==="all"||w.type===type)&&searchMatches(w.name+" "+(labels[w.type]??w.type),query)).sort((a,b)=>Number(b.id===activeId)-Number(a.id===activeId));
+}
