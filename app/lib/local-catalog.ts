@@ -2,6 +2,8 @@
 import {useSyncExternalStore} from "react";
 import {decodeCatalog,defaultCatalog,replaceAccount,replaceCategory,type Catalog,type Account,type Category} from "./catalog";
 import {allows,workspaceKey,type Role} from "./workspaces";
+import {closeSuffix,decodePeriodClose,assertOpenDate,verifyClosed} from "./period-close";
+import {decodeEntries} from "./ledger";
 import {assertSpace} from "./local-spaces";
 const cache=new Map<string,{raw:string|null;catalog:Catalog}>();
 const listeners=new Set<()=>void>();
@@ -19,7 +21,9 @@ async function mutate(workspaceId:string,role:Role,fn:(catalog:Catalog)=>Catalog
  if(!navigator.locks)throw new Error("Tu navegador no admite guardado coordinado.");
  return navigator.locks.request(workspaceKey(workspaceId),()=>{
   assertSpace(workspaceId);
-  const updated=fn(readCatalog(workspaceId));
+  const prior=readCatalog(workspaceId),updated=fn(prior),closed=decodePeriodClose(localStorage.getItem(workspaceKey(workspaceId)+closeSuffix));
+  for(const a of updated.accounts)if(!prior.accounts.some(x=>x.id===a.id))assertOpenDate(closed,a.openingDate);
+  verifyClosed(closed,decodeEntries(localStorage.getItem(workspaceKey(workspaceId)),prior),updated,workspaceId==="personal");
   localStorage.setItem(keyFor(workspaceId),JSON.stringify(updated));listeners.forEach(f=>f());return updated;
  });
 }

@@ -2,7 +2,7 @@
 import {validDate,currencyOf,categoryLabel,type Catalog} from "./catalog.ts";
 import {currencies,type Currency} from "./currency.ts";
 import {type Entry} from "./ledger.ts";
-import {movements,summarize,movementIncome,movementExpense,type DemoMovement} from "./demo.ts";
+import {movements,summarize,movementIncome,movementExpense,effectiveRows,type DemoMovement} from "./demo.ts";
 import {type Card,cardCurrency,cardSchedule} from "./cards.ts";
 import {loanOpenings,loanSchedule,loanCurrency} from "./loans.ts";
 import {type VehicleStore,latestMileage,currentDocuments,vehicleEntries,documentKinds} from "./vehicles.ts";
@@ -70,7 +70,7 @@ export function historicalReport(from:string,to:string,entries:Entry[],catalog:C
  const months=monthRange(from,to),filtered=(r:DemoMovement)=>module==="all"||rowModule(r)===module;
  const all=[...entries,...(seeded?movements:[])],reversed=new Set(all.flatMap(e=>e.reversalOf?[e.reversalOf]:[]));
  const rows=all.filter(e=>months.includes(e.date.slice(0,7))&&filtered(e)).sort((a,b)=>b.date.localeCompare(a.date));
- const active=rows.filter(e=>e.kind!=="reversal"&&e.kind!=="opening"&&!reversed.has(e.id)),income=active.reduce((n,e)=>n+movementIncome(e),0),expense=active.reduce((n,e)=>n+movementExpense(e),0);
+ const active=effectiveRows(all).filter(e=>months.includes(e.date.slice(0,7))&&filtered(e)),income=active.reduce((n,e)=>n+movementIncome(e),0),expense=active.reduce((n,e)=>n+movementExpense(e),0);
  const series=months.map(month=>{const rs=active.filter(e=>e.date.startsWith(month)),inc=rs.reduce((n,e)=>n+movementIncome(e),0),exp=rs.reduce((n,e)=>n+movementExpense(e),0);return {month,income:inc,expense:exp,net:inc-exp};});
  const modules=Object.keys(reportModules).map(k=>{const rs=active.filter(e=>rowModule(e)===k);return {module:k as ReportModule,income:rs.reduce((n,e)=>n+movementIncome(e),0),expense:rs.reduce((n,e)=>n+movementExpense(e),0),count:rs.length};});
  const expenses=new Map<string,number>();for(const e of active){if(e.postings){for(const p of e.postings.filter(x=>x.account.startsWith("Gasto:")))expenses.set(p.account.slice(6),(expenses.get(p.account.slice(6))??0)+p.debit-p.credit);}else if(movementExpense(e))expenses.set(e.category,(expenses.get(e.category)??0)+movementExpense(e));}

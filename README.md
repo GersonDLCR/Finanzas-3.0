@@ -71,3 +71,5 @@ v0.30 — UX de espacios, preferencias y recuperación: estado activo, búsqueda
 v0.31 — Banco de escenarios QA: 673 movimientos y 310 registros auxiliares en tres espacios nuevos, mediante carga local segura desde Dashboard o Espacios. [Casos de prueba y límites](docs/DATOS_DE_PRUEBA_V031.md).
 
 v0.32 — Inicio de auditoría funcional E02/E03: matriz de los 135 requisitos, índice de controles históricos y correcciones de recurrentes, idempotencia local y filtro múltiple de categorías. [Informe de ola 01](docs/AUDITORIA_V032.md).
+
+v0.33 — Auditoría del cierre local y ajustes entre meses. [Informe de ola 02](docs/AUDITORIA_V033.md). El cierre bloquea nuevos asientos y aperturas retroactivas por espacio; la reversión general puede contabilizarse en el periodo abierto. La corrección especializada posterior sigue pendiente.
