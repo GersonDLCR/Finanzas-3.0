@@ -63,3 +63,26 @@ test("conciliación de transferencias por lado nativo y protección contra exces
  const m={id:uuid,account:a.id,date:input.date,reference:"Ingreso USD",amount:10000,allocations:[{movement:e.id,minor:10000}],voided:false};
  assert.equal(addMatch(m,[],[e],c).length,1);assert.throws(()=>addMatch({...m,amount:9999},[],[e],c));
 });
+
+test("RF-004 omisión explícita no contabiliza, persiste y respeta fecha final",async()=>{
+ const {omitOccurrence,confirmOccurrence,checkOccurrenceHistory}=await import("../app/lib/operations.ts");
+ const r=validateRule({...rule,start:"2026-11-30",end:"2026-12-30"},catalog);
+ const omitted=omitOccurrence(r,"2026-11-30",[],catalog,"2026-12-23");
+ assert.equal(nextOccurrence(omitted,[]),"2026-12-30");
+ assert.throws(()=>omitOccurrence(omitted,"2026-11-30",[],catalog,"2026-12-23"));
+ assert.throws(()=>omitOccurrence(omitted,"2026-12-30",[],catalog,"2026-12-23"));
+ assert.throws(()=>confirmOccurrence(omitted,"2026-11-30","",[],catalog,"2026-12-23"));
+ const e=confirmOccurrence(omitted,"2026-12-30","",[],catalog,"2026-12-30");
+ assert.equal(nextOccurrence(omitted,[e]),null);assert.equal(summarize("2026-11",[],false,catalog).expense,0);
+ const decoded=decodeOperations(JSON.stringify({rules:[omitted],matches:[]}),catalog);assert.deepEqual(decoded.rules,[omitted]);
+ assert.throws(()=>validateRule({...r,end:"2026-11-29"},catalog));assert.throws(()=>validateRule({...r,skipped:["2026-12-01"]},catalog));
+ assert.throws(()=>checkOccurrenceHistory([omitted],[buildOccurrence(r,"2026-11-30","",[],catalog,"2026-12-23")]));
+});
+test("AMP-007 misma confirmación recupera el asiento exacto; alteración rechazada",async()=>{
+ const {confirmOccurrence}=await import("../app/lib/operations.ts");
+ const a={id:"acct-"+uuid,name:"USD",type:"bank",currency:"USD",opening:0,openingDate:"2026-12-01",archived:false},c=replaceAccount(catalog,a),r=validateRule({...rule,account:a.id},c);
+ const e=confirmOccurrence(r,r.start,"3.75",[],c,r.start);
+ assert.equal(confirmOccurrence(r,r.start,"3.75",[e],c,r.start),e);
+ assert.throws(()=>confirmOccurrence(r,r.start,"3.80",[e],c,r.start),/otros datos/);
+ assert.equal(confirmOccurrence({...r,paused:true},r.start,"3.75",[e],c,r.start),e);
+});

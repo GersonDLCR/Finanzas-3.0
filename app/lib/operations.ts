@@ -2,7 +2,7 @@ import {validDate,parseCents,currencyOf,type Catalog} from "./catalog.ts";
 import {buildEntry,openingEntries,type Entry} from "./ledger.ts";
 import {movements,type DemoMovement} from "./demo.ts";
 import {maxMinor} from "./currency.ts";
-export type Recurrence={id:string;label:string;type:"income"|"expense";account:string;category:string;amount:string;start:string;frequency:"weekly"|"monthly";paused:boolean};
+export type Recurrence={id:string;label:string;type:"income"|"expense";account:string;category:string;amount:string;start:string;frequency:"weekly"|"monthly";paused:boolean;end?:string;skipped?:string[]};
 export type Allocation={movement:string;minor:number};
 export type Match={id:string;account:string;date:string;reference:string;amount:number;allocations:Allocation[];voided:boolean};
 export type Operations={rules:Recurrence[];matches:Match[]};
@@ -19,21 +19,42 @@ export function occurrenceDate(rule:Recurrence,index:number){
  month.setUTCDate(Math.min(start.getUTCDate(),last));return date(month);
 }
 export function nextOccurrence(rule:Recurrence,entries:readonly Entry[]){
- const ids=new Set(entries.map(e=>e.id));
- for(let i=0;i<=entries.length;i++){const due=occurrenceDate(rule,i);if(!validDate(due))return null;if(!ids.has(occurrenceId(rule.id,due)))return due;}
+ const ids=new Set(entries.map(e=>e.id)),skipped=new Set(rule.skipped??[]);
+ for(let i=0;i<=entries.length+skipped.size;i++){const due=occurrenceDate(rule,i);if(!validDate(due)||rule.end&&due>rule.end)return null;if(!ids.has(occurrenceId(rule.id,due))&&!skipped.has(due))return due;}
  return null;
 }
 export function validateRule(rule:Recurrence,catalog:Catalog,history=false):Recurrence{
  if(!rule||!uuid.test(rule.id)||!["income","expense"].includes(rule.type)||!["weekly","monthly"].includes(rule.frequency)||typeof rule.paused!=="boolean"||!validDate(rule.start)||typeof rule.label!=="string"||typeof rule.amount!=="string")throw Error("Regla recurrente inválida.");
+ if(rule.end!==undefined&&(!validDate(rule.end)||rule.end<rule.start))throw Error("El último vencimiento debe ser igual o posterior al primero.");
+ const skipped=rule.skipped??[];
+ if(!Array.isArray(skipped)||skipped.length>1000||new Set(skipped).size!==skipped.length||skipped.some((d,i)=>typeof d!=="string"||!validDate(d)||d<rule.start||!!rule.end&&d>rule.end||i>0&&d<=skipped[i-1]))throw Error("Historial de omisiones inválido.");
+ const allowed=new Set<string>();if(skipped.length){const last=skipped.at(-1)!;for(let i=0;i<4000;i++){const due=occurrenceDate(rule,i);if(due>last)break;allowed.add(due);}if(skipped.some(d=>!allowed.has(d)))throw Error("Omisión fuera del calendario de la regla.");}
  const account=catalog.accounts.find(a=>a.id===rule.account);
  if(!account)throw Error("Cuenta no encontrada.");
  // Rate is deliberately entered again for each foreign occurrence.
  buildEntry({date:rule.start,label:rule.label,type:rule.type,account:rule.account,category:rule.category,amount:rule.amount,rate:"1"},"local-rule",catalog,history);
- return {id:rule.id,label:rule.label.trim(),type:rule.type,account:rule.account,category:rule.category,amount:(parseCents(rule.amount)/100).toFixed(2),start:rule.start,frequency:rule.frequency,paused:rule.paused};
+ return {id:rule.id,label:rule.label.trim(),type:rule.type,account:rule.account,category:rule.category,amount:(parseCents(rule.amount)/100).toFixed(2),start:rule.start,frequency:rule.frequency,paused:rule.paused,...(rule.end?{end:rule.end}:{}),...(skipped.length?{skipped:[...skipped]}:{})};
 }
 export function buildOccurrence(rule:Recurrence,due:string,rate:string,entries:Entry[],catalog:Catalog,today:string){
  if(rule.paused||nextOccurrence(rule,entries)!==due||due>today)throw Error("Solo puedes confirmar el próximo vencimiento pendiente, hasta hoy, de una regla activa.");
  return buildEntry({date:due,label:rule.label,type:rule.type,account:rule.account,category:rule.category,amount:rule.amount,rate},occurrenceId(rule.id,due),catalog);
+}
+/** Recover a previous successful confirmation only for the identical payload. */
+export function confirmOccurrence(rule:Recurrence,due:string,rate:string,entries:Entry[],catalog:Catalog,today:string){
+ const existing=entries.find(e=>e.id===occurrenceId(rule.id,due));
+ if(existing){
+  const expected=buildEntry({date:due,label:rule.label,type:rule.type,account:rule.account,category:rule.category,amount:rule.amount,rate},existing.id,catalog,true);
+  if(JSON.stringify(existing)!==JSON.stringify(expected))throw Error("El vencimiento ya fue registrado con otros datos.");
+  return existing;
+ }
+ return buildOccurrence(rule,due,rate,entries,catalog,today);
+}
+export function omitOccurrence(rule:Recurrence,due:string,entries:Entry[],catalog:Catalog,today:string){
+ if(rule.paused||nextOccurrence(rule,entries)!==due||due>today)throw Error("Solo puedes omitir el próximo vencimiento pendiente, hasta hoy, de una regla activa.");
+ return validateRule({...rule,skipped:[...(rule.skipped??[]),due]},catalog,true);
+}
+export function checkOccurrenceHistory(rules:Recurrence[],entries:Entry[]){
+ for(const rule of rules){const skipped=new Set(rule.skipped??[]);if(entries.some(e=>e.id.startsWith("local-rec-"+rule.id+"-")&&skipped.has(e.date)))throw Error("Un vencimiento no puede estar omitido y confirmado.");}
 }
 export function accountMovement(row:DemoMovement,account:string){
  if(row.legs)return row.legs.filter(l=>l.account===account).reduce((s,l)=>s+l.minor,0);

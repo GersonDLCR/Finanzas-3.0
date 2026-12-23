@@ -4,7 +4,7 @@ import {workspaceKey,allows,type Role} from "./workspaces";
 import {assertSpace} from "./local-spaces";
 import {readCatalog} from "./local-catalog";
 import {decodeEntries} from "./ledger";
-import {decodeOperations,emptyOperations,validateRule,addMatch,reconciliationRows,type Operations,type Recurrence,type Match} from "./operations";
+import {decodeOperations,emptyOperations,validateRule,addMatch,reconciliationRows,omitOccurrence,todayLima,type Operations,type Recurrence,type Match} from "./operations";
 import type {Catalog} from "./catalog";
 const keyFor=(space:string)=>workspaceKey(space)+":operations:v1";
 const listeners=new Set<()=>void>(),cache=new Map<string,{raw:string|null;catalog:Catalog;data:Operations}>();
@@ -29,3 +29,10 @@ export function saveMatch(space:string,role:Role,match:Match){return mutate(spac
  return {...d,matches:addMatch(match,d.matches,reconciliationRows(entries,c,space==="personal"),c)};
 });}
 export function voidMatch(space:string,role:Role,id:string){return mutate(space,role,d=>{if(!d.matches.some(m=>m.id===id&&!m.voided))throw Error("Conciliación no encontrada o ya anulada.");return {...d,matches:d.matches.map(m=>m.id===id?{...m,voided:true}:m)};});}
+
+export function skipOccurrence(space:string,role:Role,id:string,due:string){return mutate(space,role,(d,c)=>{
+ const rule=d.rules.find(r=>r.id===id);if(!rule)throw Error("Regla no encontrada.");
+ const raw=localStorage.getItem(workspaceKey(space)),entries=decodeEntries(raw,c);
+ if(raw&&JSON.parse(raw).length!==entries.length)throw Error("Movimientos locales inconsistentes.");
+ return {...d,rules:d.rules.map(r=>r.id===id?omitOccurrence(r,due,entries,c,todayLima()):r)};
+});}

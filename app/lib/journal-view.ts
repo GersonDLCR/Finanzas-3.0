@@ -19,3 +19,10 @@ export function readMovementForm(d:FormData,type:MovementInput["type"]):Movement
  const v=(key:string)=>String(d.get(key)??"");
  return {items,splits,rate:v("rate"),destinationAmount:v("destinationAmount"),exchangeValue:v("exchangeValue"),date:v("date"),label:v("label"),category:v("category"),account:v("account"),destination:v("destination"),amount:v("amount"),type};
 }
+
+/** Match exact selected category IDs and direct subcategories; a row is never duplicated. */
+export function matchesJournalCategories(row:DemoMovement,selected:readonly string[],catalog:import("./catalog.ts").Catalog){
+ if(!selected.length)return true;
+ const candidates=new Set([row.category,...(row.postings??[]).filter(p=>p.account.startsWith("Ingreso:")||p.account.startsWith("Gasto:")).map(p=>p.account.slice(p.account.indexOf(":")+1))]);
+ return [...candidates].some(id=>selected.includes(id)||catalog.categories.some(c=>c.id===id&&c.parentId!==null&&selected.includes(c.parentId)));
+}

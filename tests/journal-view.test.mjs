@@ -21,3 +21,13 @@ test("el formulario de revisión y guardado comparte el mismo constructor contab
  const draft=buildEntry(readMovementForm(fd,"expense"),"test");assert(isBalanced(draft));assert.equal(draft.amount,-2000);assert.equal(draft.legs.length,2);
  fd.set("hasItems","on");fd.set("destination","Cuenta bancaria");const transfer=buildEntry(readMovementForm(fd,"transfer"),"t");assert(isBalanced(transfer));assert.equal(transfer.kind,"transfer");
 });
+
+test("RF-003 filtra varias categorías, incluye subcategorías y no duplica el diario",async()=>{
+ const {matchesJournalCategories}=await import("../app/lib/journal-view.ts");
+ const {defaultCatalog,replaceCategory}=await import("../app/lib/catalog.ts");
+ const child={id:"cat-12345678-1234-4123-8123-123456789aaa",name:"Servicios",type:"expense",parentId:"Hogar",archived:false};
+ const c=replaceCategory(defaultCatalog,child),rows=[buildEntry({...input,category:child.id},"local-category-a",c),buildEntry({...input,category:"Salud"},"local-category-b",c),buildEntry({...input,category:"Otros"},"local-category-c",c)];
+ assert.deepEqual(rows.filter(r=>matchesJournalCategories(r,["Hogar","Salud",child.id],c)).map(r=>r.id),["local-category-a","local-category-b"]);
+ assert.equal(rows.filter(r=>matchesJournalCategories(r,[],c)).length,3);
+ assert(matchesJournalCategories(rows[0],[child.id],replaceCategory(c,{...child,archived:true})));
+});
