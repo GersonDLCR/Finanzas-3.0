@@ -12,7 +12,7 @@ class Memory{
  constructor(data){this.m=new Map(Object.entries(data));this.fail="";}
  get length(){return this.m.size;} key(i){return [...this.m.keys()][i]??null;} getItem(k){return this.m.get(k)??null;} setItem(k,v){if(this.fail===k){this.fail="";throw Error("quota");}this.m.set(k,v);}removeItem(k){this.m.delete(k);}
 }
-test("allowlist incluye los 12 registros por espacio y excluye sesiones, credenciales y claves externas",()=>{
+test("allowlist incluye los registros admitidos por espacio y excluye sesiones, credenciales y claves externas",()=>{
  for(const suffix of suffixes)assert.ok(isFinancialKey(key+suffix));
  for(const bad of ["gliwy:active-space:v1","next-auth.session-token","gliwy:local-demo:v1:secret","gliwy:space:personal:entries:v1","unrelated"])assert.equal(isFinancialKey(bad),false);
  const s=new Memory({...data,token:"private","next-auth.session-token":"private"});assert.deepEqual(collectRaw(s),data);

@@ -2,7 +2,7 @@
 // Reservation events earmark existing liquidity; they never create accounting entries.
 import {currencyOf,validDate,seedOpening,type Catalog} from "./catalog.ts";
 import {maxMinor,type Currency} from "./currency.ts";
-import {movements,movementExpense,type DemoMovement} from "./demo.ts";
+import {movements,movementExpense,effectiveRows,type DemoMovement} from "./demo.ts";
 import {accountMovement} from "./operations.ts";
 export type Budget={id:string;period:string;category:string;limit:number;threshold:number;active:boolean;date:string};
 export type Goal={id:string;name:string;kind:"goal"|"emergency";account:string;target:number;created:string;deadline:string;frequency:"flexible"|"weekly"|"monthly";contribution:number;archived:boolean};
@@ -26,9 +26,9 @@ export function saveBudget(data:Planning,raw:Budget,catalog:Catalog,history=fals
  return {...data,budgets:[...data.budgets,b]};
 }
 export function spendFor(period:string,category:string,entries:readonly DemoMovement[],catalog:Catalog,seeded:boolean){
- const all=[...entries,...(seeded?movements:[])],reversed=new Set(all.flatMap(e=>e.reversalOf?[e.reversalOf]:[]));
+ const all=[...entries,...(seeded?movements:[])];
  const has=(id:string)=>category==="*"||id===category||catalog.categories.some(c=>c.id===id&&c.parentId===category);
- return all.filter(e=>matchesPeriod(e.date,period)&&e.kind!=="reversal"&&e.kind!=="opening"&&!reversed.has(e.id)).reduce((n,e)=>n+(category==="*"?movementExpense(e):e.postings?e.postings.filter(p=>p.account.startsWith("Gasto:")&&has(p.account.slice(6))).reduce((s,p)=>s+p.debit-p.credit,0):has(e.category)?movementExpense(e):0),0);
+ return effectiveRows(all).filter(e=>matchesPeriod(e.date,period)).reduce((n,e)=>n+(category==="*"?movementExpense(e):e.postings?e.postings.filter(p=>p.account.startsWith("Gasto:")&&has(p.account.slice(6))).reduce((s,p)=>s+p.debit-p.credit,0):has(e.category)?movementExpense(e):0),0);
 }
 export function budgetStatus(b:Budget,spent:number){const percent=spent/b.limit*100;return {spent,percent,remaining:b.limit-spent,status:spent>b.limit?"exceeded":spent===b.limit?"limit":percent>=b.threshold?"warning":"ok"} as const;}
 function goalValid(g:Goal,catalog:Catalog,history=false){

@@ -242,3 +242,8 @@ Antes de la auditoría funcional módulo por módulo: cargar fixtures determinis
 
 ## Auditoría funcional v0.32 (ola 01)
 Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02/E03 y 106 pendientes de nuevas revisiones. Índice separado de 130 registros de control/precisión/pendientes; no se dan por resueltos por asociación. Ver [informe](AUDITORIA_V032.md) y [matriz](AUDITORIA_FUNCIONAL.csv).
+
+## Auditoría funcional v0.33 (ola 02)
+- Cierre mensual acumulativo por espacio (Propietario demo), verificación de imagen contable, bloqueo central de publicación y aperturas históricas, copia local. Reversión ordinaria en mes posterior y resultado histórico corregido en diario, dashboard, presupuesto, reportes y CSV.
+- AMP-006 y A01 permanecen parciales: ajustes especializados posteriores y autorización durable pendientes. No se amplía aún la cantidad de requisitos contrastados; se profundiza en los 29 de E02/E03.
+- Siguiente: coste histórico de moneda extranjera y comisiones, descuentos/recargos, extractos deduplicados, archivo de cuentas y, después, requisitos E04/E05.

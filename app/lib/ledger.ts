@@ -66,7 +66,9 @@ export function buildEntry(input:MovementInput,id:string,catalog:Catalog=default
 export function isBalanced(entry:Entry){
  return entry.postings.length>=2&&entry.postings.length<=6&&entry.postings.every(p=>Number.isSafeInteger(p.debit)&&Number.isSafeInteger(p.credit)&&p.debit>=0&&p.credit>=0&&(p.debit===0)!==(p.credit===0))&&entry.postings.reduce((sum,p)=>sum+p.debit-p.credit,0)===0;
 }
-export function buildReversal(original:Entry,id:string,entries:Entry[]):Entry{
+export function buildReversal(original:Entry,id:string,entries:Entry[],date=original.date):Entry{
+ if(!validDate(date)||date<original.date)throw Error("La fecha de reversión no puede preceder al original.");
+ if(date!==original.date&&(original.vehicle||original.work))throw Error("El ajuste posterior de una jornada o vehículo requiere corrección especializada.");
  if(!id.startsWith("local-")||id.length>100||id===original.id)throw new Error("Identificador inválido.");
  if(original.tax)throw Error("Revierte el honorario desde Tributación.");
  if(original.business)throw Error("Revierte la operación desde Negocios.");
@@ -75,7 +77,7 @@ export function buildReversal(original:Entry,id:string,entries:Entry[]):Entry{
  if(original.card)throw Error("Las operaciones de tarjeta requieren reversión especializada (pendiente).");
  if(original.kind==="reversal"||original.kind==="opening"||!original.id.startsWith("local-")||!isBalanced(original))throw new Error("Solo se pueden revertir movimientos locales originales.");
  if(entries.some(e=>e.reversalOf===original.id))throw new Error("Este movimiento ya fue revertido.");
- return {...original,id,kind:"reversal",label:"Reversión: "+original.label.slice(0,89),reversalOf:original.id,amount:original.destination?original.amount:-original.amount,account:original.destination??original.account,destination:original.destination?original.account:undefined,postings:original.postings.map(p=>posting(p.account,p.credit,p.debit)),...(original.legs?{legs:original.legs.map(l=>({...l,minor:-l.minor,pen:-l.pen}))}:{})};
+ return {...original,id,date,kind:"reversal",label:"Reversión: "+original.label.slice(0,89),reversalOf:original.id,amount:original.destination?original.amount:-original.amount,account:original.destination??original.account,destination:original.destination?original.account:undefined,postings:original.postings.map(p=>posting(p.account,p.credit,p.debit)),...(original.legs?{legs:original.legs.map(l=>({...l,minor:-l.minor,pen:-l.pen}))}:{})};
 }
 const decimal=(n:number)=>(Math.abs(n)/100).toFixed(2);
 function rebuild(x:Partial<Entry>,catalog:Catalog):Entry{
@@ -116,7 +118,7 @@ export function decodeEntries(raw:string|null,catalog:Catalog=defaultCatalog):En
    const x=item as Partial<Entry>;
    if(x.loan!==undefined||x.asset!==undefined||x.business!==undefined||x.tax!==undefined||x.kind!=="reversal"||typeof x.id!=="string"||typeof x.reversalOf!=="string"||originals.has(x.id)||reversals.has(x.id))continue;
    const original=originals.get(x.reversalOf);if(!original)continue;
-   try{reversals.set(x.id,original.card?rebuildCardReversal(original,x.id,[...reversals.values()]):buildReversal(original,x.id,[...reversals.values()]));}catch{continue;}
+   try{reversals.set(x.id,original.card?rebuildCardReversal(original,x.id,[...reversals.values()]):buildReversal(original,x.id,[...reversals.values()],x.date??original.date));}catch{continue;}
   }
   const loans:Entry[]=[];
   for(const item of [...parsed].reverse()){

@@ -12,9 +12,10 @@ import {decodeWork} from "./work.ts";
 import {decodeBusiness} from "./business.ts";
 import {decodeTax} from "./tax.ts";
 import {decodeInsights} from "./insights.ts";
+import {closeSuffix,decodePeriodClose,verifyClosed} from "./period-close.ts";
 import {movements} from "./demo.ts";
 export const registryKey="gliwy:spaces:v1";
-export const suffixes=["",":catalog:v1",":cards:v1",":operations:v1",":planning:v1",":assets-values:v1",":vehicles:v1",":fleet:v1",":work:v1",":business:v1",":tax:v1",":insights:v1"] as const;
+export const suffixes=["",":catalog:v1",":cards:v1",":operations:v1",":planning:v1",":assets-values:v1",":vehicles:v1",":fleet:v1",":work:v1",":business:v1",":tax:v1",":insights:v1",closeSuffix] as const;
 export const maxBackupBytes=12*1024*1024;
 export type RawData=Record<string,string>;
 export type BackupPayload={format:"gliwy-local",version:1,createdAt:string,data:RawData};
@@ -56,6 +57,8 @@ export function inspectRaw(data:RawData):Inspection{
    return decoded;
   });
   row.entries=entries?.length??0;result.entries+=row.entries;
+  const closing=check("Cierres de periodo",()=>decodePeriodClose(raw(closeSuffix)));
+  if(closing&&entries&&catalog)check("Integridad del cierre",()=>verifyClosed(closing,entries,catalog,space.id==="personal"));
   const cards=check("Tarjetas",()=>decodeCards(raw(":cards:v1")));
   const ops=catalog&&check("Recurrentes y conciliaciones",()=>decodeOperations(raw(":operations:v1"),catalog));
   const planning=catalog&&check("Presupuestos y metas",()=>decodePlanning(raw(":planning:v1"),catalog));
@@ -67,7 +70,7 @@ export function inspectRaw(data:RawData):Inspection{
   const tax=check("Tributación",()=>decodeTax(raw(":tax:v1")));
   const insights=check("Agenda y documentos",()=>decodeInsights(raw(":insights:v1")));
   const count=(obj:unknown):number=>Array.isArray(obj)?obj.length:obj&&typeof obj==="object"?Object.values(obj).reduce<number>((n,v)=>n+(Array.isArray(v)?v.length:0),0):0;
-  row.records=[cards,ops,planning,values,vehicles,fleet,work,business,tax,insights].reduce<number>((n,v)=>n+count(v),0);
+  row.records=[cards,ops,planning,values,vehicles,fleet,work,business,tax,insights,closing].reduce<number>((n,v)=>n+count(v),0);
   if(entries){
    if(ops)check("Historial recurrente",()=>checkOccurrenceHistory(ops.rules,entries));
    const ids=new Set(entries.map(e=>e.id)),movementIds=new Set([...ids,...(space.id==="personal"?movements.map(m=>m.id):[])]),has=(id:string)=>!id||ids.has(id);
@@ -93,7 +96,7 @@ export async function makeBackup(data:RawData,createdAt=new Date().toISOString()
 export async function parseBackup(text:string):Promise<{backup:Backup;inspection:Inspection}>{
  if(bytes(text).length>maxBackupBytes)throw Error("El archivo supera 12 MiB.");
  let x:unknown;try{x=JSON.parse(text);}catch{throw Error("El archivo no es JSON válido.");}
- if(!plain(x)||Object.keys(x).sort().join(",")!=="createdAt,data,format,sha256,version"||x.format!=="gliwy-local"||x.version!==1||typeof x.createdAt!=="string"||!Number.isFinite(Date.parse(x.createdAt))||typeof x.sha256!=="string"||!/^[a-f0-9]{64}$/.test(x.sha256)||!plain(x.data)||Object.entries(x.data).some(([k,v])=>!isFinancialKey(k)||typeof v!=="string")||Object.keys(x.data).length>241)throw Error("Formato o versión de copia no admitidos.");
+ if(!plain(x)||Object.keys(x).sort().join(",")!=="createdAt,data,format,sha256,version"||x.format!=="gliwy-local"||x.version!==1||typeof x.createdAt!=="string"||!Number.isFinite(Date.parse(x.createdAt))||typeof x.sha256!=="string"||!/^[a-f0-9]{64}$/.test(x.sha256)||!plain(x.data)||Object.entries(x.data).some(([k,v])=>!isFinancialKey(k)||typeof v!=="string")||Object.keys(x.data).length>1+20*suffixes.length)throw Error("Formato o versión de copia no admitidos.");
  const backup=x as Backup;
  if(await digest(backup)!==backup.sha256)throw Error("La huella SHA-256 no coincide. Archivo alterado o incompleto.");
  const inspection=inspectRaw(backup.data);if(!healthy(inspection))throw Error("La copia contiene inconsistencias; no se restaurará.");

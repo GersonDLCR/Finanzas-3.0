@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.32)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.33)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -115,3 +115,6 @@ En Dashboard o Espacios, pulsa **Cargar escenarios de prueba** como Propietario.
 ### Diario y recurrentes (v0.32)
 - En Movimientos, abre Categorías y marca una o varias; al elegir una categoría principal se incluyen sus subcategorías. Las archivadas permanecen disponibles como filtro histórico. El CSV respeta la selección junto con los demás filtros.
 - Al crear una regla recurrente, puedes indicar el último vencimiento (incluido). Usa Omitir y confirma la fecha si excepcionalmente no hubo pago/cobro: no se crea ningún asiento y queda el historial. Confirmar registra la fecha mostrada, sin duplicar confirmaciones idénticas.
+
+### Cierre contable (v0.33)
+En Movimientos, selecciona un mes terminado. Como Propietario de prueba, revisa el diario y descarga una copia antes de cerrar. Indica el motivo, confirma la casilla y pulsa Cerrar hasta la fecha indicada. El bloqueo es acumulativo desde el inicio del historial y por espacio; no se puede reabrir mes por mes. Los demás roles consultan el estado. Los asientos nuevos de cualquier módulo y las aperturas de cuentas no pueden tener fecha cerrada. Para corregir un movimiento general cerrado, abre su detalle, selecciona Revertir movimiento y elige una fecha abierta; el original conserva su fecha, y la compensación se refleja en el mes de reversión, incluyendo reportes y presupuesto. Las reversiones especializadas de tarjetas, préstamos, activos, trabajo, vehículos, negocios y honorarios cerrados están bloqueadas hasta desarrollar sus ajustes propios. El cierre se guarda y verifica con las copias locales. Restaurar una copia anterior reemplaza todo el estado, incluso los cierres. No es un cierre legal, una autorización real ni un registro inviolable.

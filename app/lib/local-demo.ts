@@ -3,6 +3,8 @@ import { useSyncExternalStore } from "react";
 import { buildEntry,buildReversal,decodeEntries,type Entry,type MovementInput } from "./ledger";
 import { allows,workspaceKey,type Role } from "./workspaces";
 import { assertSpace } from "./local-spaces";
+import {readPeriodClose} from "./local-period-close";
+import {assertOpenDate,verifyClosed} from "./period-close";
 import {readCatalog} from "./local-catalog";
 import type {Catalog} from "./catalog";
 import {decodeOperations,confirmOccurrence,todayLima} from "./operations";
@@ -37,22 +39,25 @@ async function commit(workspaceId:string,role:Role,action:"post"|"reverse",make:
   if(raw){
    let parsed:unknown;
    try{parsed=JSON.parse(raw);}catch{throw new Error("Almacenamiento local dañado; no se sobrescribirá.");}
-   if(!Array.isArray(parsed)||parsed.length!==all.length)throw new Error("Almacenamiento local con inconsistencias; no se sobrescribirá.");
+   if(!Array.isArray(parsed)||parsed.length!==all.length||parsed.some((p,i)=>p.id!==all[i].id||p.amount!==all[i].amount||p.kind!==undefined&&p.kind!==all[i].kind||p.postings!==undefined&&JSON.stringify(p.postings)!==JSON.stringify(all[i].postings)))throw new Error("Almacenamiento local con inconsistencias; no se sobrescribirá.");
   }
+  const closed=readPeriodClose(workspaceId);verifyClosed(closed,all,catalog,workspaceId==="personal");
   const entry=make(all,catalog),existing=all.find(e=>e.id===entry.id);
   if(existing){if(JSON.stringify(existing)===JSON.stringify(entry))return existing;throw new Error("El identificador ya pertenece a otra operación.");}
+  assertOpenDate(closed,entry.date);
   if(all.length>=1000)throw new Error("La demostración admite hasta 1000 movimientos nuevos por espacio.");
   try{localStorage.setItem(key,JSON.stringify([entry,...all]));}catch{throw new Error("No se pudo guardar en este navegador. Verifica el almacenamiento local.");}
   listeners.forEach(fn=>fn());return entry;
  });
 }
 export function saveDemoMovement(input:MovementInput,id:string,workspaceId:string,role:Role){return commit(workspaceId,role,"post",(_,catalog)=>buildEntry(input,id,catalog));}
-export function reverseDemoMovement(originalId:string,id:string,workspaceId:string,role:Role){return commit(workspaceId,role,"reverse",all=>{
+export function reverseDemoMovement(originalId:string,id:string,workspaceId:string,role:Role,date?:string){return commit(workspaceId,role,"reverse",all=>{
  const existing=all.find(e=>e.id===id);
- if(existing?.reversalOf===originalId)return existing;
+ if(existing?.reversalOf===originalId&&(!date||existing.date===date))return existing;
  const original=all.find(e=>e.id===originalId);
  if(!original)throw new Error("Movimiento original no encontrado en este espacio.");
- return buildReversal(original,id,all);
+ if(date&&date!==original.date&&date>todayLima())throw Error("Selecciona una fecha de reversión no futura.");
+ return buildReversal(original,id,all,date);
 });}
 
 export function postOccurrence(workspaceId:string,role:Role,ruleId:string,due:string,rate:string){
