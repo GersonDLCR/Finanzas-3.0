@@ -363,3 +363,13 @@ th{font-size:11px;padding:12px 10px;color:var(--muted)}td{font-size:13px;padding
  .planning-budget .section-head>button,.planning-goals .section-head>button,.asset-module .section-head>button{width:100%;justify-content:center}
  .planning-focus .section-head{flex-wrap:nowrap}
 }
+
+/* Commercial navigation, document status and quick actions. */
+.commercial-priorities{grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 16px}
+.agenda-module .commercial-priorities{grid-template-columns:repeat(4,minmax(0,1fr))}
+.business-row .due-badge,.agenda-event .due-badge{margin-top:6px}
+@media(max-width:600px){.commercial-priorities,.agenda-module .commercial-priorities{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.business-module .section-head{flex-wrap:wrap;gap:12px}.business-module .section-head>button{width:100%;justify-content:center}.business-row .card-actions{width:100%}.business-row .card-actions>button{flex:1}}
+.commercial-setup{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:14px;margin:0 0 16px}
+.commercial-setup p{margin:5px 0 0;font-size:13px;color:var(--muted)}
+.commercial-setup .card-actions{margin:0}.tax-module .panel>.operational-breakdown:only-child{margin:0;border:0;background:transparent;padding:0}

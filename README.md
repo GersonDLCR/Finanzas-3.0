@@ -61,3 +61,5 @@ v0.25 — UX de tarjetas, préstamos y deudas: cartera filtrable, vencimientos p
 v0.26 — UX de trabajo y taxi, vehículos: historial filtrable, estados de cobro, distribución de ingresos y gasto vehicular, atajos y expedientes por atención. [Validación v0.26](docs/UIUX_V026.md).
 
 v0.27 — UX de presupuestos, ahorros y patrimonio: clasificación accionable, metas por moneda, progreso y respaldo, composición contable y cartera filtrable. [Validación v0.27](docs/UIUX_V027.md).
+
+v0.28 — UX comercial, tributaria y documental: preparación de catálogos, prioridades de inventario y vencimientos, filtros de historiales y clasificación de vínculos. [Validación v0.28](docs/UIUX_V028.md).
