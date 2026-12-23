@@ -53,3 +53,5 @@ E11 incorpora agenda financiera, vencimientos y alertas internas por espacio, re
 E12: verificación de integridad, copia global JSON y restauración local coordinada, controles de permisos de demostración, revisión de requisitos. [Manual de usuario](docs/MANUAL_USUARIO.md) · [Matriz de 135 requisitos](docs/requisitos.csv) · [Validación E12](docs/E12_VALIDACION.md).
 
 v0.23 — Renovación UI/UX transversal: nueva identidad visual, navegación por URL, búsqueda sin distinción de tildes, accesos contextuales, cambio directo de espacio y preferencias de tema persistentes. [Validación de interfaz](docs/UIUX_V023.md).
+
+v0.24 — Experiencia operativa del núcleo: indicadores navegables al diario, vistas de impacto contable, paginación y exportación completa, alta desde una cuenta y revisión previa del asiento. [Validación v0.24](docs/UIUX_V024.md).

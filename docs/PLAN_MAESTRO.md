@@ -196,3 +196,6 @@ Verificador de formatos, diarios y referencias seleccionadas, respaldo global ve
 - Sistema visual coherente para los 23 módulos y las pantallas de acceso y perfil.
 - Mejora de navegación, búsqueda, vínculos relacionados, espacios y tema.
 - No modifica el alcance transaccional, autenticación ni persistencia durable. Ver [UIUX_V023.md](UIUX_V023.md).
+
+## Refinamiento operativo UI/UX (v0.24)
+Primera fase de profundización por módulos: Dashboard, Cuentas y Movimientos. Detalle de indicadores, diario filtrable y paginado, registro desde cuentas y revisión del asiento mediante el constructor contable existente. Ver [UIUX_V024.md](UIUX_V024.md).
