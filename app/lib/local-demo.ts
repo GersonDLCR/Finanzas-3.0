@@ -103,3 +103,9 @@ import {buildBusinessInvoice,buildSettlement,reverseBusiness,type Invoice,type S
 export const postBusinessInvoice=(s:string,r:Role,id:string,date:string,input:Invoice)=>commit(s,r,"post",(all,c)=>buildBusinessInvoice(id,date,input,all.filter(e=>e.id!==id),c,todayLima(),readBusiness(s)));
 export const postBusinessSettlement=(s:string,r:Role,id:string,date:string,input:Settlement)=>commit(s,r,"post",(all,c)=>buildSettlement(id,date,input,all.filter(e=>e.id!==id),c,todayLima()));
 export const reverseBusinessOperation=(s:string,r:Role,id:string,original:string)=>commit(s,r,"reverse",all=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===original)return existing;const e=all.find(e=>e.id===original);if(!e)throw Error("Documento no encontrado.");return reverseBusiness(id,e,all);});
+
+import {readTax} from "./local-tax";
+import {buildHonorIssue,buildHonorCollection,reverseTax,type Honorarium,type HonorCollection} from "./tax";
+export const postHonorIssue=(s:string,r:Role,id:string,date:string,input:Honorarium)=>commit(s,r,"post",(all,c)=>buildHonorIssue(id,date,input,all.filter(e=>e.id!==id),c,todayLima(),readTax(s)));
+export const postHonorCollection=(s:string,r:Role,id:string,date:string,input:HonorCollection)=>commit(s,r,"post",(all,c)=>buildHonorCollection(id,date,input,all.filter(e=>e.id!==id),c,todayLima()));
+export const reverseHonorOperation=(s:string,r:Role,id:string,original:string)=>commit(s,r,"reverse",all=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===original)return existing;const e=all.find(e=>e.id===original);if(!e)throw Error("Honorario no encontrado.");return reverseTax(id,e,all);});
