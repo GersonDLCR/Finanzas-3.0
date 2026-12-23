@@ -51,3 +51,5 @@ Google y Apple ID como proveedores iniciales, ampliables mediante OAuth/OIDC. Se
 E11 incorpora agenda financiera, vencimientos y alertas internas por espacio, recordatorios manuales, referencias documentales (sin subir archivos) y reportes históricos de hasta 24 meses con CSV y vista de impresión. [Validación E11](docs/E11_VALIDACION.md).
 
 E12: verificación de integridad, copia global JSON y restauración local coordinada, controles de permisos de demostración, revisión de requisitos. [Manual de usuario](docs/MANUAL_USUARIO.md) · [Matriz de 135 requisitos](docs/requisitos.csv) · [Validación E12](docs/E12_VALIDACION.md).
+
+v0.23 — Renovación UI/UX transversal: nueva identidad visual, navegación por URL, búsqueda sin distinción de tildes, accesos contextuales, cambio directo de espacio y preferencias de tema persistentes. [Validación de interfaz](docs/UIUX_V023.md).

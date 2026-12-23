@@ -191,3 +191,8 @@ Alcance local y ficticio: no se ejecutan pagos ni recurrencias automáticamente,
 ## Avance E12 – calidad transversal y recuperación local (v0.22)
 
 Verificador de formatos, diarios y referencias seleccionadas, respaldo global versionado, huella SHA-256, vista previa sin escritura, copia previa obligatoria y restauración con Web Locks de registro y espacios. Reversión de cambios ante fallo de escritura cuando el almacenamiento lo permite; no transacción durable ante cierre abrupto. Se excluyen credenciales, cookies y almacenamiento ajeno. Permisos de prueba restringen copia y reemplazo al propietario. Manual de usuario y revisión individual de los 135 requerimientos en requisitos.csv (operativo en demo, parcial, pendiente). Ninguna categoría implica certificación de producción; las mejoras pendientes incluyen seguridad/roles de servidor, OAuth/MFA, PostgreSQL, adjuntos y servicios oficiales, pruebas de carga real y auditoría de accesibilidad completa.
+
+## Renovación UI/UX transversal (v0.23)
+- Sistema visual coherente para los 23 módulos y las pantallas de acceso y perfil.
+- Mejora de navegación, búsqueda, vínculos relacionados, espacios y tema.
+- No modifica el alcance transaccional, autenticación ni persistencia durable. Ver [UIUX_V023.md](UIUX_V023.md).
