@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.26)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.27)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -83,3 +83,9 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 - En Vehículos selecciona una ficha. Usa los atajos a costos, documentos, mantenimientos, historial y gestión avanzada. La composición del gasto del mes separa combustible, mantenimiento y otros gastos.
 - El historial de gastos permite buscar conceptos y establecimientos y filtrar por tipo; el total mensual no cambia. Los mantenimientos próximos consideran todos los registros vigentes del vehículo, no solo el mes mostrado. Se marca atención cuando se alcanza la fecha o el kilometraje definido.
 - En Gestión avanzada > Expedientes, busca por título, entidad o referencia y distingue los abiertos sin alerta, los que requieren atención y los cerrados. Los importes referenciales siguen sin generar asientos.
+
+## Presupuestos, ahorros y patrimonio (v0.27)
+
+- En Presupuestos selecciona mensual o anual y el periodo. El límite general muestra el porcentaje consumido y el disponible/exceso. Selecciona uno de los cuatro estados para filtrar los límites activos o usa el buscador y el selector de estado para consultar los archivados. Un límite de categoría puede incluir subcategorías, pero no se suma al límite general.
+- En Ahorros, cada moneda tiene su propio resumen de reservas y objetivos activos. Busca por nombre o cuenta y filtra por estado y moneda. Una meta con fecha de hoy tiene su propio estado; una meta alcanzada prevalece sobre el vencimiento. El atajo permite revisar el respaldo y distinguir liquidez libre de falta de respaldo.
+- En Patrimonio, consulta la distribución contable de activos (PEN histórico) y filtra bienes por nombre, estado y tipo. Los totales patrimoniales no dependen de los filtros. Si un componente contable es negativo, se muestran los importes y no una distribución porcentual engañosa. Las valoraciones manuales y el simulador siguen siendo informativos.

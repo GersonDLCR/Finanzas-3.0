@@ -59,3 +59,5 @@ v0.24 — Experiencia operativa del núcleo: indicadores navegables al diario, v
 v0.25 — UX de tarjetas, préstamos y deudas: cartera filtrable, vencimientos por estado, próximos importes por fecha, atajos al detalle e historial y controles de operación visibles. [Validación v0.25](docs/UIUX_V025.md).
 
 v0.26 — UX de trabajo y taxi, vehículos: historial filtrable, estados de cobro, distribución de ingresos y gasto vehicular, atajos y expedientes por atención. [Validación v0.26](docs/UIUX_V026.md).
+
+v0.27 — UX de presupuestos, ahorros y patrimonio: clasificación accionable, metas por moneda, progreso y respaldo, composición contable y cartera filtrable. [Validación v0.27](docs/UIUX_V027.md).
