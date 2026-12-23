@@ -92,3 +92,8 @@ export const reverseAssetOperation=(space:string,role:Role,id:string,original:st
 import {readVehicles} from "./local-vehicles";
 import {buildVehicleExpense,type VehicleExpenseInput} from "./vehicles";
 export const postVehicleExpense=(space:string,role:Role,id:string,vehicle:string,input:VehicleExpenseInput)=>commit(space,role,"post",(all,c)=>buildVehicleExpense(id,vehicle,input,readVehicles(space),all.filter(e=>e.id!==id),c,todayLima()));
+
+import {readWork} from "./local-work";
+import {buildReceipt,buildWorkCost,type ReceiptInput} from "./work";
+export const postWorkReceipt=(s:string,r:Role,id:string,shift:string,input:ReceiptInput)=>commit(s,r,"post",(all,c)=>buildReceipt(id,shift,input,readWork(s),all.filter(e=>e.id!==id),c,todayLima()));
+export const postWorkCost=(s:string,r:Role,id:string,shift:string,input:{date:string;label:string;account:string;category:string;amount:string})=>commit(s,r,"post",(_,c)=>buildWorkCost(id,shift,input,readWork(s),c,todayLima()));
