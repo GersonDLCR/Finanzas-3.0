@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.27)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.28)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -89,3 +89,10 @@ Si aparece un error de guardado, revisa campos, permisos de prueba y espacio act
 - En Presupuestos selecciona mensual o anual y el periodo. El límite general muestra el porcentaje consumido y el disponible/exceso. Selecciona uno de los cuatro estados para filtrar los límites activos o usa el buscador y el selector de estado para consultar los archivados. Un límite de categoría puede incluir subcategorías, pero no se suma al límite general.
 - En Ahorros, cada moneda tiene su propio resumen de reservas y objetivos activos. Busca por nombre o cuenta y filtra por estado y moneda. Una meta con fecha de hoy tiene su propio estado; una meta alcanzada prevalece sobre el vencimiento. El atajo permite revisar el respaldo y distinguir liquidez libre de falta de respaldo.
 - En Patrimonio, consulta la distribución contable de activos (PEN histórico) y filtra bienes por nombre, estado y tipo. Los totales patrimoniales no dependen de los filtros. Si un componente contable es negativo, se muestran los importes y no una distribución porcentual engañosa. Las valoraciones manuales y el simulador siguen siendo informativos.
+
+## Negocios, tributación y documentos (v0.28)
+
+- En Negocios, registra artículos activos y terceros para habilitar compras y ventas. El resumen señala obligaciones vencidas, las que vencen hoy y artículos en su mínimo o por debajo; selecciona una tarjeta para abrir su listado filtrado. Los saldos e inventarios son actuales y el resultado corresponde al periodo.
+- En catálogo, busca por SKU o nombre y filtra productos disponibles, reposición, servicios o archivados. En terceros filtra clientes/proveedores activos o archivados. En Compras y ventas, busca referencias, conceptos o terceros y filtra por estado de vencimiento y tipo de operación; las operaciones revertidas se conservan.
+- En Tributación, consulta la distribución mensual de honorarios percibidos (neto y retenciones registradas), filtra honorarios por vencimiento/cobro/reversión, comprobantes por tipo y vínculo y obligaciones por estado y búsqueda. Los importes del resumen no se modifican al buscar. Los parámetros y comprobantes siguen siendo de prueba, sin conexión a SUNAT.
+- En Documentos, las referencias son textuales: no se almacenan archivos. Busca nombre, referencia o asiento y filtra por tipo, vínculo y archivo. El estado del vínculo identifica asientos revertidos o no disponibles. Selecciona Ver asiento para consultar una operación existente.

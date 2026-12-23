@@ -216,3 +216,10 @@ Segunda fase por módulos: Tarjetas, Préstamos y Deudas. Filtros de cartera, re
 - Ahorros: progreso separado por moneda, filtros por estado/moneda, respaldo de reservas y navegación.
 - Patrimonio: composición de activos, búsqueda, estado, tipo y atajos; no se suman valoraciones a la contabilidad.
 - Siguiente refinamiento: Negocios, Tributación y Documentos.
+
+## Refinamiento operativo UI/UX (v0.28)
+
+- Negocios: preparación de catálogo y terceros, indicadores de prioridades y filtros de inventario, terceros y compras/ventas.
+- Tributación: cobros y retenciones, filtros de honorarios/comprobantes, resumen accionable de obligaciones.
+- Documentos: tipos, búsqueda textual y estado de vínculo contable.
+- Se conserva la demostración local, sin servicios tributarios ni contables externos. Siguiente refinamiento: calendario, alertas y reportes.
