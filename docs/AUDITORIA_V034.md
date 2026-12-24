@@ -11,3 +11,7 @@ Profundización de RF-006/007/009/010/011, sin declarar revisados nuevos IDs. 29
 
 ## Límites
 Diferencias cambiarias realizadas requieren política de coste histórico para todas las salidas de divisa, incluidas compras, retiros, ajustes y operaciones especializadas; no se calcula comparando dos equivalentes elegidos arbitrariamente. Quedan pendientes también comisiones en moneda extranjera, fondos insuficientes y sobregiros autorizados, pago mixto con tarjeta, obligaciones no vinculadas directamente a cuentas, corrección de líneas importadas y reversiones especializadas de periodos cerrados.
+
+## Validaciones
+- npm run verify: 152/152 pruebas, ESLint, TypeScript y compilación de producción aprobados.
+- Chromium: escenarios integrales, detalle ajustado, comisión, CSV con columnas correctas, importación y duplicado, rechazo de conflicto, conciliación de línea importada, persistencia al recargar, archivo bloqueado e integridad. Se corrigió desbordamiento del formulario de extracto; nueva compilación y repetición del flujo completo, incluidos 390 y 320 px, aprobadas sin errores JavaScript observados.

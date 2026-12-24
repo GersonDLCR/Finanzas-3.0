@@ -448,3 +448,7 @@ th{font-size:11px;padding:12px 10px;color:var(--muted)}td{font-size:13px;padding
 .statement-import textarea{width:100%;min-width:0;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit;resize:vertical}
 .statement-import .card-actions{flex-wrap:wrap}
 #reconcile-form{scroll-margin-top:85px}
+.statement-import{grid-template-columns:minmax(0,1fr);min-width:0}
+.statement-import .field,.statement-import input,.statement-import select,.statement-import .section-head,.statement-import .section-head>div{min-width:0;max-width:100%}
+.statement-import input[type=file],.statement-import select{width:100%}
+.statement-import .info-note{overflow-wrap:anywhere}
