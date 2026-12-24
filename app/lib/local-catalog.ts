@@ -4,6 +4,9 @@ import {decodeCatalog,defaultCatalog,replaceAccount,replaceCategory,type Catalog
 import {allows,workspaceKey,type Role} from "./workspaces";
 import {closeSuffix,decodePeriodClose,assertOpenDate,verifyClosed} from "./period-close";
 import {decodeEntries} from "./ledger";
+import {accountArchiveReasons} from "./account-archive";
+import {decodeOperations,todayLima} from "./operations";
+import {decodePlanning} from "./planning";
 import {assertSpace} from "./local-spaces";
 const cache=new Map<string,{raw:string|null;catalog:Catalog}>();
 const listeners=new Set<()=>void>();
@@ -23,7 +26,13 @@ async function mutate(workspaceId:string,role:Role,fn:(catalog:Catalog)=>Catalog
   assertSpace(workspaceId);
   const prior=readCatalog(workspaceId),updated=fn(prior),closed=decodePeriodClose(localStorage.getItem(workspaceKey(workspaceId)+closeSuffix));
   for(const a of updated.accounts)if(!prior.accounts.some(x=>x.id===a.id))assertOpenDate(closed,a.openingDate);
-  verifyClosed(closed,decodeEntries(localStorage.getItem(workspaceKey(workspaceId)),prior),updated,workspaceId==="personal");
+  const base=workspaceKey(workspaceId),raw=localStorage.getItem(base),entries=decodeEntries(raw,prior);
+  if(raw&&JSON.parse(raw).length!==entries.length)throw Error("Diario inconsistente. No se guardó el catálogo.");
+  for(const a of updated.accounts)if(a.archived&&prior.accounts.some(x=>x.id===a.id&&!x.archived)){
+   const reasons=accountArchiveReasons(a.id,prior,entries,decodeOperations(localStorage.getItem(base+":operations:v1"),prior),decodePlanning(localStorage.getItem(base+":planning:v1"),prior),workspaceId==="personal",todayLima());
+   if(reasons.length)throw Error("No se puede archivar la cuenta. "+reasons.join(" "));
+  }
+  verifyClosed(closed,entries,updated,workspaceId==="personal");
   localStorage.setItem(keyFor(workspaceId),JSON.stringify(updated));listeners.forEach(f=>f());return updated;
  });
 }

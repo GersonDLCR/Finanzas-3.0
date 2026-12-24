@@ -1,4 +1,4 @@
-import {openingEntries,type EntryKind,type Posting,type Leg} from "./ledger.ts";
+import {openingEntries,type EntryKind,type Posting,type Leg,type TransferFee} from "./ledger.ts";
 import {defaultCatalog,accountTypeLabels,seedOpening,currencyOf,type Catalog} from "./catalog.ts";
 import {currencies,nativeMoney,type Currency} from "./currency.ts";
 import type {Item} from "./movement-detail.ts";
@@ -10,7 +10,7 @@ import type {VehicleExpense} from "./vehicles.ts";
 import type {AssetMeta} from "./assets.ts";
 import type {CardMeta} from "./cards.ts";
 // E01 fixtures only. Amounts in cents of PEN; not a production ledger.
-export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[]; legs?: Leg[]; items?:Item[]; card?:CardMeta; loan?:LoanMeta; asset?:AssetMeta; vehicle?:VehicleExpense; work?:WorkMeta; business?:BusinessMeta; tax?:TaxMeta };
+export type DemoMovement = { id: string; date: string; label: string; category: string; account: string; amount: number; kind?: EntryKind; destination?: string; reversalOf?: string; postings?: Posting[]; legs?: Leg[]; items?:Item[]; fee?:TransferFee; card?:CardMeta; loan?:LoanMeta; asset?:AssetMeta; vehicle?:VehicleExpense; work?:WorkMeta; business?:BusinessMeta; tax?:TaxMeta };
 export const movements: DemoMovement[] = [
   { id: "m1", date: "2026-12-21", label: "Jornada de taxi", category: "Trabajo", account: "Efectivo", amount: 24500 },
   { id: "m2", date: "2026-12-21", label: "Abastecimiento GNV", category: "Transporte", account: "Efectivo", amount: -4500 },

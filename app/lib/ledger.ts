@@ -13,9 +13,10 @@ export {accountNames,categoryNames,parseCents,validDate} from "./catalog.ts";
 export type Posting={account:string;debit:number;credit:number};
 export type EntryKind="income"|"expense"|"transfer"|"reversal"|"opening";
 export type Leg={account:string;currency:Currency;minor:number;pen:number;rate?:number};
-export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[];card?:CardMeta;loan?:LoanMeta;asset?:AssetMeta;vehicle?:VehicleExpense;work?:WorkMeta;business?:BusinessMeta;tax?:TaxMeta};
+export type TransferFee={account:string;category:string;minor:number};
+export type Entry={id:string;date:string;label:string;category:string;account:string;amount:number;kind:EntryKind;destination?:string;reversalOf?:string;postings:Posting[];legs?:Leg[];items?:Item[];fee?:TransferFee;card?:CardMeta;loan?:LoanMeta;asset?:AssetMeta;vehicle?:VehicleExpense;work?:WorkMeta;business?:BusinessMeta;tax?:TaxMeta};
 export type SplitInput={account:string;amount:string;rate?:string};
-export type MovementInput={date:string;label:string;category:string;account:string;amount:string;type:"income"|"expense"|"transfer";destination?:string;rate?:string;destinationAmount?:string;exchangeValue?:string;splits?:SplitInput[];items?:ItemInput[]};
+export type MovementInput={date:string;label:string;category:string;account:string;amount:string;type:"income"|"expense"|"transfer";destination?:string;rate?:string;destinationAmount?:string;exchangeValue?:string;splits?:SplitInput[];items?:ItemInput[];fee?:{account:string;category:string;amount:string}};
 const posting=(account:string,debit:number,credit:number):Posting=>({account,debit,credit});
 const assetPosting=(leg:Leg)=>posting("Activo:"+leg.account,Math.max(0,leg.pen),Math.max(0,-leg.pen));
 export function buildEntry(input:MovementInput,id:string,catalog:Catalog=defaultCatalog,history=false):Entry{
@@ -49,8 +50,17 @@ export function buildEntry(input:MovementInput,id:string,catalog:Catalog=default
    pen=fromCurrency==="PEN"?sourceMinor:targetCurrency==="PEN"?destMinor:parseCents(input.exchangeValue??"");
   }
   const legs:Leg[]=[{account:from.id,currency:fromCurrency,minor:-sourceMinor,pen:-pen,...(rate?{rate}:{})},{account:target.id,currency:targetCurrency,minor:destMinor,pen,...(rate?{rate}:{})}];
-  return {id,date:input.date,label,account:from.id,kind:"transfer",category:"Transferencia",destination:target.id,amount:pen,postings:legs.map(assetPosting),...(fromCurrency!=="PEN"||targetCurrency!=="PEN"?{legs}:{})};
+  let fee:TransferFee|undefined;
+  if(input.fee!==undefined){
+   const a=getAccount(input.fee.account),c=catalog.categories.find(c=>c.id===input.fee!.category);
+   if(a.id===target.id||currencyOf(a)!=="PEN")throw Error("La comisión se paga desde una cuenta PEN distinta al destino.");
+   if(!c||(!history&&c.archived)||c.type==="income")throw Error("Selecciona una categoría de gasto disponible para la comisión.");
+   const minor=parseCents(input.fee.amount);fee={account:a.id,category:c.id,minor};
+   legs.push({account:a.id,currency:"PEN",minor:-minor,pen:-minor});
+  }
+  return {id,date:input.date,label,account:from.id,kind:"transfer",category:"Transferencia",destination:target.id,amount:pen,postings:[...legs.map(assetPosting),...(fee?[posting("Gasto:"+fee.category,fee.minor,0)]:[])],...(fromCurrency!=="PEN"||targetCurrency!=="PEN"||fee?{legs}:{}),...(fee?{fee}:{})};
  }
+ if(input.fee!==undefined)throw Error("La comisión separada solo corresponde a transferencias.");
  if(input.type!=="income"&&input.type!=="expense")throw new Error("Tipo de movimiento inválido.");
  const c=catalog.categories.find(a=>a.id===input.category);
  if(!c||(!history&&c.archived)||(c.type!=="both"&&c.type!==input.type))throw new Error("Selecciona una categoría activa y compatible.");
@@ -81,7 +91,7 @@ export function buildReversal(original:Entry,id:string,entries:Entry[],date=orig
 }
 const decimal=(n:number)=>(Math.abs(n)/100).toFixed(2);
 function rebuild(x:Partial<Entry>,catalog:Catalog):Entry{
- if(x.card!==undefined){if(x.vehicle!==undefined||x.work!==undefined)throw Error("Detalle incompatible.");return rebuildCardEntry(x,catalog);}
+ if(x.card!==undefined){if(x.vehicle!==undefined||x.work!==undefined||x.fee!==undefined)throw Error("Detalle incompatible.");return rebuildCardEntry(x,catalog);}
  if(typeof x.id!=="string"||!x.id.startsWith("local-")||typeof x.date!=="string"||typeof x.label!=="string"||typeof x.category!=="string"||typeof x.account!=="string"||typeof x.amount!=="number"||!Number.isSafeInteger(x.amount)||x.amount===0)throw Error("Entry");
  if(x.kind!==undefined&&x.kind!=="income"&&x.kind!=="expense"&&x.kind!=="transfer")throw Error("Kind");
  const type=x.kind??(x.amount>0?"income":"expense");
@@ -91,14 +101,15 @@ function rebuild(x:Partial<Entry>,catalog:Catalog):Entry{
   if(!Array.isArray(x.legs)||x.legs.length<1||x.legs.length>5||x.legs.some(l=>!l||typeof l.account!=="string"||!Number.isSafeInteger(l.minor)||!Number.isSafeInteger(l.pen)||!l.minor||!l.pen))throw Error("Legs");
   const leg=x.legs[0];
   if(type==="transfer"){
-   if(x.legs.length!==2)throw Error("Transfer");
+   if(x.legs.length!==(x.fee?3:2))throw Error("Transfer");
    base.amount=decimal(leg.minor);base.destinationAmount=decimal(x.legs[1].minor);base.exchangeValue=decimal(leg.pen);base.rate=leg.rate?rateText(leg.rate):undefined;
   }else if(x.legs.length===1){base.amount=decimal(leg.minor);base.rate=leg.rate?rateText(leg.rate):undefined;}
   else{base.splits=x.legs.map(l=>({account:l.account,amount:decimal(l.minor),rate:l.rate?rateText(l.rate):undefined}));}
  }
  if(x.items!==undefined)base.items=itemInputs(x.items);
+ if(x.fee!==undefined){if(type!=="transfer"||!x.legs||!Number.isSafeInteger(x.fee.minor)||x.fee.minor<=0)throw Error("Comisión inválida.");base.fee={account:x.fee.account,category:x.fee.category,amount:decimal(x.fee.minor)};}
  const rebuilt=buildEntry(base,x.id,catalog,true);
- if(rebuilt.amount!==x.amount||rebuilt.account!==x.account||(x.legs&&JSON.stringify(rebuilt.legs)!==JSON.stringify(x.legs))||(x.items!==undefined&&JSON.stringify(rebuilt.items)!==JSON.stringify(x.items)))throw Error("Inconsistent native units");
+ if(rebuilt.amount!==x.amount||rebuilt.account!==x.account||(x.legs&&JSON.stringify(rebuilt.legs)!==JSON.stringify(x.legs))||(x.items!==undefined&&JSON.stringify(rebuilt.items)!==JSON.stringify(x.items))||(x.fee!==undefined&&JSON.stringify(rebuilt.fee)!==JSON.stringify(x.fee)))throw Error("Inconsistent native units");
  if(x.work!==undefined){if(x.vehicle!==undefined)throw Error("Detalle incompatible.");return rebuildWorkEntry(x.work,rebuilt,catalog,true);}
  if(x.vehicle!==undefined)return {...rebuilt,vehicle:validateVehicleExpense(x.vehicle,rebuilt)};
  return rebuilt;

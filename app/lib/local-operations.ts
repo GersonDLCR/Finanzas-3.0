@@ -5,6 +5,7 @@ import {assertSpace} from "./local-spaces";
 import {readCatalog} from "./local-catalog";
 import {decodeEntries} from "./ledger";
 import {decodeOperations,emptyOperations,validateRule,addMatch,reconciliationRows,omitOccurrence,todayLima,type Operations,type Recurrence,type Match} from "./operations";
+import {checkStatementMatch,mergeStatementLines,type StatementLine} from "./statement-import";
 import type {Catalog} from "./catalog";
 const keyFor=(space:string)=>workspaceKey(space)+":operations:v1";
 const listeners=new Set<()=>void>(),cache=new Map<string,{raw:string|null;catalog:Catalog;data:Operations}>();
@@ -26,8 +27,13 @@ export function pauseRule(space:string,role:Role,id:string,paused:boolean){retur
 export function saveMatch(space:string,role:Role,match:Match){return mutate(space,role,(d,c)=>{
  const raw=localStorage.getItem(workspaceKey(space)),entries=decodeEntries(raw,c);
  if(raw&&JSON.parse(raw).length!==entries.length)throw Error("Movimientos locales inconsistentes.");
+ checkStatementMatch(match,d.statements??[]);
  return {...d,matches:addMatch(match,d.matches,reconciliationRows(entries,c,space==="personal"),c)};
 });}
+export async function importStatements(space:string,role:Role,lines:StatementLine[]){
+ let result={added:0,duplicates:0};
+ await mutate(space,role,(d,c)=>{const merged=mergeStatementLines(d.statements??[],lines,d.matches,c);result={added:merged.added,duplicates:merged.duplicates};return {...d,statements:merged.lines};});return result;
+}
 export function voidMatch(space:string,role:Role,id:string){return mutate(space,role,d=>{if(!d.matches.some(m=>m.id===id&&!m.voided))throw Error("Conciliación no encontrada o ya anulada.");return {...d,matches:d.matches.map(m=>m.id===id?{...m,voided:true}:m)};});}
 
 export function skipOccurrence(space:string,role:Role,id:string,due:string){return mutate(space,role,(d,c)=>{
