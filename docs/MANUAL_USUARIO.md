@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.35)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.36)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -128,3 +128,9 @@ En Movimientos, selecciona un mes terminado. Como Propietario de prueba, revisa 
 ### Venta de divisa y reparto (v0.35)
 En Movimientos, pulsa Registrar movimiento → Transferir. Elige una cuenta USD/EUR como origen y una PEN como destino; indica las unidades realmente debitadas y los soles recibidos sin comisión. Si corresponde, registra la comisión en su apartado. Revisa la operación: verás el costo promedio histórico, ganancia o pérdida y las partidas en PEN. El sistema solo acepta una venta si el saldo nativo y la secuencia de costos son verificables. Una salida histórica incompatible bloquea la venta; no alteres los asientos anteriores para forzarla. El detalle y CSV muestran el costo y resultado, y la reversión conserva el historial.
 Al repartir un ingreso o gasto entre dos a cinco cuentas, completa el total PEN, importes originales y cambios. El indicador muestra el importe pendiente o excedente; solo se guarda si el reparto coincide exactamente. Tarjetas combinadas no disponibles aún.
+
+### Tarjetas: producto, canal, disposición y estados (v0.36)
+- En Tarjetas → Nueva tarjeta o Editar tarjeta, registra el producto ficticio, emisor, alias y últimos cuatro dígitos. No ingreses un número completo ni CVV. El historial de condiciones muestra la vigencia registrada de producto, línea, TEA/TCEA, puntos y beneficios; no cambia compras anteriores.
+- En Registrar consumo / cargo → Compra, elige canal POS/presencial, Internet u otro (opcional), instrumento titular/adicional y cuotas. La línea es compartida; el pago reduce el pasivo, no registra un gasto nuevo.
+- En Registrar disposición, usa únicamente una operación simulada o ya realizada y autorizada. Indica la deuda bruta incluyendo la comisión retenida, la comisión y su categoría, y la cuenta de destino de la misma moneda. El formulario muestra el neto recibido. Por ejemplo, deuda 1000 y comisión 30 dejan neto 970; los otros cargos del emisor se registran aparte. No se realiza una disposición bancaria desde el sistema.
+- El detalle separa facturado pendiente, por facturar y vencido (el vencido forma parte de facturado). Los cortes y pagos son proyecciones locales, no saldos conciliados del emisor. Las copias locales validan referencias y secuencia histórica; solo se revierte la última operación vigente en un período abierto. El simulador de financiación sigue sin registrar asientos.

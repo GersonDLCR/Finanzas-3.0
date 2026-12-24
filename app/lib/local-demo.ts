@@ -9,7 +9,7 @@ import {readCatalog} from "./local-catalog";
 import type {Catalog} from "./catalog";
 import {decodeOperations,confirmOccurrence,todayLima} from "./operations";
 import {readCards} from "./local-cards";
-import {buildCardEntry,reverseCardEntry,type CardInput} from "./cards";
+import {buildCardEntry,reverseCardEntry,assertCardHistory,type CardInput} from "./cards";
 import {buildLoanOpening,buildLoanPayment,reverseLoanEntry,type Contract,type RefinanceTerms} from "./loans";
 const EMPTY:Entry[]=[];
 const cached=new Map<string,{raw:string|null;rows:Entry[];catalog:Catalog}>();
@@ -72,7 +72,8 @@ export function postOccurrence(workspaceId:string,role:Role,ruleId:string,due:st
 
 export function postCardOperation(workspaceId:string,role:Role,cardId:string,input:CardInput,id:string){
  return commit(workspaceId,role,"post",(all,catalog)=>{
-  const card=readCards(workspaceId).find(c=>c.id===cardId);
+  const cards=readCards(workspaceId),card=cards.find(c=>c.id===cardId);
+  assertCardHistory(all,cards);
   if(!card)throw Error("Tarjeta no encontrada.");
   const existing=all.find(e=>e.id===id);
   if(existing){
@@ -80,11 +81,11 @@ export function postCardOperation(workspaceId:string,role:Role,cardId:string,inp
    if(JSON.stringify(existing)===JSON.stringify(rebuilt))return existing;
    throw Error("El identificador ya pertenece a otra operación.");
   }
-  return buildCardEntry(card,input,id,all,catalog,todayLima());
+  const entry=buildCardEntry(card,input,id,all,catalog,todayLima());assertCardHistory([entry,...all],cards);return entry;
  });
 }
 
-export function reverseCardOperation(workspaceId:string,role:Role,originalId:string,id:string){return commit(workspaceId,role,"reverse",(all)=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===originalId)return existing;const original=all.find(e=>e.id===originalId),card=readCards(workspaceId).find(c=>c.id===original?.card?.id);if(!original||!card)throw Error("Operación no encontrada.");return reverseCardEntry(card,original,id,all);});}
+export function reverseCardOperation(workspaceId:string,role:Role,originalId:string,id:string){return commit(workspaceId,role,"reverse",(all)=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===originalId)return existing;const original=all.find(e=>e.id===originalId),cards=readCards(workspaceId),card=cards.find(c=>c.id===original?.card?.id);if(!original||!card)throw Error("Operación no encontrada.");assertCardHistory(all,cards);const entry=reverseCardEntry(card,original,id,all);assertCardHistory([entry,...all],cards);return entry;});}
 
 export function postLoanOpening(space:string,role:Role,id:string,date:string,label:string,account:string,contract:Contract){return commit(space,role,"post",(_,catalog)=>buildLoanOpening(id,date,label,account,contract,catalog,todayLima()));}
 export function postLoanPayment(space:string,role:Role,id:string,openId:string,date:string,account:string,amount:string,reference:string,variant?:"prepay"|"mora"|"refinance",terms?:RefinanceTerms&{count:number}){return commit(space,role,"post",(all,catalog)=>{const open=all.find(e=>e.id===openId);if(!open)throw Error("Contrato no encontrado.");return buildLoanPayment(id,open,date,account,amount,reference,all.filter(e=>e.id!==id),catalog,todayLima(),false,variant,terms);});}

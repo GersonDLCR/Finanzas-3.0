@@ -5,7 +5,7 @@ import {assertSpace} from "./local-spaces";
 import {readCatalog} from "./local-catalog";
 import {todayLima} from "./operations";
 import {decodeEntries} from "./ledger";
-import {decodeCards,replaceCard,type Card} from "./cards";
+import {decodeCards,replaceCard,assertCardHistory,type Card} from "./cards";
 const empty:Card[]=[],cache=new Map<string,{raw:string|null;cards:Card[]}>(),listeners=new Set<()=>void>();
 const keyFor=(space:string)=>workspaceKey(space)+":cards:v1";
 export function readCards(space:string){return decodeCards(localStorage.getItem(keyFor(space)));}
@@ -21,6 +21,6 @@ export async function saveCard(space:string,role:Role,card:Card){
  return navigator.locks.request(workspaceKey(space),()=>{
   assertSpace(space);const raw=localStorage.getItem(workspaceKey(space)),entries=decodeEntries(raw,readCatalog(space));
   if(raw&&JSON.parse(raw).length!==entries.length)throw Error("Historial local inconsistente.");
-  const next=replaceCard(readCards(space),card,entries,todayLima());localStorage.setItem(keyFor(space),JSON.stringify(next));listeners.forEach(fn=>fn());return next;
+  const cards=readCards(space);assertCardHistory(entries,cards);const next=replaceCard(cards,card,entries,todayLima());assertCardHistory(entries,next);localStorage.setItem(keyFor(space),JSON.stringify(next));listeners.forEach(fn=>fn());return next;
  });
 }

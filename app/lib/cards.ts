@@ -1,15 +1,17 @@
 // E04-C: native billing, refunds, advances and cross-currency settlement; no bank integration.
 // Foreign liabilities use historical PEN valuation; cross-currency settlement records the difference against actual funding valuation.
-import {type Catalog,parseCents,validDate,currencyOf} from "./catalog.ts";
+import {type Catalog,parseCents,parseOpening,validDate,currencyOf} from "./catalog.ts";
 import {currencies,maxMinor,parseRate,toPen,validRate,type Currency} from "./currency.ts";
 import type {Entry,Posting} from "./ledger.ts";
 export type CardMember={id:string;name:string;last4:string};
-export type Card={id:string;name:string;issuer:string;last4:string;limit:number;opened:string;cutDay:number;dueDay:number;archived:boolean;currency?:Currency;members?:CardMember[];tea?:number;tcea?:number;benefit?:string;points?:number;history?:CardChange[]};
-export type CardChange={date:string;limit:number;tea?:number;tcea?:number;points:number;benefit?:string};
+export type Card={id:string;name:string;issuer:string;product?:string;last4:string;limit:number;opened:string;cutDay:number;dueDay:number;archived:boolean;currency?:Currency;members?:CardMember[];tea?:number;tcea?:number;benefit?:string;points?:number;history?:CardChange[]};
+export type CardChange={date:string;limit:number;product?:string;tea?:number;tcea?:number;points:number;benefit?:string};
 export type ChargeType="purchase"|"interest"|"fee"|"insurance"|"membership";
 export const chargeLabels:Record<ChargeType,string>={purchase:"Compra",interest:"Interés facturado",fee:"Comisión facturada",insurance:"Seguro facturado",membership:"Membresía facturada"};
-export type CardMeta={id:string;name:string;action:"charge"|"payment"|"refund"|"advance";minor:number;chargeType?:ChargeType;installments?:number;firstCut?:string;dueDay?:number;originalCurrency?:Currency;originalMinor?:number;currency?:Currency;pen?:number;rate?:number;refundOf?:string;sourceMinor?:number;sourcePen?:number;sourceRate?:number;member?:string};
-export type CardInput={date:string;label:string;category:string;amount:string;type:"charge"|"payment"|"refund"|"advance";account?:string;chargeType?:ChargeType;installments?:number;originalCurrency?:Currency;originalAmount?:string;rate?:string;refundOf?:string;sourceAmount?:string;sourceRate?:string;member?:string};
+export const cardChannels={pos:"POS / presencial",internet:"Internet",other:"Otro canal"} as const;
+export type CardChannel=keyof typeof cardChannels;
+export type CardMeta={id:string;name:string;action:"charge"|"payment"|"refund"|"advance";minor:number;chargeType?:ChargeType;installments?:number;firstCut?:string;dueDay?:number;originalCurrency?:Currency;originalMinor?:number;currency?:Currency;pen?:number;rate?:number;refundOf?:string;sourceMinor?:number;sourcePen?:number;sourceRate?:number;member?:string;channel?:CardChannel;advanceFee?:number;advanceFeeCategory?:string};
+export type CardInput={date:string;label:string;category:string;amount:string;type:"charge"|"payment"|"refund"|"advance";account?:string;chargeType?:ChargeType;installments?:number;originalCurrency?:Currency;originalAmount?:string;rate?:string;refundOf?:string;sourceAmount?:string;sourceRate?:string;member?:string;channel?:CardChannel;advanceFee?:string;advanceFeeCategory?:string};
 const uuid=/^card-[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const clean=(s:string,max:number)=>{if(typeof s!=="string"||!s.trim()||s.trim().length>max||/[\u0000-\u001f\u007f]/.test(s))throw Error("Nombre, emisor o concepto inválido.");return s.trim();};
 const day=(n:number)=>Number.isInteger(n)&&n>=1&&n<=28;
@@ -19,8 +21,8 @@ export function validateCard(c:Card):Card{
  if(c.members!==undefined&&(!Array.isArray(c.members)||c.members.length>10||new Set(c.members.map(m=>m.id)).size!==c.members.length||c.members.some(m=>!m||!/^member-[a-f0-9-]{36}$/.test(m.id)||!/^\d{4}$/.test(m.last4))))throw Error("Tarjetas adicionales inválidas.");
  const rateValid=(v:unknown)=>v===undefined||typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=1000;
  if(!rateValid(c.tea)||!rateValid(c.tcea)||c.points!==undefined&&(!Number.isSafeInteger(c.points)||c.points<0||c.points>1e9))throw Error("Condiciones o puntos inválidos.");
- if(c.history!==undefined&&(!Array.isArray(c.history)||c.history.length>200||c.history.some(h=>!h||!validDate(h.date)||!Number.isSafeInteger(h.limit)||h.limit<1||h.limit>maxMinor||!rateValid(h.tea)||!rateValid(h.tcea)||!Number.isSafeInteger(h.points)||h.points<0||h.points>1e9||h.benefit!==undefined&&typeof h.benefit!=="string")))throw Error("Historial crediticio inválido.");
- return {id:c.id,name:clean(c.name,48),issuer:clean(c.issuer,48),last4:c.last4,limit:c.limit,opened:c.opened,cutDay:c.cutDay,dueDay:c.dueDay,archived:c.archived,...(cardCurrency(c)!=="PEN"?{currency:c.currency}:{}),...(c.members?.length?{members:c.members.map(m=>({id:m.id,name:clean(m.name,48),last4:m.last4}))}:{}),...(c.tea!==undefined?{tea:c.tea}:{}),...(c.tcea!==undefined?{tcea:c.tcea}:{}),...(c.benefit?{benefit:clean(c.benefit,160)}:{}),...(c.points!==undefined?{points:c.points}:{}),...(c.history?.length?{history:c.history}: {})};
+ if(c.history!==undefined&&(!Array.isArray(c.history)||c.history.length>200||c.history.some(h=>!h||!validDate(h.date)||!Number.isSafeInteger(h.limit)||h.limit<1||h.limit>maxMinor||!rateValid(h.tea)||!rateValid(h.tcea)||!Number.isSafeInteger(h.points)||h.points<0||h.points>1e9||h.benefit!==undefined&&typeof h.benefit!=="string"||h.product!==undefined&&clean(h.product,48)!==h.product)))throw Error("Historial crediticio inválido.");
+ return {id:c.id,name:clean(c.name,48),issuer:clean(c.issuer,48),...(c.product?.trim()?{product:clean(c.product,48)}:{}),last4:c.last4,limit:c.limit,opened:c.opened,cutDay:c.cutDay,dueDay:c.dueDay,archived:c.archived,...(cardCurrency(c)!=="PEN"?{currency:c.currency}:{}),...(c.members?.length?{members:c.members.map(m=>({id:m.id,name:clean(m.name,48),last4:m.last4}))}:{}),...(c.tea!==undefined?{tea:c.tea}:{}),...(c.tcea!==undefined?{tcea:c.tcea}:{}),...(c.benefit?{benefit:clean(c.benefit,160)}:{}),...(c.points!==undefined?{points:c.points}:{}),...(c.history?.length?{history:c.history}: {})};
 }
 export function decodeCards(raw:string|null):Card[]{
  if(raw===null)return [];
@@ -28,6 +30,10 @@ export function decodeCards(raw:string|null):Card[]{
  if(!Array.isArray(parsed)||parsed.length>50)throw Error("Catálogo de tarjetas inválido.");
  const cards=parsed.map(validateCard);
  if(new Set(cards.map(c=>c.id)).size!==cards.length)throw Error("Tarjetas duplicadas.");
+ for(const c of cards){
+  const h=c.history??[],last=h.at(-1);
+  if(h.some((v,i)=>v.date<c.opened||i>0&&v.date<h[i-1].date)||last&&(last.limit!==c.limit||last.product!==c.product||last.tea!==c.tea||last.tcea!==c.tcea||last.points!==(c.points??0)||last.benefit!==c.benefit))throw Error("Condiciones crediticias históricas incoherentes.");
+ }
  return cards;
 }
 export function activeCardEntries(rows:readonly Entry[],id:string,asOf="2099-12-31"){
@@ -47,9 +53,9 @@ export function replaceCard(cards:Card[],raw:Card,entries:Entry[],date?:string):
  if(old?.members?.some(m=>!c.members?.some(n=>n.id===m.id&&n.name===m.name&&n.last4===m.last4)))throw Error("Las tarjetas adicionales existentes se conservan sin modificación.");
  if(date!==undefined){
   if(!validDate(date)||date<c.opened||old?.history?.some(h=>h.date>date))throw Error("Fecha de condiciones inválida.");
-  const snapshot=(v:Card,d:string):CardChange=>({date:d,limit:v.limit,...(v.tea!==undefined?{tea:v.tea}:{}),...(v.tcea!==undefined?{tcea:v.tcea}:{}),points:v.points??0,...(v.benefit?{benefit:v.benefit}:{})});
+  const snapshot=(v:Card,d:string):CardChange=>({date:d,limit:v.limit,...(v.product?{product:v.product}:{}),...(v.tea!==undefined?{tea:v.tea}:{}),...(v.tcea!==undefined?{tcea:v.tcea}:{}),points:v.points??0,...(v.benefit?{benefit:v.benefit}:{})});
   const h=old?.history??(old?[snapshot(old,old.opened)]:[]);
-  const changed=!old||old.limit!==c.limit||old.tea!==c.tea||old.tcea!==c.tcea||(old.points??0)!==(c.points??0)||old.benefit!==c.benefit;
+  const changed=!old||old.limit!==c.limit||old.product!==c.product||old.tea!==c.tea||old.tcea!==c.tcea||(old.points??0)!==(c.points??0)||old.benefit!==c.benefit;
   c=validateCard({...c,history:changed?[...h,snapshot(c,date)]:h});
  }
  return old?cards.map(x=>x.id===c.id?c:x):[...cards,c];
@@ -68,13 +74,15 @@ function entryFromMeta(id:string,date:string,label:string,category:string,accoun
  label=clean(label,100);const name=clean(meta.name,48),amount=meta.minor,liability="Pasivo:"+meta.id,currency=cardCurrency(meta),pen=currency==="PEN"?amount:meta.pen!;
  if(!currencies.includes(currency)||!Number.isSafeInteger(pen)||pen<1||pen>maxMinor)throw Error("Valoración PEN inválida.");
  if(currency!=="PEN"&&(meta.action==="charge"||meta.action==="advance")&&(!validRate(meta.rate)||toPen(amount,meta.rate)!==pen))throw Error("Tipo de cambio de cargo inválido.");
+ if(meta.channel!==undefined&&(meta.action!=="charge"||meta.chargeType!=="purchase"||!Object.hasOwn(cardChannels,meta.channel)))throw Error("Canal de compra inválido.");
+ if((meta.advanceFee!==undefined||meta.advanceFeeCategory!==undefined)&&meta.action!=="advance")throw Error("Comisión retenida solo aplicable a una disposición.");
  if(meta.action==="charge"){
   const c=catalog.categories.find(c=>c.id===category);
   if(!c||(!history&&c.archived)||c.type==="income"||account!==meta.id)throw Error("Categoría de gasto inválida.");
   if(!meta.chargeType||!Object.hasOwn(chargeLabels,meta.chargeType)||!Number.isInteger(meta.installments)||meta.installments!<1||meta.installments!>36||meta.installments!>amount||meta.chargeType!=="purchase"&&meta.installments!==1||!meta.firstCut||!validDate(meta.firstCut)||!day(Number(meta.firstCut.slice(8)))||meta.firstCut!==firstCut(date,Number(meta.firstCut.slice(8)))||!day(meta.dueDay!))throw Error("Fechas o cuotas inválidas.");
   if(!currencies.includes(meta.originalCurrency!)||!Number.isSafeInteger(meta.originalMinor)||meta.originalMinor!<1||meta.originalMinor!>maxMinor||(meta.originalCurrency===currency&&meta.originalMinor!==amount)||meta.chargeType!=="purchase"&&meta.originalCurrency!==currency)throw Error("Importe original inválido.");
   if(!validDate(installmentsOf(meta).at(-1)!.due))throw Error("El cronograma supera el horizonte admitido.");
-  const canonical:CardMeta={id:meta.id,name,action:"charge",minor:amount,chargeType:meta.chargeType,installments:meta.installments,firstCut:meta.firstCut,dueDay:meta.dueDay,originalCurrency:meta.originalCurrency,originalMinor:meta.originalMinor,...(currency!=="PEN"?{currency,pen,rate:meta.rate}:{}),...(meta.member?{member:clean(meta.member,64)}:{})};
+  const canonical:CardMeta={id:meta.id,name,action:"charge",minor:amount,chargeType:meta.chargeType,installments:meta.installments,firstCut:meta.firstCut,dueDay:meta.dueDay,originalCurrency:meta.originalCurrency,originalMinor:meta.originalMinor,...(currency!=="PEN"?{currency,pen,rate:meta.rate}:{}),...(meta.member?{member:clean(meta.member,64)}:{}),...(meta.channel?{channel:meta.channel}:{})};
   return {id,date,label,category,account,amount:-pen,kind:"expense",card:canonical,postings:[{account:"Gasto:"+category,debit:pen,credit:0},{account:liability,debit:0,credit:pen}]};
  }
  if(meta.action==="refund"){
@@ -87,7 +95,14 @@ function entryFromMeta(id:string,date:string,label:string,category:string,accoun
  const sourceCurrency=currencyOf(source);
  if(meta.action==="advance"){
   if(sourceCurrency!==currency||meta.installments!==1||!meta.firstCut||!validDate(meta.firstCut)||!day(Number(meta.firstCut.slice(8)))||meta.firstCut!==firstCut(date,Number(meta.firstCut.slice(8)))||!day(meta.dueDay!)||!validDate(installmentsOf(meta)[0].due))throw Error("Cuenta o ciclo de disposición inválido.");
-  return {id,date,label,category:"Disposición de efectivo",account,amount:pen,kind:"transfer",card:{id:meta.id,name,action:"advance",minor:amount,installments:1,firstCut:meta.firstCut,dueDay:meta.dueDay,...(currency!=="PEN"?{currency,pen,rate:meta.rate}:{})},postings:[{account:"Activo:"+account,debit:pen,credit:0},{account:liability,debit:0,credit:pen}],...(currency!=="PEN"?{legs:[{account,currency,minor:amount,pen}]}:{})};
+  const fee=meta.advanceFee??0;
+  if(!Number.isSafeInteger(fee)||fee<0||fee>=amount||fee===0&&meta.advanceFeeCategory!==undefined)throw Error("La comisión retenida debe ser menor que la deuda bruta.");
+  const net=amount-fee,netPen=currency==="PEN"?net:toPen(net,meta.rate!),feePen=pen-netPen;
+  if(fee){
+   const c=catalog.categories.find(c=>c.id===meta.advanceFeeCategory);
+   if(!c||(!history&&c.archived)||c.type==="income"||feePen<=0)throw Error("Categoría o valoración de comisión retenida inválida.");
+  }
+  return {id,date,label,category:"Disposición de efectivo",account,amount:pen,kind:"transfer",card:{id:meta.id,name,action:"advance",minor:amount,installments:1,firstCut:meta.firstCut,dueDay:meta.dueDay,...(currency!=="PEN"?{currency,pen,rate:meta.rate}:{}),...(fee?{advanceFee:fee,advanceFeeCategory:meta.advanceFeeCategory}:{})},postings:[{account:"Activo:"+account,debit:netPen,credit:0},{account:liability,debit:0,credit:pen},...(fee?[{account:"Gasto:"+meta.advanceFeeCategory,debit:feePen,credit:0}]:[])],...(currency!=="PEN"?{legs:[{account,currency,minor:net,pen:netPen}]}:{})};
  }
  if(meta.action!=="payment")throw Error("Tipo de operación de tarjeta inválido.");
  const cross=sourceCurrency!==currency,sourceMinor=cross?meta.sourceMinor!:amount,sourcePen=cross?meta.sourcePen!:pen;
@@ -100,14 +115,16 @@ function entryFromMeta(id:string,date:string,label:string,category:string,accoun
 export function buildCardEntry(card:Card,input:CardInput,id:string,entries:Entry[],catalog:Catalog,today:string):Entry{
  if(!validDate(input.date)||input.date<card.opened||input.date>today||entries.some(e=>e.card?.id===card.id&&e.date>input.date)||card.archived)throw Error("Fecha anterior a la apertura/última operación, futura o tarjeta archivada.");
  const amount=parseCents(input.amount),debt=cardDebt(entries,card.id),billing=cardCurrency(card);
+ if(input.channel!==undefined&&(input.type!=="charge"||(input.chargeType??"purchase")!=="purchase"))throw Error("El canal corresponde a una compra.");
+ if(input.type!=="advance"&&(input.advanceFee||input.advanceFeeCategory))throw Error("La comisión retenida corresponde a una disposición.");
  if(input.type==="charge"||input.type==="advance"){
   if(debt+amount>card.limit)throw Error("El importe supera la línea disponible.");
   const rate=billing==="PEN"?undefined:parseRate(input.rate??""),valuation=rate?{currency:billing,rate,pen:toPen(amount,rate)}:{};
-  if(input.type==="advance")return entryFromMeta(id,input.date,input.label,"Disposición de efectivo",input.account??"",{id:card.id,name:card.name,action:"advance",minor:amount,installments:1,firstCut:firstCut(input.date,card.cutDay),dueDay:card.dueDay,...valuation},catalog);
+  if(input.type==="advance"){const fee=input.advanceFee?.trim()?parseOpening(input.advanceFee):0;return entryFromMeta(id,input.date,input.label,"Disposición de efectivo",input.account??"",{id:card.id,name:card.name,action:"advance",minor:amount,installments:1,firstCut:firstCut(input.date,card.cutDay),dueDay:card.dueDay,...valuation,...(fee?{advanceFee:fee,advanceFeeCategory:input.advanceFeeCategory}:{})},catalog);}
   const type=input.chargeType??"purchase",currency=input.originalCurrency??billing;
   const member=input.member?card.members?.find(m=>m.id===input.member):undefined;
   if(input.member&&!member)throw Error("Tarjeta adicional no encontrada.");
-  return entryFromMeta(id,input.date,input.label,input.category,card.id,{id:card.id,name:card.name,action:"charge",minor:amount,chargeType:type,installments:input.installments??1,firstCut:firstCut(input.date,card.cutDay),dueDay:card.dueDay,originalCurrency:currency,originalMinor:currency===billing?amount:parseCents(input.originalAmount??""),...valuation,...(member?{member:member.name+" · "+member.last4}:{})},catalog);
+  return entryFromMeta(id,input.date,input.label,input.category,card.id,{id:card.id,name:card.name,action:"charge",minor:amount,chargeType:type,installments:input.installments??1,firstCut:firstCut(input.date,card.cutDay),dueDay:card.dueDay,originalCurrency:currency,originalMinor:currency===billing?amount:parseCents(input.originalAmount??""),...valuation,...(member?{member:member.name+" · "+member.last4}:{}),...(input.channel?{channel:input.channel}:{})},catalog);
  }
  if(input.type!=="payment"&&input.type!=="refund"||amount>debt)throw Error("El importe no puede superar la deuda pendiente.");
  const book=cardBookValue(entries,card.id);
@@ -151,4 +168,49 @@ export function reverseCardEntry(card:Card,original:Entry,id:string,entries:Entr
  if(card.archived||original.card?.id!==card.id||latestCardOperation(entries,card.id)?.id!==original.id)throw Error("Solo se permite revertir la última operación vigente de una tarjeta activa.");
  if((original.card.action==="payment"||original.card.action==="refund")&&cardDebt(entries,card.id)+original.card.minor>card.limit)throw Error("La reversión superaría la línea de crédito actual.");
  return rebuildCardReversal(original,id,entries);
+}
+
+export function cardCycleOverview(rows:readonly Entry[],id:string,asOf:string){
+ const schedule=cardSchedule(rows,id,asOf);
+ const pending=schedule.reduce((n,r)=>n+r.pending,0);
+ const billed=schedule.filter(r=>r.close<=asOf).reduce((n,r)=>n+r.pending,0);
+ const overdue=schedule.filter(r=>r.due<asOf).reduce((n,r)=>n+r.pending,0);
+ return {pending,billed,overdue,unbilled:pending-billed};
+}
+// Replay insertion order, not accounting date: a later reversal may have the
+// original posting date, but its applicability depends on what was active then.
+// Historical credit limits are not inferred from current terms.
+export function assertCardHistory(rows:readonly Entry[],cards:readonly Card[]){
+ const prior:Entry[]=[];
+ for(const e of [...rows].reverse()){
+  if(!e.card)continue;
+  const m=e.card,c=cards.find(c=>c.id===m.id);
+  if(!c||cardCurrency(c)!==cardCurrency(m)||e.date<c.opened)throw Error("Referencia de tarjeta inválida.");
+  const debt=cardDebt(prior,c.id),book=cardBookValue(prior,c.id);
+  if(e.kind==="reversal"){
+   const original=latestCardOperation(prior,c.id);
+   if(!original||original.id!==e.reversalOf||JSON.stringify(rebuildCardReversal(original,e.id,prior))!==JSON.stringify(e))throw Error("Reversión de tarjeta fuera de secuencia.");
+  }else{
+   if((m.action==="charge"||m.action==="advance")&&(m.firstCut!==firstCut(e.date,c.cutDay)||m.dueDay!==c.dueDay))throw Error("Ciclo histórico incoherente.");
+   if(m.member&&!c.members?.some(member=>member.name+" · "+member.last4===m.member))throw Error("Tarjeta adicional histórica desconocida.");
+   if(prior.some(p=>p.card?.id===c.id&&p.date>e.date))throw Error("Operación de tarjeta retroactiva.");
+   if(m.action==="payment"||m.action==="refund"){
+    if(m.minor>debt||debt<=0)throw Error("Abono o devolución supera la deuda histórica.");
+    if(m.action==="refund"){
+     const purchase=activeCardEntries(prior,c.id).find(p=>p.id===m.refundOf&&p.card?.action==="charge"&&p.card.chargeType==="purchase");
+     if(!purchase||purchase.category!==e.category||m.minor>refundRemaining(prior,c.id,purchase.id))throw Error("Devolución sin compra vigente o superior al saldo reembolsable.");
+    }
+    if(cardCurrency(c)!=="PEN"){
+     const expected=m.minor===debt?book:Number((BigInt(book)*BigInt(m.minor)+BigInt(Math.floor(debt/2)))/BigInt(debt));
+     if(expected!==m.pen||expected<=0||m.minor<debt&&expected>=book)throw Error("Valor histórico del pasivo incoherente.");
+    }
+   }
+  }
+  prior.unshift(e);
+  if(cardDebt(prior,c.id)<0||cardBookValue(prior,c.id)<0)throw Error("Pasivo de tarjeta negativo.");
+ }
+ for(const c of cards){
+  const debt=cardDebt(prior,c.id);
+  if(debt>c.limit||c.archived&&debt!==0||cardSchedule(prior,c.id).reduce((n,i)=>n+i.pending,0)!==debt)throw Error("Deuda, línea o cronograma de tarjeta incoherentes.");
+ }
 }
