@@ -8,6 +8,8 @@ import {assertOpenDate,verifyClosed} from "./period-close";
 import {readCatalog} from "./local-catalog";
 import type {Catalog} from "./catalog";
 import {decodeOperations,confirmOccurrence,todayLima} from "./operations";
+import {readGuarantees} from "./local-collateral";
+import {assertGuaranteeHistory} from "./loan-collateral";
 import {readCards} from "./local-cards";
 import {buildCardEntry,reverseCardEntry,assertCardHistory,type CardInput} from "./cards";
 import {buildLoanOpening,buildLoanPayment,reverseLoanEntry,type Contract,type RefinanceTerms,type LoanPaymentOptions} from "./loans";
@@ -46,6 +48,7 @@ async function commit(workspaceId:string,role:Role,action:"post"|"reverse",make:
   if(existing){if(JSON.stringify(existing)===JSON.stringify(entry))return existing;throw new Error("El identificador ya pertenece a otra operación.");}
   assertOpenDate(closed,entry.date);
   assertFxHistory([entry,...all],catalog);
+  assertGuaranteeHistory(readGuarantees(workspaceId),[entry,...all]);
   if(all.length>=1000)throw new Error("La demostración admite hasta 1000 movimientos nuevos por espacio.");
   try{localStorage.setItem(key,JSON.stringify([entry,...all]));}catch{throw new Error("No se pudo guardar en este navegador. Verifica el almacenamiento local.");}
   listeners.forEach(fn=>fn());return entry;

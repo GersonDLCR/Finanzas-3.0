@@ -81,3 +81,5 @@ v0.35 — [Auditoría de divisas y medios de pago](docs/AUDITORIA_V035.md): vent
 v0.36 — [Auditoría de tarjetas](docs/AUDITORIA_V036.md): disposición con deuda bruta, neto y comisión, canales, producto versionado, deuda facturada/proyectada/vencida y verificación histórica.
 
 v0.37 — [Auditoría de préstamos y deudas](docs/AUDITORIA_V037.md): cronograma pactado, frecuencia cada quince días, aplicación explícita por componente y mora confirmada con referencia única.
+
+v0.38 — [Auditoría de amortización y garantías](docs/AUDITORIA_V038.md): comparación de plazo y cuotas, adelanto íntegro según pacto, vínculo patrimonial y aval con liberación referenciada.
