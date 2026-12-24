@@ -265,3 +265,8 @@ Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02
 - Bruto, neto y comisión retenida en disposición autorizada declarada PEN/USD/EUR; resultado no duplicado, reversión completa, registro de canal y producto con historial de condiciones, separación de facturado/no facturado/vencido.
 - Reconstrucción de deuda/ciclo y reversión de tarjeta en escritura y recuperación; no certifica el emisor ni sus condiciones.
 - Próximos pendientes en tarjetas: deuda inicial, estados del emisor, trazabilidad de evidencia, aplicación contractual, pago combinado cuenta/tarjeta y reversión de periodos cerrados. Continuar auditoría de préstamos y deudas según RF-025–034 y ampliaciones vinculadas.
+
+## Auditoría funcional v0.37 (ola 06)
+- Contraste de RF-025–035 y AMP-014/015: 56/135 contrastados, 15 validados localmente, 37 parciales, 4 bloqueados y 79 pendientes.
+- Cronograma pactado por fechas y componentes exactos, frecuencia cada 15 días, pago explícito por componente sin duplicación del capital como gasto/ingreso, mora real con referencia única y reversión. Conservación de datos e histórico.
+- Continúan pendientes garantías/garantes vinculados, recálculo de plazo/cuota/adelanto con vista previa, devengo, evidencia de pago, modificación de pactados y ajustes especializados tras cierre. Priorizar estas brechas antes del siguiente gran bloque (presupuestos y patrimonio).
