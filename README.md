@@ -79,3 +79,5 @@ v0.34 — [Auditoría de movimientos y conciliación](docs/AUDITORIA_V034.md): c
 v0.35 — [Auditoría de divisas y medios de pago](docs/AUDITORIA_V035.md): venta de divisa a PEN con costo promedio histórico verificable y resultado separado; control de distribución de pagos.
 
 v0.36 — [Auditoría de tarjetas](docs/AUDITORIA_V036.md): disposición con deuda bruta, neto y comisión, canales, producto versionado, deuda facturada/proyectada/vencida y verificación histórica.
+
+v0.37 — [Auditoría de préstamos y deudas](docs/AUDITORIA_V037.md): cronograma pactado, frecuencia cada quince días, aplicación explícita por componente y mora confirmada con referencia única.
