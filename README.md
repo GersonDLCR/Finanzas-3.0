@@ -75,3 +75,5 @@ v0.32 — Inicio de auditoría funcional E02/E03: matriz de los 135 requisitos, 
 v0.33 — Auditoría del cierre local y ajustes entre meses. [Informe de ola 02](docs/AUDITORIA_V033.md). El cierre bloquea nuevos asientos y aperturas retroactivas por espacio; la reversión general puede contabilizarse en el periodo abierto. La corrección especializada posterior sigue pendiente.
 
 v0.34 — [Auditoría de movimientos y conciliación](docs/AUDITORIA_V034.md): comisiones PEN separadas en transferencias, descuentos/recargos por línea, importación local de extractos CSV con deduplicación y controles para archivar cuentas.
+
+v0.35 — [Auditoría de divisas y medios de pago](docs/AUDITORIA_V035.md): venta de divisa a PEN con costo promedio histórico verificable y resultado separado; control de distribución de pagos.
