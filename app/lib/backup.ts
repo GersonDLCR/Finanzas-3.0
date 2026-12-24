@@ -2,7 +2,7 @@
 import {decodeWorkspaces,workspaceKey,type Workspace} from "./workspaces.ts";
 import {decodeCatalog} from "./catalog.ts";
 import {decodeEntries,assertFxHistory} from "./ledger.ts";
-import {decodeCards} from "./cards.ts";
+import {decodeCards,assertCardHistory} from "./cards.ts";
 import {decodeOperations,checkOccurrenceHistory} from "./operations.ts";
 import {decodePlanning} from "./planning.ts";
 import {decodeValuations} from "./assets.ts";
@@ -76,7 +76,7 @@ export function inspectRaw(data:RawData):Inspection{
    if(ops)check("Historial recurrente",()=>checkOccurrenceHistory(ops.rules,entries));
    const ids=new Set(entries.map(e=>e.id)),movementIds=new Set([...ids,...(space.id==="personal"?movements.map(m=>m.id):[])]),has=(id:string)=>!id||ids.has(id);
    check("Referencias a asientos",()=>{if(insights&&[...insights.reminders,...insights.documents].some(v=>!has(v.entry))||fleet?.links.some(v=>!has(v.entry))||work?.links.some(v=>!has(v.entry))||tax?.payments.some(v=>!has(v.entry))||tax?.evidence.some(v=>!has(v.business))||ops?.matches.some(m=>m.allocations.some(a=>!movementIds.has(a.movement))))throw Error("Asiento ausente.");});
-   check("Referencias de tarjetas",()=>{if(cards&&entries.some(e=>e.card&&!cards.some(c=>c.id===e.card!.id)))throw Error("Tarjeta ausente.");});
+   if(cards)check("Historial de tarjetas",()=>assertCardHistory(entries,cards));
    check("Referencias de vehículos y trabajo",()=>{if(vehicles&&(entries.some(e=>e.vehicle&&!vehicles.vehicles.some(v=>v.id===e.vehicle!.id))||work?.shifts.some(s=>s.vehicle&&!vehicles.vehicles.some(v=>v.id===s.vehicle))))throw Error("Vehículo ausente.");if(work&&entries.some(e=>e.work&&!work.shifts.some(s=>s.id===e.work!.shift)))throw Error("Jornada ausente.");});
    check("Referencias de patrimonio",()=>{if(values?.some(v=>!ids.has(v.asset)))throw Error("Activo ausente.");});
   }

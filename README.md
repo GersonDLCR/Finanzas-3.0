@@ -77,3 +77,5 @@ v0.33 — Auditoría del cierre local y ajustes entre meses. [Informe de ola 02]
 v0.34 — [Auditoría de movimientos y conciliación](docs/AUDITORIA_V034.md): comisiones PEN separadas en transferencias, descuentos/recargos por línea, importación local de extractos CSV con deduplicación y controles para archivar cuentas.
 
 v0.35 — [Auditoría de divisas y medios de pago](docs/AUDITORIA_V035.md): venta de divisa a PEN con costo promedio histórico verificable y resultado separado; control de distribución de pagos.
+
+v0.36 — [Auditoría de tarjetas](docs/AUDITORIA_V036.md): disposición con deuda bruta, neto y comisión, canales, producto versionado, deuda facturada/proyectada/vencida y verificación histórica.

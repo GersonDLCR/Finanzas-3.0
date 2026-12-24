@@ -259,3 +259,9 @@ Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02
 - RF-008 y AMP-010: venta USD/EUR a PEN, costo promedio por cuenta verificable, resultado realizado separado de comisión; bloquea stock insuficiente, historias incompatibles y operaciones retroactivas que alterarían un costo confirmado.
 - RF-005 y AMP-008: distribución combinada entre cuentas con indicador de saldo pendiente/exceso. No se habilita mezcla con tarjetas todavía.
 - Se conserva el histórico; otras salidas siguen con valoración anterior. RF-008, AMP-008/009/010 permanecen parciales. No se agrega fuente de tipo de cambio externo.
+
+## Auditoría funcional v0.36 (ola 05)
+- 14 IDs nuevos contrastados en tarjetas: RF-013–024 y AMP-012/013. 43/135 contrastados: 11 validados localmente, 28 parciales, 4 bloqueados, 92 pendientes. Controles suplementarios: 10 parciales, 120 abiertos.
+- Bruto, neto y comisión retenida en disposición autorizada declarada PEN/USD/EUR; resultado no duplicado, reversión completa, registro de canal y producto con historial de condiciones, separación de facturado/no facturado/vencido.
+- Reconstrucción de deuda/ciclo y reversión de tarjeta en escritura y recuperación; no certifica el emisor ni sus condiciones.
+- Próximos pendientes en tarjetas: deuda inicial, estados del emisor, trazabilidad de evidencia, aplicación contractual, pago combinado cuenta/tarjeta y reversión de periodos cerrados. Continuar auditoría de préstamos y deudas según RF-025–034 y ampliaciones vinculadas.

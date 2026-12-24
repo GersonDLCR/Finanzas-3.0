@@ -452,3 +452,7 @@ th{font-size:11px;padding:12px 10px;color:var(--muted)}td{font-size:13px;padding
 .statement-import .field,.statement-import input,.statement-import select,.statement-import .section-head,.statement-import .section-head>div{min-width:0;max-width:100%}
 .statement-import input[type=file],.statement-import select{width:100%}
 .statement-import .info-note{overflow-wrap:anywhere}
+
+/* Card debt breakdown: billed, unbilled and overdue are distinct amounts. */
+.cards-page .detail-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:900px){.cards-page .detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
