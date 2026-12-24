@@ -254,3 +254,8 @@ Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02
 - RF-009: plantilla de extractos CSV, deduplicación por cuenta/fecha/referencia y conflicto de importe/moneda, importación atómica, selección para conciliación y copia.
 - RF-011: archivo nuevo bloqueado por saldo, movimientos futuros, reglas y metas activas; sin cambiar cuentas ya archivadas.
 - RF-008 permanece parcial: valoración común en PEN no equivale a coste histórico ni diferencia cambiaria realizada. Se prioriza una política completa y compatible con asientos ya cerrados. Pago mixto con tarjetas y fondos insuficientes siguen pendientes.
+
+## Auditoría funcional v0.35 (ola 04)
+- RF-008 y AMP-010: venta USD/EUR a PEN, costo promedio por cuenta verificable, resultado realizado separado de comisión; bloquea stock insuficiente, historias incompatibles y operaciones retroactivas que alterarían un costo confirmado.
+- RF-005 y AMP-008: distribución combinada entre cuentas con indicador de saldo pendiente/exceso. No se habilita mezcla con tarjetas todavía.
+- Se conserva el histórico; otras salidas siguen con valoración anterior. RF-008, AMP-008/009/010 permanecen parciales. No se agrega fuente de tipo de cambio externo.

@@ -1,7 +1,7 @@
 // E12: versioned local demo backups; no credentials, cookies or unrelated origin storage.
 import {decodeWorkspaces,workspaceKey,type Workspace} from "./workspaces.ts";
 import {decodeCatalog} from "./catalog.ts";
-import {decodeEntries} from "./ledger.ts";
+import {decodeEntries,assertFxHistory} from "./ledger.ts";
 import {decodeCards} from "./cards.ts";
 import {decodeOperations,checkOccurrenceHistory} from "./operations.ts";
 import {decodePlanning} from "./planning.ts";
@@ -54,6 +54,7 @@ export function inspectRaw(data:RawData):Inspection{
      if(p.postings!==undefined&&(!Array.isArray(p.postings)||p.postings.length!==e.postings.length||p.postings.some((v:typeof e.postings[number],j:number)=>!v||v.account!==e.postings[j].account||v.debit!==e.postings[j].debit||v.credit!==e.postings[j].credit)))throw Error("Asiento alterado.");
      if(e.postings.reduce((n,v)=>n+v.debit-v.credit,0)!==0)throw Error("Asiento desequilibrado.");
     }}
+   assertFxHistory(decoded,catalog);
    return decoded;
   });
   row.entries=entries?.length??0;result.entries+=row.entries;
