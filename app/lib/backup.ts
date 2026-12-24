@@ -5,6 +5,7 @@ import {decodeEntries,assertFxHistory} from "./ledger.ts";
 import {decodeCards,assertCardHistory} from "./cards.ts";
 import {decodeOperations,checkOccurrenceHistory} from "./operations.ts";
 import {decodePlanning} from "./planning.ts";
+import {collateralSuffix,decodeGuarantees,assertGuaranteeHistory} from "./loan-collateral.ts";
 import {decodeValuations} from "./assets.ts";
 import {decodeVehicles} from "./vehicles.ts";
 import {decodeFleet} from "./fleet.ts";
@@ -15,7 +16,7 @@ import {decodeInsights} from "./insights.ts";
 import {closeSuffix,decodePeriodClose,verifyClosed} from "./period-close.ts";
 import {movements} from "./demo.ts";
 export const registryKey="gliwy:spaces:v1";
-export const suffixes=["",":catalog:v1",":cards:v1",":operations:v1",":planning:v1",":assets-values:v1",":vehicles:v1",":fleet:v1",":work:v1",":business:v1",":tax:v1",":insights:v1",closeSuffix] as const;
+export const suffixes=["",":catalog:v1",":cards:v1",":operations:v1",":planning:v1",":assets-values:v1",collateralSuffix,":vehicles:v1",":fleet:v1",":work:v1",":business:v1",":tax:v1",":insights:v1",closeSuffix] as const;
 export const maxBackupBytes=12*1024*1024;
 export type RawData=Record<string,string>;
 export type BackupPayload={format:"gliwy-local",version:1,createdAt:string,data:RawData};
@@ -63,6 +64,7 @@ export function inspectRaw(data:RawData):Inspection{
   const cards=check("Tarjetas",()=>decodeCards(raw(":cards:v1")));
   const ops=catalog&&check("Recurrentes y conciliaciones",()=>decodeOperations(raw(":operations:v1"),catalog));
   const planning=catalog&&check("Presupuestos y metas",()=>decodePlanning(raw(":planning:v1"),catalog));
+  const guarantees=check("Garantías",()=>decodeGuarantees(raw(collateralSuffix)));
   const values=check("Valoraciones",()=>decodeValuations(raw(":assets-values:v1")));
   const vehicles=check("Vehículos",()=>decodeVehicles(raw(":vehicles:v1")));
   const fleet=vehicles&&check("Expedientes vehiculares",()=>decodeFleet(raw(":fleet:v1"),vehicles));
@@ -71,11 +73,12 @@ export function inspectRaw(data:RawData):Inspection{
   const tax=check("Tributación",()=>decodeTax(raw(":tax:v1")));
   const insights=check("Agenda y documentos",()=>decodeInsights(raw(":insights:v1")));
   const count=(obj:unknown):number=>Array.isArray(obj)?obj.length:obj&&typeof obj==="object"?Object.values(obj).reduce<number>((n,v)=>n+(Array.isArray(v)?v.length:0),0):0;
-  row.records=[cards,ops,planning,values,vehicles,fleet,work,business,tax,insights,closing].reduce<number>((n,v)=>n+count(v),0);
+  row.records=[cards,ops,planning,values,guarantees,vehicles,fleet,work,business,tax,insights,closing].reduce<number>((n,v)=>n+count(v),0);
   if(entries){
    if(ops)check("Historial recurrente",()=>checkOccurrenceHistory(ops.rules,entries));
    const ids=new Set(entries.map(e=>e.id)),movementIds=new Set([...ids,...(space.id==="personal"?movements.map(m=>m.id):[])]),has=(id:string)=>!id||ids.has(id);
    check("Referencias a asientos",()=>{if(insights&&[...insights.reminders,...insights.documents].some(v=>!has(v.entry))||fleet?.links.some(v=>!has(v.entry))||work?.links.some(v=>!has(v.entry))||tax?.payments.some(v=>!has(v.entry))||tax?.evidence.some(v=>!has(v.business))||ops?.matches.some(m=>m.allocations.some(a=>!movementIds.has(a.movement))))throw Error("Asiento ausente.");});
+   if(guarantees)check("Historial de garantías",()=>assertGuaranteeHistory(guarantees,entries));
    if(cards)check("Historial de tarjetas",()=>assertCardHistory(entries,cards));
    check("Referencias de vehículos y trabajo",()=>{if(vehicles&&(entries.some(e=>e.vehicle&&!vehicles.vehicles.some(v=>v.id===e.vehicle!.id))||work?.shifts.some(s=>s.vehicle&&!vehicles.vehicles.some(v=>v.id===s.vehicle))))throw Error("Vehículo ausente.");if(work&&entries.some(e=>e.work&&!work.shifts.some(s=>s.id===e.work!.shift)))throw Error("Jornada ausente.");});
    check("Referencias de patrimonio",()=>{if(values?.some(v=>!ids.has(v.asset)))throw Error("Activo ausente.");});

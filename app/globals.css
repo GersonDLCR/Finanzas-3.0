@@ -466,3 +466,7 @@ th{font-size:11px;padding:12px 10px;color:var(--muted)}td{font-size:13px;padding
 
 .loan-detail-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.loan-component-remaining{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 @media(max-width:900px){.loan-detail-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.prepay-option{display:grid;gap:7px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow-wrap:anywhere}
+.prepay-option:has(input:checked){border-color:var(--accent);outline:1px solid var(--accent)}
+.prepay-option .check-inline input{width:auto;flex-shrink:0}

@@ -13,7 +13,7 @@ F4-AMP-011,Cuentas y movimientos,"Conciliación parcial, múltiple y desconcilia
 F4-AMP-012,Tarjetas,Registro de operación autorizada de obtención de liquidez,E04,DEMO_OPERATIVO,Registro de disposición autorizada ya ejecutada.
 F4-AMP-013,Tarjetas,Simulación de financiación y pago mínimo,E04,DEMO_OPERATIVO,Simuladores aislados de financiación/pago mínimo.
 F4-AMP-014,Préstamos,Historial de cumplimiento contractual,E05,DEMO_OPERATIVO,"Cronograma e historial de pagos, mora y reversiones."
-F4-AMP-015,Préstamos,"Simulación de amortización, adelanto y refinanciación",E05,PARCIAL,Amortización y refinanciación; escenarios limitados.
+F4-AMP-015,Préstamos,"Simulación de amortización, adelanto y refinanciación",E05,PARCIAL,"Comparación de escenarios regulares y adelanto sin recálculo, refinanciación aislada."
 F4-AMP-016,Vehículos,Inventario individual de neumáticos y costo de ciclo de vida,E07,PARCIAL,"Neumáticos individuales y costos vinculados, sin ciclo integral."
 F4-AMP-017,Vehículos,Manuales de fabricante versionados,E07,PARCIAL,"Referencias manuales, no repositorio versionado de archivos."
 F4-AMP-018,Trabajo y taxi,Jornada por servicio o resumen y canal,E08,DEMO_OPERATIVO,Jornada con canales y resumen.
@@ -66,8 +66,8 @@ F4-RF-028,Préstamos y deudas,"Interés simple/compuesto, TEA/TCEA y tasas pacta
 F4-RF-029,Préstamos y deudas,Cobros y pagos parciales por componente,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
 F4-RF-030,Préstamos y deudas,Mora y tiempo de atraso,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
 F4-RF-031,Préstamos y deudas,Refinanciación con capital adicional y nueva tasa,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
-F4-RF-032,Préstamos y deudas,Amortización anticipada y adelanto con recálculo,E05,PARCIAL,Amortización de capital; adelantos/recálculos con variantes limitadas.
-F4-RF-033,Préstamos y deudas,Garantías y garantes,E05,PARCIAL,Garantías referenciales; sin registro integral de garantes.
+F4-RF-032,Préstamos y deudas,Amortización anticipada y adelanto con recálculo,E05,PARCIAL,Comparativa plazo/importe y adelanto íntegro; revisión de pactados pendiente.
+F4-RF-033,Préstamos y deudas,Garantías y garantes,E05,PARCIAL,"Vínculo patrimonial, aval ficticio y liberación referenciada; archivo privado pendiente."
 F4-RF-034,Préstamos y deudas,Reversión de pagos,E05,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E05.
 F4-RF-035,Préstamos y deudas,Comprobante de pago y fecha/hora,E05,PARCIAL,Constancia local; no comprobante oficial ni hora de operación garantizada.
 F4-RF-036,Préstamos y deudas,Facturas por pagar y cobrar,E09,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E09.

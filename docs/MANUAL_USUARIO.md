@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.37)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.38)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -140,3 +140,8 @@ Al repartir un ingreso o gasto entre dos a cinco cuentas, completa el total PEN,
 - Al registrar un pago o cobro, puedes mantener el orden automático por cuota o activar **Aplicar por componente según el pago real**. Introduce el total y los importes efectivamente destinados a capital, interés, comisión y seguro. La distribución debe coincidir con el total y cada saldo pendiente. Un pago exclusivo de interés deja intacto el capital. El cronograma muestra importes originales y remanentes; la constancia local identifica el tipo de aplicación.
 - En Registrar mora, indica el monto confirmado que ya se pagó/cobró y una referencia única del cargo. Solo se habilita cuando hay atraso; la referencia no se puede reutilizar aunque se revierta el asiento. No se infiere la mora sin documento contractual. No se publica ningún cobro hipotético.
 - Los planes pactados no admiten amortización o refinanciación con recálculo automático hasta desarrollar una nueva versión explícita. Simular refinanciación permite probar un plan regular alternativo sin guardar ni cambiar el contrato. La moneda, los datos iniciales y los asientos de periodos cerrados conservan las reglas anteriores.
+
+### Préstamos y deudas: amortización, adelanto y garantías (v0.38)
+- Amortizar capital: introduce el abono real, fecha y cuenta; compara mantener el número de cuotas o reducir el plazo. Revisa primera cuota, fecha final e importe total con el abono antes de confirmar. El modelo divide capital en partes iguales y reinicia vencimientos; solo admite cuotas futuras completas de cronogramas calculados.
+- Adelantar cuotas: indica cuántas cuotas completas futuras deseas pagar/cobrar. Se muestran importe y componentes pactados; no se modifican fechas ni costos de las cuotas restantes. No confundir con amortizar exclusivamente capital.
+- Garantías vinculadas: en la ficha del contrato registra un alias ficticio de aval, o en Deudas un bien patrimonial existente. Incluye referencia de respaldo. El registro no añade activos ni contabiliza ingresos/gastos. Si el bien está gravado, no se puede vender ni dar de baja hasta registrar liberación documentada, incluso si la deuda se liquidó. La liberación no borra historial ni certifica efectos jurídicos.

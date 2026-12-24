@@ -9,8 +9,9 @@ export type Method="effective"|"simple";
 export type Contract={direction:Direction;party:string;principal:number;annualRate:number;method:Method;frequency:Frequency;count:number;fee:number;insurance:number;guarantee?:string;currency?:Currency;rate?:number;customSchedule?:PactInstallment[]};
 export type Components={capital:number;interest:number;fee:number;insurance:number};
 export type PactInstallment=Components&{due:string};
-export type LoanPaymentOptions={allocation?:Components;moraReference?:true};
-export type LoanMeta={id:string;name:string;direction:Direction;action:"open";contract:Contract}|{id:string;name:string;direction:Direction;action:"settle";allocation:Components;reference?:string;currency?:Currency;variant?:"prepay"|"mora"|"refinance";allocationMode?:"explicit";moraReference?:true;mora?:number;additional?:number;revision?:{principal:number;count:number;terms?:RefinanceTerms}};
+export type PrepayMode="reduce-installment"|"reduce-term";
+export type LoanPaymentOptions={allocation?:Components;moraReference?:true;prepayMode?:PrepayMode;advanceCount?:number};
+export type LoanMeta={id:string;name:string;direction:Direction;action:"open";contract:Contract}|{id:string;name:string;direction:Direction;action:"settle";allocation:Components;reference?:string;currency?:Currency;variant?:"prepay"|"mora"|"refinance";allocationMode?:"explicit"|"advance";advanceCount?:number;prepayMode?:PrepayMode;moraReference?:true;mora?:number;additional?:number;revision?:{principal:number;count:number;terms?:RefinanceTerms}};
 export type RefinanceTerms=Pick<Contract,"annualRate"|"method"|"frequency"|"fee"|"insurance">;
 export const frequencyLabels:Record<Frequency,string>={daily:"Diaria",weekly:"Semanal",fortnightly:"Cada 15 días",monthly:"Mensual",annual:"Anual",custom:"Cronograma pactado"};
 export const loanNativeAmount=(m:LoanMeta)=>m.action==="open"?m.contract.principal:m.variant==="mora"?m.mora!:m.variant==="refinance"?m.additional!:total(m.allocation);
@@ -67,6 +68,37 @@ export function loanSchedule(open:Entry,entries:readonly Entry[],asOf="2099-12-3
  const paid=payments.reduce((s,e)=>{const m=e.loan;if(m?.action==="settle"&&!m.variant)for(const k of fields)s[k]+=m.allocation[k];return s;},zero());
  return project(rev?.date??open.date,base).map(r=>{const remaining=zero();for(const k of fields){const used=Math.min(r[k],paid[k]);remaining[k]=r[k]-used;paid[k]-=used;}return {...r,remaining,pending:total(remaining)};});
 }
+// Preview and posting use the same arithmetic. Only untouched future installments
+// can be replaced or prepaid; original dates and postings remain in the event log.
+function futureUnpaid(open:Entry,entries:readonly Entry[],date:string){
+ if(open.loan?.action!=="open"||!validDate(date)||date<open.date||!loanOpenings(entries).some(e=>e.id===open.id)||entries.some(e=>e.loan?.id===open.id&&e.date>date))throw Error("Contrato o fecha de operación inválidos.");
+ const rows=loanSchedule(open,entries).filter(r=>r.pending>0);
+ if(!rows.length||rows.some(r=>r.due<=date||r.pending!==total(r)))throw Error("Se requieren cuotas futuras completas, sin vencidas, exigibles hoy ni parcialmente pagadas.");
+ return rows;
+}
+export function comparePrepayment(open:Entry,entries:readonly Entry[],date:string,amount:number){
+ const rows=futureUnpaid(open,entries,date),m=open.loan!;
+ if(m.action!=="open"||m.contract.frequency==="custom")throw Error("La amortización de un cronograma pactado requiere una nueva versión explícita.");
+ const contract=m.contract,capital=rows.reduce((n,r)=>n+r.remaining.capital,0);
+ if(!minor(amount,1)||amount>capital)throw Error("El importe no puede exceder el capital pendiente.");
+ const principal=capital-amount,recent=activeLoanEntries(entries).find(e=>e.loan?.id===m.id&&e.loan.action==="settle"&&e.loan.revision?.terms),terms=recent?.loan?.action==="settle"?recent.loan.revision?.terms:undefined;
+ const oldTotal=rows.reduce((n,r)=>n+r.pending,0);
+ function make(mode:PrepayMode){
+  const count=principal===0?0:mode==="reduce-term"?Number((BigInt(principal)*BigInt(rows.length)+BigInt(capital)-BigInt(1))/BigInt(capital)):Math.min(principal,rows.length);
+  const revision={principal,count:Math.min(principal,count),...(terms?{terms}:{})};
+  const plan=principal?project(date,{...contract,...terms,principal,count:revision.count}):[];
+  const futureTotal=plan.reduce((n,r)=>n+total(r),0);
+  return {revision,first:plan.length?total(plan[0]):0,last:plan.at(-1)?.due??null,futureTotal,totalWithPrepayment:amount+futureTotal};
+ }
+ return {capital,principal,original:{count:rows.length,first:rows[0].pending,last:rows.at(-1)!.due,total:oldTotal},reduceInstallment:make("reduce-installment"),reduceTerm:make("reduce-term")};
+}
+export function quoteAdvance(open:Entry,entries:readonly Entry[],date:string,count:number){
+ const rows=futureUnpaid(open,entries,date);
+ if(!Number.isInteger(count)||count<1||count>rows.length)throw Error("El número de cuotas por adelantar no es válido.");
+ const selected=rows.slice(0,count),allocation=zero();
+ for(const row of selected)for(const k of fields)allocation[k]+=row.remaining[k];
+ return {count,allocation,amount:total(allocation),first:selected[0].due,last:selected.at(-1)!.due,remainingCount:rows.length-count};
+}
 export function loanBalances(entries:readonly Entry[],asOf="2099-12-31"){
  return loanOpenings(entries,asOf).filter(e=>loanCurrency(e.loan!)==="PEN").reduce((s,e)=>{const rows=loanSchedule(e,entries,asOf),capital=rows.reduce((n,r)=>n+r.remaining.capital,0);if(e.loan!.direction==="received")s.received+=capital;else s.granted+=capital;return s;},{received:0,granted:0});
 }
@@ -97,15 +129,14 @@ export function buildLoanPayment(id:string,open:Entry,date:string,account:string
  validateId(id);if(variant!==undefined&&variant!=="prepay"&&variant!=="mora"&&variant!=="refinance")throw Error("Operación inválida.");const m=open.loan;
  if(m?.action!=="open"||!loanOpenings(entries).some(e=>e.id===open.id)||id===open.id||!validDate(date)||date<open.date||date>today||entries.some(e=>e.loan?.id===open.id&&e.date>date))throw Error("Contrato o fecha inválidos. No registres pagos antes de la última operación ni en el futuro.");
  const currency=loanCurrency(m);accountCheck(catalog,account,date,history,currency);const amount=parseCents(value),allocation=zero(),rows=loanSchedule(open,entries),capitalBefore=rows.reduce((n,r)=>n+r.remaining.capital,0);
- const explicit=options?.allocation,checkMora=variant==="mora"&&(!history||options?.moraReference===true);
+ const explicit=options?.allocation,prepayMode=options?.prepayMode,advanceCount=options?.advanceCount,checkMora=variant==="mora"&&(!history||options?.moraReference===true);
+ if(prepayMode!==undefined&&(variant!=="prepay"||!["reduce-installment","reduce-term"].includes(prepayMode))||advanceCount!==undefined&&(variant!==undefined||explicit!==undefined))throw Error("Modalidad de pago incompatible.");
  if(options?.moraReference!==undefined&&(variant!=="mora"||options.moraReference!==true)||explicit!==undefined&&variant!==undefined)throw Error("Forma de aplicación incompatible.");
  if(m.contract.frequency==="custom"&&(variant==="prepay"||variant==="refinance")||newTerms?.frequency==="custom")throw Error("La modificación de un cronograma pactado requiere una nueva versión explícita; no se recalcula automáticamente.");
  let revision: {principal:number;count:number;terms?:RefinanceTerms}|undefined;
  if(variant==="prepay"){
-  const unpaid=rows.filter(r=>r.pending>0);
-  if(unpaid.some(r=>r.due<=date||r.pending!==total(r))||amount>capitalBefore)throw Error("Para amortizar anticipadamente, no debe haber cuotas vencidas, exigibles hoy o parcialmente pagadas; el importe no puede exceder el capital.");
-  allocation.capital=amount;const principal=capitalBefore-amount;const recent=activeLoanEntries(entries).find(e=>e.loan?.id===m.id&&e.loan.action==="settle"&&e.loan.revision?.terms);const terms=recent?.loan?.action==="settle"?recent.loan.revision?.terms:undefined;revision={principal,count:Math.min(principal,unpaid.length),...(terms?{terms}:{})};
-  if(principal>0)project(date,{...m.contract,...revision.terms,principal,count:revision.count});
+  const comparison=comparePrepayment(open,entries,date,amount);
+  allocation.capital=amount;revision=(prepayMode==="reduce-term"?comparison.reduceTerm:comparison.reduceInstallment).revision;
  }else if(variant==="refinance"){
   const unpaid=rows.filter(r=>r.pending>0);if(!capitalBefore||unpaid.some(r=>r.due<=date||r.pending!==total(r))||!newTerms)throw Error("La refinanciación requiere capital pendiente, nuevas condiciones y ninguna cuota exigible o parcial.");
   const {count,annualRate,method,frequency,fee,insurance}=newTerms,terms={annualRate,method,frequency,fee,insurance};revision={principal:capitalBefore+amount,count,terms};project(date,{...m.contract,...terms,principal:revision.principal,count});
@@ -116,6 +147,8 @@ export function buildLoanPayment(id:string,open:Entry,date:string,account:string
    const ref=safe(reference,80).normalize("NFKC").toLocaleLowerCase("es");
    if(entries.some(e=>e.kind!=="reversal"&&e.id!==id&&e.loan?.id===m.id&&e.loan.action==="settle"&&e.loan.variant==="mora"&&e.loan.reference?.normalize("NFKC").trim().toLocaleLowerCase("es")===ref))throw Error("Esta referencia de mora ya fue registrada en el contrato. No se duplica el cargo.");
   }
+ }else if(advanceCount!==undefined){
+  const quote=quoteAdvance(open,entries,date,advanceCount);if(quote.amount!==amount)throw Error("El importe debe coincidir con las cuotas completas seleccionadas.");Object.assign(allocation,quote.allocation);
  }else if(explicit!==undefined){
   if(!explicit||fields.some(k=>!minor(explicit[k]))||total(explicit)!==amount)throw Error("La suma de los componentes del pago debe coincidir exactamente con el importe real.");
   for(const k of fields){if(explicit[k]>rows.reduce((n,r)=>n+r.remaining[k],0))throw Error("Un componente supera su saldo contractual pendiente.");allocation[k]=explicit[k];}
@@ -133,7 +166,7 @@ export function buildLoanPayment(id:string,open:Entry,date:string,account:string
  const postings:Posting[]=[p("Activo:"+account,received?0:pen,received?pen:0)];
  if(capitalPen)postings.push(p(debt,received?capitalPen:0,received?0:capitalPen));
  for(const x of extras)if(x.pen)postings.push(p((received?"Gasto:":"Ingreso:")+x.name,received?x.pen:0,received?0:x.pen));
- return {id,date,label:(variant==="prepay"?"Amortización: ":variant==="mora"?"Mora: ":received?"Pago: ":"Cobro: ")+m.name,account,category:variant==="prepay"?"Amortización anticipada":variant==="mora"?"Interés moratorio":received?"Pago de deuda":"Cobro de préstamo",amount:received?-pen:pen,kind:"transfer",loan:{id:m.id,name:m.name,direction:m.direction,action:"settle",allocation,...(reference?{reference:safe(reference,80)}:{}),...(currency!=="PEN"?{currency}:{}),...(variant?{variant}:{}),...(explicit!==undefined?{allocationMode:"explicit" as const}:{}),...(checkMora?{moraReference:true as const}:{}),...(variant==="mora"?{mora:amount}:{}),...(revision?{revision}:{})},postings,...(currency!=="PEN"?{legs:[{account,currency,minor:received?-amount:amount,pen:received?-pen:pen}]}:{})};
+ return {id,date,label:(variant==="prepay"?"Amortización: ":variant==="mora"?"Mora: ":received?"Pago: ":"Cobro: ")+m.name,account,category:variant==="prepay"?"Amortización anticipada":variant==="mora"?"Interés moratorio":received?"Pago de deuda":"Cobro de préstamo",amount:received?-pen:pen,kind:"transfer",loan:{id:m.id,name:m.name,direction:m.direction,action:"settle",allocation,...(reference?{reference:safe(reference,80)}:{}),...(currency!=="PEN"?{currency}:{}),...(variant?{variant}:{}),...(explicit!==undefined?{allocationMode:"explicit" as const}:{}),...(advanceCount!==undefined?{allocationMode:"advance" as const,advanceCount}:{}),...(prepayMode!==undefined?{prepayMode}:{}),...(checkMora?{moraReference:true as const}:{}),...(variant==="mora"?{mora:amount}:{}),...(revision?{revision}:{})},postings,...(currency!=="PEN"?{legs:[{account,currency,minor:received?-amount:amount,pen:received?-pen:pen}]}:{})};
 }
 export function reverseLoanEntry(original:Entry,id:string,entries:Entry[]):Entry{
  validateId(id);if(!original.loan||original.kind==="reversal"||id===original.id||latestLoanOperation(original.loan.id,entries)?.id!==original.id)throw Error("Solo se puede revertir la última operación vigente del préstamo.");
@@ -145,10 +178,10 @@ export function rebuildLoanEvent(x:Partial<Entry>,entries:Entry[],catalog:Catalo
  let result:Entry;
  if(x.kind==="reversal"){const original=entries.find(e=>e.id===x.reversalOf);if(!original)throw Error("Original ausente.");result=reverseLoanEntry(original,x.id,entries);}
  else if(x.loan.action==="open")result=buildLoanOpening(x.id,x.date,x.label,x.account,x.loan.contract,catalog,x.date,true);
- else if(x.loan.action==="settle"){const open=entries.find(e=>e.id===x.loan!.id);if(!open||typeof x.amount!=="number")throw Error("Contrato ausente.");result=buildLoanPayment(x.id,open,x.date,x.account,((x.loan.variant==="mora"?x.loan.mora!:x.loan.variant==="refinance"?x.loan.additional!:total(x.loan.allocation))/100).toFixed(2),x.loan.reference??"",entries,catalog,x.date,true,x.loan.variant,x.loan.revision?.terms?{...x.loan.revision.terms,count:x.loan.revision.count}:undefined,{...(x.loan.allocationMode==="explicit"?{allocation:x.loan.allocation}:{}),...(x.loan.moraReference===true?{moraReference:true as const}:{})});}
+ else if(x.loan.action==="settle"){const open=entries.find(e=>e.id===x.loan!.id);if(!open||typeof x.amount!=="number")throw Error("Contrato ausente.");result=buildLoanPayment(x.id,open,x.date,x.account,((x.loan.variant==="mora"?x.loan.mora!:x.loan.variant==="refinance"?x.loan.additional!:total(x.loan.allocation))/100).toFixed(2),x.loan.reference??"",entries,catalog,x.date,true,x.loan.variant,x.loan.revision?.terms?{...x.loan.revision.terms,count:x.loan.revision.count}:undefined,{...(x.loan.allocationMode==="explicit"?{allocation:x.loan.allocation}:{}),...(x.loan.moraReference===true?{moraReference:true as const}:{}),...(x.loan.prepayMode!==undefined?{prepayMode:x.loan.prepayMode}:{}),...(x.loan.allocationMode==="advance"?{advanceCount:x.loan.advanceCount}:{} )});}
  else throw Error("Operación inválida.");
  if(JSON.stringify(x.loan)!==JSON.stringify(result.loan)||x.kind!==result.kind||x.amount!==result.amount||x.category!==result.category||x.label!==result.label||x.date!==result.date||x.account!==result.account||x.reversalOf!==result.reversalOf||JSON.stringify(x.legs)!==JSON.stringify(result.legs)||x.items!==undefined||x.destination!==undefined||x.card!==undefined)throw Error("Historial inconsistente.");
  return result;
 }
 
-export function loanDescription(m:LoanMeta){const fmt=(n:number)=>nativeMoney(n,loanCurrency(m));if(m.action==="open")return m.contract.party+" · "+fmt(m.contract.principal);const reference=m.reference?" · Ref. "+m.reference:"";if(m.variant==="mora")return "Mora pagada/cobrada "+fmt(m.mora!)+reference;if(m.variant==="refinance")return "Capital adicional "+fmt(m.additional!)+" · Nuevo capital "+fmt(m.revision!.principal)+" · "+m.revision!.count+" cuotas"+reference;if(m.variant==="prepay")return "Capital amortizado "+fmt(m.allocation.capital)+" · Nuevo capital "+fmt(m.revision!.principal)+" · "+m.revision!.count+" cuotas"+reference;return (m.allocationMode==="explicit"?"Aplicación pactada · ":"")+"Capital "+fmt(m.allocation.capital)+" · Interés "+fmt(m.allocation.interest)+" · Comisión "+fmt(m.allocation.fee)+" · Seguro "+fmt(m.allocation.insurance)+reference;}
+export function loanDescription(m:LoanMeta){const fmt=(n:number)=>nativeMoney(n,loanCurrency(m));if(m.action==="open")return m.contract.party+" · "+fmt(m.contract.principal);const reference=m.reference?" · Ref. "+m.reference:"";if(m.variant==="mora")return "Mora pagada/cobrada "+fmt(m.mora!)+reference;if(m.variant==="refinance")return "Capital adicional "+fmt(m.additional!)+" · Nuevo capital "+fmt(m.revision!.principal)+" · "+m.revision!.count+" cuotas"+reference;if(m.variant==="prepay")return (m.prepayMode==="reduce-term"?"Reducir plazo · ":m.prepayMode==="reduce-installment"?"Reducir importe de cuotas · ":"")+"Capital amortizado "+fmt(m.allocation.capital)+" · Nuevo capital "+fmt(m.revision!.principal)+" · "+m.revision!.count+" cuotas"+reference;return (m.allocationMode==="explicit"?"Aplicación pactada · ":m.allocationMode==="advance"?"Adelanto de "+m.advanceCount+" cuota(s) · ":"")+"Capital "+fmt(m.allocation.capital)+" · Interés "+fmt(m.allocation.interest)+" · Comisión "+fmt(m.allocation.fee)+" · Seguro "+fmt(m.allocation.insurance)+reference;}
