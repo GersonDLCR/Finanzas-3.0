@@ -73,3 +73,5 @@ v0.31 — Banco de escenarios QA: 673 movimientos y 310 registros auxiliares en 
 v0.32 — Inicio de auditoría funcional E02/E03: matriz de los 135 requisitos, índice de controles históricos y correcciones de recurrentes, idempotencia local y filtro múltiple de categorías. [Informe de ola 01](docs/AUDITORIA_V032.md).
 
 v0.33 — Auditoría del cierre local y ajustes entre meses. [Informe de ola 02](docs/AUDITORIA_V033.md). El cierre bloquea nuevos asientos y aperturas retroactivas por espacio; la reversión general puede contabilizarse en el periodo abierto. La corrección especializada posterior sigue pendiente.
+
+v0.34 — [Auditoría de movimientos y conciliación](docs/AUDITORIA_V034.md): comisiones PEN separadas en transferencias, descuentos/recargos por línea, importación local de extractos CSV con deduplicación y controles para archivar cuentas.

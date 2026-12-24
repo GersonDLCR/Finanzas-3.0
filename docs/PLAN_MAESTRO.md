@@ -247,3 +247,10 @@ Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02
 - Cierre mensual acumulativo por espacio (Propietario demo), verificación de imagen contable, bloqueo central de publicación y aperturas históricas, copia local. Reversión ordinaria en mes posterior y resultado histórico corregido en diario, dashboard, presupuesto, reportes y CSV.
 - AMP-006 y A01 permanecen parciales: ajustes especializados posteriores y autorización durable pendientes. No se amplía aún la cantidad de requisitos contrastados; se profundiza en los 29 de E02/E03.
 - Siguiente: coste histórico de moneda extranjera y comisiones, descuentos/recargos, extractos deduplicados, archivo de cuentas y, después, requisitos E04/E05.
+
+## Auditoría funcional v0.34 (ola 03)
+- RF-006: descuento y recargo monetarios por línea, suma neta y persistencia.
+- RF-007: comisión independiente en PEN y categoría de gasto; principal y comisión equilibrados, efectos en reportes y reversiones.
+- RF-009: plantilla de extractos CSV, deduplicación por cuenta/fecha/referencia y conflicto de importe/moneda, importación atómica, selección para conciliación y copia.
+- RF-011: archivo nuevo bloqueado por saldo, movimientos futuros, reglas y metas activas; sin cambiar cuentas ya archivadas.
+- RF-008 permanece parcial: valoración común en PEN no equivale a coste histórico ni diferencia cambiaria realizada. Se prioriza una política completa y compatible con asientos ya cerrados. Pago mixto con tarjetas y fondos insuficientes siguen pendientes.

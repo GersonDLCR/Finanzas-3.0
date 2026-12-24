@@ -1,11 +1,12 @@
 import {validDate,parseCents,currencyOf,type Catalog} from "./catalog.ts";
 import {buildEntry,openingEntries,type Entry} from "./ledger.ts";
 import {movements,type DemoMovement} from "./demo.ts";
+import {decodeStatementLines,type StatementLine} from "./statement-import.ts";
 import {maxMinor} from "./currency.ts";
 export type Recurrence={id:string;label:string;type:"income"|"expense";account:string;category:string;amount:string;start:string;frequency:"weekly"|"monthly";paused:boolean;end?:string;skipped?:string[]};
 export type Allocation={movement:string;minor:number};
 export type Match={id:string;account:string;date:string;reference:string;amount:number;allocations:Allocation[];voided:boolean};
-export type Operations={rules:Recurrence[];matches:Match[]};
+export type Operations={rules:Recurrence[];matches:Match[];statements?:StatementLine[]};
 export const emptyOperations:Operations={rules:[],matches:[]};
 const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
 const date=(d:Date)=>d.toISOString().slice(0,10);
@@ -92,6 +93,7 @@ export function decodeOperations(raw:string|null,catalog:Catalog):Operations{
  if(!parsed||!Array.isArray(parsed.rules)||!Array.isArray(parsed.matches)||parsed.rules.length>100||parsed.matches.length>500)throw Error("Registro de control inválido.");
  const rules=parsed.rules.map(r=>validateRule(r,catalog,true)),matches=parsed.matches.map(m=>validateMatch(m,catalog));
  if(new Set(rules.map(r=>r.id)).size!==rules.length||new Set(matches.map(m=>m.id)).size!==matches.length)throw Error("Identificadores duplicados.");
- return {rules,matches};
+ const statements=decodeStatementLines(parsed.statements,catalog,matches);
+ return {rules,matches,...(statements.length?{statements}:{})};
 }
 export function nativeCurrency(catalog:Catalog,id:string){return currencyOf(catalog.accounts.find(a=>a.id===id)??catalog.accounts[0]);}

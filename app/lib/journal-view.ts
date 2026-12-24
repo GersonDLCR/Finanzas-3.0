@@ -13,11 +13,11 @@ export function pageOf<T>(rows:T[],page:number,size=25){
  return {current,pages,start:rows.length?(current-1)*size+1:0,end:Math.min(rows.length,current*size),rows:rows.slice((current-1)*size,current*size)};
 }
 export function readMovementForm(d:FormData,type:MovementInput["type"]):MovementInput{
- const items=type!=="transfer"&&d.get("hasItems")==="on"?d.getAll("itemName").map((name,i)=>({name:String(name),type:String(d.getAll("itemType")[i]) as ItemInput["type"],quantity:String(d.getAll("itemQuantity")[i]),unitPrice:String(d.getAll("itemPrice")[i])})):undefined;
+ const items=type!=="transfer"&&d.get("hasItems")==="on"?d.getAll("itemName").map((name,i)=>({name:String(name),type:String(d.getAll("itemType")[i]) as ItemInput["type"],quantity:String(d.getAll("itemQuantity")[i]),unitPrice:String(d.getAll("itemPrice")[i]),discount:String(d.getAll("itemDiscount")[i]??""),surcharge:String(d.getAll("itemSurcharge")[i]??"")})):undefined;
  const split=type!=="transfer"&&d.get("splitMode")==="on";
  const splits=split?d.getAll("splitAccount").map((account,i)=>({account:String(account),amount:String(d.getAll("splitAmount")[i]??""),rate:String(d.getAll("splitRate")[i]??"")})):undefined;
  const v=(key:string)=>String(d.get(key)??"");
- return {items,splits,rate:v("rate"),destinationAmount:v("destinationAmount"),exchangeValue:v("exchangeValue"),date:v("date"),label:v("label"),category:v("category"),account:v("account"),destination:v("destination"),amount:v("amount"),type};
+ return {items,splits,...(type==="transfer"&&d.get("hasFee")==="on"?{fee:{account:v("feeAccount"),category:v("feeCategory"),amount:v("feeAmount")}}:{}),rate:v("rate"),destinationAmount:v("destinationAmount"),exchangeValue:v("exchangeValue"),date:v("date"),label:v("label"),category:v("category"),account:v("account"),destination:v("destination"),amount:v("amount"),type};
 }
 
 /** Match exact selected category IDs and direct subcategories; a row is never duplicated. */
