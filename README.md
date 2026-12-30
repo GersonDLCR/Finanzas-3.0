@@ -85,3 +85,5 @@ v0.37 — [Auditoría de préstamos y deudas](docs/AUDITORIA_V037.md): cronogram
 v0.38 — [Auditoría de amortización y garantías](docs/AUDITORIA_V038.md): comparación de plazo y cuotas, adelanto íntegro según pacto, vínculo patrimonial y aval con liberación referenciada.
 
 v0.39 — [Auditoría de reprogramación y trazabilidad](docs/AUDITORIA_V039.md): nuevas versiones pactadas/calculadas, refinanciación sin desembolso y hora de pago declarada.
+
+v0.40 — [Auditoría de presupuestos y metas](docs/AUDITORIA_V040.md): corte histórico, aportes previstos frente a reservas efectivas, versiones y motivos. [Plan posterior de simulación integral](docs/PLAN_SIMULACION_INTEGRAL.md).

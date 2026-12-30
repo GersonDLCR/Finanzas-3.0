@@ -8,7 +8,7 @@ import {loanOpenings,loanSchedule,loanCurrency} from "./loans.ts";
 import {type VehicleStore,latestMileage,currentDocuments,vehicleEntries,documentKinds} from "./vehicles.ts";
 import {type FleetStore} from "./fleet.ts";
 import {type Operations,nextOccurrence,accountMovement} from "./operations.ts";
-import {type Planning,currentBudgets,budgetStatus,spendFor,goalReserved} from "./planning.ts";
+import {type Planning,currentBudgets,budgetStatus,spendFor,goalReserved,goalSchedule} from "./planning.ts";
 import {activeBusiness,outstanding,stockState,type BusinessStore} from "./business.ts";
 import {activeTax,honorBalance,obligationPending,type TaxStore} from "./tax.ts";
 import {type WorkStore,channelBalance} from "./work.ts";
@@ -49,7 +49,7 @@ export function buildAgenda(x:Inputs):AgendaEvent[]{
   for(const e of services){const s=e.vehicle!.service!,key=s.description.toLowerCase();if(seen.has(key))continue;seen.add(key);if(s.nextDate||s.nextKm!==null)rows.push({id:"service:"+e.id,source:"vehiculos",title:v.name+" · "+s.description,date:s.nextDate,detail:"Mantenimiento programado"+(s.nextKm===null?"":" · "+s.nextKm+" km"),...(s.nextKm!==null?{kmRemaining:s.nextKm-km}:{}),entry:e.id});}
   for(const f of fleet.files.filter(f=>f.vehicle===v.id&&!f.closed&&(f.due||f.dueKm!==null)))rows.push({id:"fleet:"+f.id,source:"vehiculos",title:v.name+" · "+f.title,date:f.due,detail:"Expediente vehicular"+(f.dueKm===null?"":" · "+f.dueKm+" km"),...(f.dueKm!==null?{kmRemaining:f.dueKm-km}:{}),...(f.estimate?{amount:f.estimate,currency:"PEN",direction:"reference"}:{})});
  }
- for(const g of planning.goals.filter(g=>!g.archived)){const pending=g.target-goalReserved(planning,g.id),a=catalog.accounts.find(a=>a.id===g.account);if(pending>0&&a)rows.push({id:"goal:"+g.id,source:"ahorros",title:g.name,date:g.deadline,detail:"Importe por reservar para completar la meta",amount:pending,currency:currencyOf(a),direction:"reference"});}
+ for(const g of planning.goals.filter(g=>!g.archived)){const pending=g.target-goalReserved(planning,g.id),a=catalog.accounts.find(a=>a.id===g.account);if(pending>0&&a)rows.push({id:"goal:"+g.id,source:"ahorros",title:g.name,date:g.deadline,detail:"Importe por reservar para completar la meta",amount:pending,currency:currencyOf(a),direction:"reference"});const plan=goalSchedule(planning,g,today);if(plan.next&&a&&pending>0)rows.push({id:"goal-contribution:"+g.id,source:"ahorros",title:"Aporte previsto · "+g.name,date:plan.next.date,detail:"Aporte informativo pendiente; no es un cargo ni reserva automática",amount:plan.next.pending,currency:currencyOf(a),direction:"reference"});}
  for(const b of currentBudgets(planning).filter(b=>b.active&&(b.period===today.slice(0,7)||b.period===today.slice(0,4)))){const spent=spendFor(b.period,b.category,entries,catalog,seeded),s=budgetStatus(b,spent);if(s.status!=="ok")rows.push({id:"budget:"+b.id,source:"presupuesto",title:b.category==="*"?"Presupuesto general":categoryLabel(catalog,b.category),date:"",detail:"Consumo "+s.percent.toFixed(1)+"% del límite · "+b.period,amount:spent,currency:"PEN",direction:"reference",urgent:true});}
  for(const e of activeBusiness(entries)){const d=e.business!;if(d.action==="settlement")continue;const amount=outstanding(e,entries);if(amount>0)rows.push({id:"invoice:"+e.id,source:"negocios",title:d.reference+" · "+d.partyName,date:d.due,detail:d.action==="sale"?"Venta por cobrar":"Compra por pagar",amount,currency:"PEN",direction:d.action==="sale"?"in":"out",entry:e.id});}
  const stocks=stockState(entries);
