@@ -77,7 +77,7 @@ export function inspectRaw(data:RawData):Inspection{
   if(entries){
    if(ops)check("Historial recurrente",()=>checkOccurrenceHistory(ops.rules,entries));
    const ids=new Set(entries.map(e=>e.id)),movementIds=new Set([...ids,...(space.id==="personal"?movements.map(m=>m.id):[])]),has=(id:string)=>!id||ids.has(id);
-   check("Referencias a asientos",()=>{if(insights&&[...insights.reminders,...insights.documents].some(v=>!has(v.entry))||fleet?.links.some(v=>!has(v.entry))||work?.links.some(v=>!has(v.entry))||tax?.payments.some(v=>!has(v.entry))||tax?.evidence.some(v=>!has(v.business))||ops?.matches.some(m=>m.allocations.some(a=>!movementIds.has(a.movement))))throw Error("Asiento ausente.");});
+   check("Referencias a asientos",()=>{if(insights&&[...insights.reminders,...insights.documents,...insights.documents.flatMap(d=>d.history??[])].some(v=>!has(v.entry))||fleet?.links.some(v=>!has(v.entry))||work?.links.some(v=>!has(v.entry))||tax?.payments.some(v=>!has(v.entry))||tax?.evidence.some(v=>!has(v.business))||ops?.matches.some(m=>m.allocations.some(a=>!movementIds.has(a.movement))))throw Error("Asiento ausente.");});
    if(guarantees)check("Historial de garantías",()=>assertGuaranteeHistory(guarantees,entries));
    if(cards)check("Historial de tarjetas",()=>assertCardHistory(entries,cards));
    check("Referencias de vehículos y trabajo",()=>{if(vehicles&&(entries.some(e=>e.vehicle&&!vehicles.vehicles.some(v=>v.id===e.vehicle!.id))||work?.shifts.some(s=>s.vehicle&&!vehicles.vehicles.some(v=>v.id===s.vehicle))))throw Error("Vehículo ausente.");if(work&&entries.some(e=>e.work&&!work.shifts.some(s=>s.id===e.work!.shift)))throw Error("Jornada ausente.");});

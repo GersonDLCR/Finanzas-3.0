@@ -36,14 +36,14 @@ export function effectiveRows(all:readonly DemoMovement[]){
  const sameMonth=new Set(all.filter(e=>e.reversalOf&&originals.get(e.reversalOf)?.date.slice(0,7)===e.date.slice(0,7)).map(e=>e.reversalOf!));
  return all.filter(e=>e.kind!=="opening"&&!sameMonth.has(e.id)&&(!e.reversalOf||!sameMonth.has(e.reversalOf)));
 }
-export function summarize(month: string, extra: DemoMovement[] = [], seeded = true, catalog:Catalog=defaultCatalog) {
-  const all = [...extra, ...openingEntries(catalog), ...(seeded?movements:[])].sort((a,b)=>b.date.localeCompare(a.date));
+export function summarize(month: string, extra: DemoMovement[] = [], seeded = true, catalog:Catalog=defaultCatalog,cutoff=month+"-31") {
+  const all = [...extra, ...openingEntries(catalog), ...(seeded?movements:[])].filter(e=>e.date<=cutoff).sort((a,b)=>b.date.localeCompare(a.date));
   const rows = all.filter(row => row.date.startsWith(month));
   const reversedIds=new Set(all.flatMap(r=>r.reversalOf?[r.reversalOf]:[]));
   const operatingRows=effectiveRows(all).filter(r=>r.date.startsWith(month)&&(movementIncome(r)!==0||movementExpense(r)!==0));
   const income=operatingRows.reduce((n,r)=>n+movementIncome(r),0);
   const expense=operatingRows.reduce((n,r)=>n+movementExpense(r),0);
-  const balances=catalog.accounts.filter(a=>a.openingDate.slice(0,7)<=month).map(a=>({...a,currency:currencyOf(a),detail:accountTypeLabels[a.type]+" · "+currencyOf(a),color:a.type==="cash"?"mint":a.type==="bank"||a.type==="savings"?"blue":"amber",balance:(seeded?(seedOpening[a.id]??0):0)+all.filter(m=>m.date.slice(0,7)<=month).reduce((n,m)=>n+(m.legs?m.legs.filter(l=>l.account===a.id).reduce((v,l)=>v+l.minor,0):m.postings?m.postings.filter(p=>p.account==="Activo:"+a.id).reduce((v,p)=>v+p.debit-p.credit,0):m.account===a.id?m.amount:0),0)}));
+  const balances=catalog.accounts.filter(a=>a.openingDate<=cutoff).map(a=>({...a,currency:currencyOf(a),detail:accountTypeLabels[a.type]+" · "+currencyOf(a),color:a.type==="cash"?"mint":a.type==="bank"||a.type==="savings"?"blue":"amber",balance:(seeded&&cutoff>="2026-11-01"?(seedOpening[a.id]??0):0)+all.filter(m=>m.date.slice(0,7)<=month).reduce((n,m)=>n+(m.legs?m.legs.filter(l=>l.account===a.id).reduce((v,l)=>v+l.minor,0):m.postings?m.postings.filter(p=>p.account==="Activo:"+a.id).reduce((v,p)=>v+p.debit-p.credit,0):m.account===a.id?m.amount:0),0)}));
   const currencyBalances=currencies.map(currency=>({currency,balance:balances.filter(a=>a.currency===currency).reduce((n,a)=>n+a.balance,0)}));
   return { rows, operatingRows, reversedIds, income, expense, net:income-expense, balances, currencyBalances, balance:currencyBalances[0].balance };
 }

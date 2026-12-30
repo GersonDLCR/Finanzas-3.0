@@ -89,3 +89,29 @@ test("pago desde agenda: aplica solo a primera cuota, reintento, saldo cambiado 
  const r=reverseLoanEntry(p,"local-loan-agenda-rev",[p,l]);assert.equal(firstAgendaLoanDue(l.id,[r,p,l],today).pending,55000);
  assert.deepEqual(decodeEntries(JSON.stringify([r,p,l]),c),[r,p,l]);
 });
+
+test("corte intramensual reproducible: reversión posterior, saldos, patrimonio y dashboard concilian",async()=>{
+ const {summarize}=await import("../app/lib/demo.ts");
+ const inc=buildEntry({date:"2026-12-01",label:"Ingreso",category:"Trabajo",account:"Efectivo",amount:"1000",type:"income"},"local-inc-cut",c);
+ const exp=buildEntry({date:"2026-12-02",label:"Gasto",category:"Otros",account:"Efectivo",amount:"150",type:"expense"},"local-exp-cut",c);
+ const transfer=buildEntry({date:"2026-12-03",label:"Traslado",category:"Otros",account:"Efectivo",destination:"Cuenta bancaria",amount:"200",type:"transfer"},"local-tr-cut",c);
+ const rev=buildReversal(exp,"local-rev-cut",[exp,inc,transfer],"2026-12-20"),all=[rev,transfer,exp,inc];
+ const a=historicalReport("2026-12","2026-12",all,c,false,"all",[],"2026-12-10");
+ const dash=summarize("2026-12",all,false,c,"2026-12-10");
+ assert.deepEqual([a.income,a.expense,a.net,a.balances[0].balance,a.worth.net],[100000,15000,85000,85000,85000]);
+ assert.deepEqual([dash.income,dash.expense,dash.net,dash.balance],[a.income,a.expense,a.net,a.balances[0].balance]);
+ assert.equal(a.rows.length,3);assert.equal(a.reversed.has(exp.id),false);
+ const b=historicalReport("2026-12","2026-12",all,c,false,"all",[],"2026-12-20");assert.equal(b.net,100000);assert.equal(b.reversed.has(exp.id),true);
+ assert.equal(historicalReport("2026-12","2026-12",all,c,false,"all",[],"2026-11-30").months.length,0);
+});
+test("indicador de caja y proyección por moneda excluyen referencias, traslados y desembolsos",async()=>{
+ const {cashHealth,agendaCashProjection}=await import("../app/lib/insights.ts");
+ const inc=buildEntry({date,label:"Ingreso",category:"Trabajo",account:"Efectivo",amount:"2000",type:"income"},"local-income-health",c);
+ const loan=buildLoanOpening("local-loan-health",date,"Crédito","Efectivo",{direction:"received",party:"Demo",principal:100000,annualRate:0,method:"simple",frequency:"daily",count:2,fee:0,insurance:0},c,today);
+ const paid=buildLoanPayment("local-loan-health-pay",loan,today,"Efectivo","500","Prueba",[loan],c,today);
+ assert.deepEqual(cashHealth([paid,loan,inc],c),{receipts:200000,service:50000,ratio:25});
+ assert.equal(cashHealth([paid,loan],c).ratio,null);
+ const events=[{source:"manual",id:"a",title:"A",date:due,detail:"",amount:1000,currency:"PEN",direction:"in"},{source:"manual",id:"b",title:"B",date,detail:"",amount:2000,currency:"PEN",direction:"out"},{source:"manual",id:"c",title:"C",date:due,detail:"",amount:999,currency:"USD",direction:"in"},{source:"manual",id:"d",title:"D",date:due,detail:"",amount:999,currency:"PEN",direction:"reference"},{source:"manual",id:"e",title:"E",date:"",detail:"",amount:999,currency:"PEN",direction:"out"}];
+ assert.deepEqual(agendaCashProjection(events,today,30,"PEN"),{expectedIn:1000,expectedOut:0,overdueIn:0,overdueOut:2000});
+ assert.equal(csvCell('  =SUM(1,2)'),'"\'  =SUM(1,2)"');assert.equal(csvCell('Peña, "José"'),'"Peña, ""José"""');
+});
