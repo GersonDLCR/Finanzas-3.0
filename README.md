@@ -87,3 +87,5 @@ v0.38 — [Auditoría de amortización y garantías](docs/AUDITORIA_V038.md): co
 v0.39 — [Auditoría de reprogramación y trazabilidad](docs/AUDITORIA_V039.md): nuevas versiones pactadas/calculadas, refinanciación sin desembolso y hora de pago declarada.
 
 v0.40 — [Auditoría de presupuestos y metas](docs/AUDITORIA_V040.md): corte histórico, aportes previstos frente a reservas efectivas, versiones y motivos. [Plan posterior de simulación integral](docs/PLAN_SIMULACION_INTEGRAL.md).
+
+v0.41 — [Auditoría de patrimonio e inversiones](docs/AUDITORIA_V041.md): venta parcial de lotes, costos, comisiones y referencias; valoración manual y garantía.

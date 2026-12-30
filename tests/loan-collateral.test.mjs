@@ -28,3 +28,11 @@ test("aval personal, referencia válida y backup detecta desvinculación o dispo
  assert.equal(healthy(inspectRaw({[ws]:JSON.stringify([loan]),[key]:JSON.stringify(linked)})),false);
  assert.equal(healthy(inspectRaw({[ws]:JSON.stringify([sale(today),...entries]),[key]:JSON.stringify(linked)})),false);
 });
+test("garantía vigente impide incluso la venta parcial de un lote",()=>{
+ const lot=buildAssetOpening("local-lot",date,"Inversión ficticia","Efectivo",{type:"investment",cost:100000,salvage:0,months:0,source:"existing",restriction:"",lot:{units:10,reference:"Prueba"}},c,today);
+ const history=[loan,lot],rows=addGuarantee([],{...g,asset:lot.id},history,today);
+ const sale=buildAssetEvent("local-lot-sale",lot.id,"sell",today,"Efectivo","520",history,c,today,false,{units:4,reference:"Prueba"});
+ assert.throws(()=>assertGuaranteeHistory(rows,[sale,...history]),/liberación/);
+ const released=releaseGuarantee(rows,g.id,today,"Liberación",history,today);
+ assert.doesNotThrow(()=>assertGuaranteeHistory(released,[sale,...history]));
+});
