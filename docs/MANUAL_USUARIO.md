@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.38)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.39)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -145,3 +145,9 @@ Al repartir un ingreso o gasto entre dos a cinco cuentas, completa el total PEN,
 - Amortizar capital: introduce el abono real, fecha y cuenta; compara mantener el número de cuotas o reducir el plazo. Revisa primera cuota, fecha final e importe total con el abono antes de confirmar. El modelo divide capital en partes iguales y reinicia vencimientos; solo admite cuotas futuras completas de cronogramas calculados.
 - Adelantar cuotas: indica cuántas cuotas completas futuras deseas pagar/cobrar. Se muestran importe y componentes pactados; no se modifican fechas ni costos de las cuotas restantes. No confundir con amortizar exclusivamente capital.
 - Garantías vinculadas: en la ficha del contrato registra un alias ficticio de aval, o en Deudas un bien patrimonial existente. Incluye referencia de respaldo. El registro no añade activos ni contabiliza ingresos/gastos. Si el bien está gravado, no se puede vender ni dar de baja hasta registrar liberación documentada, incluso si la deuda se liquidó. La liberación no borra historial ni certifica efectos jurídicos.
+
+### Nueva versión de préstamos y deudas (v0.39)
+- En Reprogramar / modificar pacto, selecciona refinanciación (importe adicional 0 si no hubo desembolso) o amortización de capital con nuevo cronograma. Indica fecha, referencia ficticia única, cuenta de referencia, nuevas condiciones calculadas o cuotas pactadas con fechas e importes exactos. Para liquidación total mediante amortización elige 0 cuotas.
+- Pulsa Revisar nueva versión: confronta capital anterior y nuevo, saldo contractual y futuros vencimientos. La vista previa no guarda. Confirma el acuerdo real documentado y registra. El capital debe coincidir exactamente; los vencimientos nuevos son posteriores a la fecha de revisión. Se rechaza si hay cuotas vencidas/exigibles o parcialmente pagadas. Solo dueño/administrador puede modificar y revertir.
+- La reprogramación sin desembolso es un registro contractual que no contiene partidas ni modifica caja; las revisiones con capital real generan las partidas correspondientes. Revierte únicamente la última operación/vigente desde Historial.
+- Para el pago/cobro indica hora efectiva si la conoces (Lima); la hora no puede ser posterior al momento local de registro. El sistema conserva fecha contable, referencia, instante UTC de registro y hora declarada en la constancia TXT. No ingreses datos ni documentos reales; esto no es un sello de tiempo certificado.

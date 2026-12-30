@@ -83,3 +83,5 @@ v0.36 — [Auditoría de tarjetas](docs/AUDITORIA_V036.md): disposición con deu
 v0.37 — [Auditoría de préstamos y deudas](docs/AUDITORIA_V037.md): cronograma pactado, frecuencia cada quince días, aplicación explícita por componente y mora confirmada con referencia única.
 
 v0.38 — [Auditoría de amortización y garantías](docs/AUDITORIA_V038.md): comparación de plazo y cuotas, adelanto íntegro según pacto, vínculo patrimonial y aval con liberación referenciada.
+
+v0.39 — [Auditoría de reprogramación y trazabilidad](docs/AUDITORIA_V039.md): nuevas versiones pactadas/calculadas, refinanciación sin desembolso y hora de pago declarada.

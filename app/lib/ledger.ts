@@ -76,7 +76,12 @@ export function buildEntry(input:MovementInput,id:string,catalog:Catalog=default
  const items=buildItems(input.items,total);
  return {id,date:input.date,label,account:legs[0].account,kind:input.type,category:c.id,amount:sign*total,postings:[...legs.map(assetPosting),posting((income?"Ingreso:":"Gasto:")+c.id,income?0:total,income?total:0)],...(split||legs[0].currency!=="PEN"?{legs}:{}),...(items?{items}:{})};
 }
+export function isNonMonetaryLoanRevision(entry:Entry){
+ const m=entry.loan;
+ return entry.amount===0&&entry.postings.length===0&&entry.legs===undefined&&(entry.kind==="transfer"||entry.kind==="reversal")&&m?.action==="settle"&&m.agreement===true&&m.variant==="refinance"&&m.additional===0&&!!m.reference&&!!m.revision&&m.revision.principal>0&&m.revision.count>0&&m.allocation.capital===0&&m.allocation.interest===0&&m.allocation.fee===0&&m.allocation.insurance===0;
+}
 export function isBalanced(entry:Entry){
+ if(isNonMonetaryLoanRevision(entry))return true;
  return entry.postings.length>=2&&entry.postings.length<=6&&entry.postings.every(p=>Number.isSafeInteger(p.debit)&&Number.isSafeInteger(p.credit)&&p.debit>=0&&p.credit>=0&&(p.debit===0)!==(p.credit===0))&&entry.postings.reduce((sum,p)=>sum+p.debit-p.credit,0)===0;
 }
 export function buildReversal(original:Entry,id:string,entries:Entry[],date=original.date):Entry{
