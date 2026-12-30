@@ -24,9 +24,9 @@ F4-AMP-022,SUNAT,Credenciales SOL exclusivamente transitorias,E10,PENDIENTE,Inte
 F4-AMP-023,SUNAT,Adaptadores oficiales separados por servicio,E10,PARCIAL,Preparación de adaptadores; sin servicios oficiales activos.
 F4-AMP-024,SUNAT,"Honorarios: emisión, devengo, cobro y retención",E10,PARCIAL,Registro interno y cobro/retención; sin emisión fiscal.
 F4-AMP-025,SUNAT,Parámetros normativos y fuentes versionadas,E10,PARCIAL,"Parámetros versionados manuales, no verificados."
-F4-AMP-026,Reportes,Exportación total filtrada y exportación de página,E11,DEMO_OPERATIVO,CSV de página y total filtrado.
-F4-AMP-027,Reportes,Proyecciones y simuladores explicables,E11,DEMO_OPERATIVO,"Escenarios explicados, sin modificar diario."
-F4-AMP-028,Documentos,Restauración coordinada de DB y objetos privados,E12,PARCIAL,Copia local completa; sin BD u objetos externos.
+F4-AMP-026,Reportes,Exportación total filtrada y exportación de página,E11,DEMO_OPERATIVO,"CSV página y total filtrado distinguidos, identificadores, metadatos y totales; pruebas de escape; Sin worker, caducidad ni autorización durable; no se valida apertura en Excel real."
+F4-AMP-027,Reportes,Proyecciones y simuladores explicables,E11,DEMO_OPERATIVO,"insights.test.mjs: proyección manual independiente y resumen esperado de agenda, PEN y corte explícitos; Sin escenarios base/conservador/alternativo guardados ni conversión a operación, no estima tasas."
+F4-AMP-028,Documentos,Restauración coordinada de DB y objetos privados,E12,PARCIAL,"backup.test.mjs y document-reference.test.mjs: copias locales, huellas y versiones de referencias y validación de asientos históricos; Sin bytes privados, ACL, snapshot de BD, cifrado y restauración coordinada; RPO/RTO no medidos."
 F4-AMP-029,Arquitectura,MySQL y PostgreSQL como paquetes independientes,E12,PARCIAL,PostgreSQL preparado; MySQL descartado por instrucción.
 F4-AMP-030,Arquitectura,Monolito modular y DAL de servidor,E12,PARCIAL,Módulos TS y preparación PostgreSQL; DAL durable pendiente.
 F4-AMP-031,Seguridad,Mínimos privilegios y definidores no administrativos,E12,PARCIAL,"Roles de prueba, sin privilegios reales de BD."
@@ -116,17 +116,17 @@ F4-RF-078,Calendario y alertas,Calendario y detalle de vencimientos,E06,DEMO_OPE
 F4-RF-079,Calendario y alertas,Pagar desde vencimiento,E06,PARCIAL,"agenda-payment.ts: primera cuota vencida/exigible, saldo y versión revalidados, distribución previa, referencia, registro idempotente y reversión especializada; Tarjetas/cuentas comerciales todavía requieren módulo de origen, sin pago bancario ni aprobación servidor."
 F4-RF-080,Calendario y alertas,"Alertas de pagos, vehículo y trabajo",E06,DEMO_OPERATIVO,"insights.test.mjs: fecha/km, saldo recalculado, lectura separada de resolución, clave de severidad, umbrales por módulo; Pendiente lectura individual por usuario, reglas de impacto y permisos por objeto; no hay notificación externa."
 F4-RF-081,Calendario y alertas,Preferencias y entrega automática,E06,PARCIAL,"decodeInsights: anticipación por fuente, habilitación y km; bandeja local recalculada, persistencia de lectura por estado; Sin worker, outbox, entrega multicanal, horario silencioso ni autorización real; requiere infraestructura durable."
-F4-RF-082,Reportes e inicio,Dashboard mensual separado de reportes,E11,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E11.
-F4-RF-083,Reportes e inicio,Reportes históricos de módulos,E11,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E11.
-F4-RF-084,Reportes e inicio,Indicadores y proyecciones de salud financiera,E11,PARCIAL,Ratios y simulaciones; sin evaluación financiera completa.
-F4-RF-085,Reportes e inicio,Exportación CSV e impresión PDF,E11,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E11.
+F4-RF-082,Reportes e inicio,Dashboard mensual separado de reportes,E11,DEMO_OPERATIVO,"insights.test.mjs: ingreso 1000, gasto 150, transferencia 200; dashboard y reporte concilian 850 al corte intramensual; Sin snapshot durable ni permisos servidor; dashboard al cierre o hoy, reporte con corte configurable."
+F4-RF-083,Reportes e inicio,Reportes históricos de módulos,E11,DEMO_OPERATIVO,"insights.test.mjs: corte intramensual, reversión posterior, resultados y saldos; comparación mensual y filtro módulo; Faltan dimensiones no aditivas, reportes de estado por módulos y snapshot durable."
+F4-RF-084,Reportes e inicio,Indicadores y proyecciones de salud financiera,E11,PARCIAL,"insights.test.mjs: servicio deuda 500/cobros 2000=25%, denominador cero, agenda PEN por fechas y exclusión de referencias; Falta cobertura de gastos esenciales, supuestos guardados, otros indicadores y escenarios versionados."
+F4-RF-085,Reportes e inicio,Exportación CSV e impresión PDF,E11,DEMO_OPERATIVO,"CSV con corte, espacio, filtro, versión y totales; protección de fórmula con espacios; PDF imprimible con todo el detalle filtrado; Sin descarga privada reautorizada en servidor ni numeración PDF administrada; impresión nativa del navegador."
 F4-RF-086,SUNAT,Perfil tributario y régimen,E10,PARCIAL,Perfil manual ficticio; no validación tributaria real.
 F4-RF-087,SUNAT,Honorarios y suspensiones,E10,PARCIAL,Registro de honorarios/suspensiones; no verificación ni emisión.
 F4-RF-088,SUNAT,Obligaciones y calendario,E10,PARCIAL,"Obligaciones manuales, sin vencimientos oficiales automáticos."
 F4-RF-089,SUNAT,Comprobantes y evidencia,E10,PARCIAL,Referencias de comprobantes; no adjuntos ni emisión fiscal.
 F4-RF-090,SUNAT,SIRE y conexiones oficiales,E10,PENDIENTE,Servicios oficiales deliberadamente desactivados.
 F4-RF-091,SUNAT,Parámetros tributarios vigentes,E10,PARCIAL,"Reglas manuales, no verificadas vigentes."
-F4-RF-092,Documentos y administración,Archivos vinculados a operaciones y módulos,E02,PARCIAL,Referencias y vínculos; no carga de archivos.
+F4-RF-092,Documentos y administración,Archivos vinculados a operaciones y módulos,E02,PARCIAL,"document-reference.test.mjs: huella SHA-256 local, firma, longitud, revisión, versiones previas y vínculo; respaldo de metadatos; No se conservan bytes; falta storage privado, escaneo, ACL, versiones recuperables de objetos y descarga."
 F4-RF-093,Documentos y administración,"Registro e ingreso con Gmail, iCloud y otros",E02,PARCIAL,NextAuth preparado y apagado; proveedores no verificados.
 F4-RF-094,Documentos y administración,"Perfil, cierre de sesión y configuración",E02,PARCIAL,Perfil y tema de demo; acceso real no activado.
 F4-RF-095,Documentos y administración,Miembros y roles por organización,E02,PARCIAL,Organizaciones y matriz de roles; sin membresías reales.

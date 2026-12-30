@@ -470,3 +470,5 @@ th{font-size:11px;padding:12px 10px;color:var(--muted)}td{font-size:13px;padding
 .prepay-option{display:grid;gap:7px;min-width:0;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);overflow-wrap:anywhere}
 .prepay-option:has(input:checked){border-color:var(--accent);outline:1px solid var(--accent)}
 .prepay-option .check-inline input{width:auto;flex-shrink:0}
+.print-only{display:none}
+@media print{#print-report .print-only{display:block}#print-report #report-detail{break-inside:auto}#print-report #report-detail thead{display:table-header-group}#print-report #report-detail tr{break-inside:avoid}#print-report #report-detail td{overflow-wrap:anywhere}}

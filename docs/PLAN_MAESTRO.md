@@ -297,3 +297,8 @@ Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02
 - RF-078 a RF-081: 70/135 contrastados (21 validados localmente, 45 parciales, 4 bloqueados, 65 pendientes); controles 37 parciales y 93 abiertos.
 - Mes/semana/lista; registro de primera cuota exigible desde agenda con previsualización, saldo y versión revalidados, referencia y motor contractual. Umbrales diferenciados y lectura por severidad.
 - Pendientes: acciones directas en tarjetas y comercio, preferencias personales reales, zona horaria configurable, historial de ocurrencias, canales externos/worker y autorización servidor. Siguiente: documentos y reportes según matriz. Simulación integral de perfiles después de la auditoría.
+
+## Auditoría funcional v0.43 (reportes y documentos)
+- RF-082–085, RF-092 (revalidación) y AMP-026–028: 77/135 contrastados, 24 validados localmente, 49 parciales, 4 bloqueados, 58 pendientes. Controles suplementarios: 54 parciales y 76 abiertos.
+- Corte histórico intramensual, conciliación con dashboard, CSV con metadatos y totales, impresión de todo el detalle filtrado; carga de deuda sobre cobros identificados y vencimientos PEN por agenda; huella SHA-256 y versiones de referencia documental, no conservación de archivos privados.
+- Pendientes: dimensiones/reportes de estado, snapshots de servidor, escenarios versionados, descarga privada y objetos con verificación/ACL, recuperación coordinada. Siguiente: ámbito SUNAT (RF-086–091 y requisitos vinculados), en modo local y sin credenciales ni activación de servicios. Posterior simulación integral por perfiles.

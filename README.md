@@ -91,3 +91,5 @@ v0.40 — [Auditoría de presupuestos y metas](docs/AUDITORIA_V040.md): corte hi
 v0.41 — [Auditoría de patrimonio e inversiones](docs/AUDITORIA_V041.md): venta parcial de lotes, costos, comisiones y referencias; valoración manual y garantía.
 
 v0.42 — [Auditoría de calendario y alertas](docs/AUDITORIA_V042.md): vistas semanales, pago/cobro de cuota exigible, preferencias y severidad.
+
+v0.43 — [Auditoría de reportes y documentos](docs/AUDITORIA_V043.md): corte intramensual, exportación trazable, indicadores de caja y versiones de referencias.

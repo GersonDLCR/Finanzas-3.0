@@ -18,7 +18,8 @@ export type Source=keyof typeof sources;
 import {firstAgendaLoanDue,type AgendaLoanDue} from "./agenda-payment.ts";
 export type AgendaEvent={id:string;source:Source;title:string;date:string;detail:string;amount?:number;currency?:Currency;direction?:"in"|"out"|"reference";entry?:string;urgent?:boolean;kmRemaining?:number;loanDue?:AgendaLoanDue};
 export type Reminder={id:string;title:string;date:string;note:string;entry:string;done:boolean};
-export type DocumentRef={id:string;name:string;date:string;kind:"receipt"|"contract"|"statement"|"other";reference:string;entry:string;note:string;archived:boolean};
+import {canonicalDocument,type DocumentRef} from "./document-reference.ts";
+export type {DocumentRef} from "./document-reference.ts";
 export type InsightStore={horizon:number;enabled:Source[];read:string[];reminders:Reminder[];documents:DocumentRef[];sourceHorizons?:Partial<Record<Source,number>>;kmThreshold?:number};
 export const emptyInsights:InsightStore={horizon:30,enabled:Object.keys(sources) as Source[],read:[],reminders:[],documents:[]};
 const idOk=(v:unknown):v is string=>typeof v==="string"&&/^[a-z]+-[a-z0-9-]{1,90}$/.test(v);
@@ -29,7 +30,7 @@ export function decodeInsights(raw:string|null):InsightStore{
  const horizons=d.sourceHorizons;if(horizons!==undefined&&(horizons===null||typeof horizons!=="object"||Array.isArray(horizons)||Object.entries(horizons).some(([k,v])=>!Object.hasOwn(sources,k)||!Number.isInteger(v)||v<1||v>365)))throw Error("Anticipaciones por fuente inválidas.");
  if(d.kmThreshold!==undefined&&(!Number.isInteger(d.kmThreshold)||d.kmThreshold<1||d.kmThreshold>10000))throw Error("Umbral de kilometraje inválido.");
  const ids=new Set<string>();for(const r of [...d.reminders,...d.documents]){if(!idOk(r.id)||ids.has(r.id)||!validDate(r.date)||typeof r.entry!=="string"||r.entry&&!idOk(r.entry))throw Error("Referencia inválida.");ids.add(r.id);}
- return {horizon:d.horizon,...(horizons!==undefined?{sourceHorizons:horizons}:{}),...(d.kmThreshold!==undefined?{kmThreshold:d.kmThreshold}:{}),enabled:d.enabled,read:d.read,reminders:d.reminders.map(r=>{if(typeof r.done!=="boolean")throw Error("Recordatorio inválido.");return {...r,title:clean(r.title,80),note:clean(r.note,160,false)};}),documents:d.documents.map(r=>{if(!["receipt","contract","statement","other"].includes(r.kind)||typeof r.archived!=="boolean")throw Error("Documento inválido.");return {...r,name:clean(r.name,80),reference:clean(r.reference,100),note:clean(r.note,160,false)};})};
+ return {horizon:d.horizon,...(horizons!==undefined?{sourceHorizons:horizons}:{}),...(d.kmThreshold!==undefined?{kmThreshold:d.kmThreshold}:{}),enabled:d.enabled,read:d.read,reminders:d.reminders.map(r=>{if(typeof r.done!=="boolean")throw Error("Recordatorio inválido.");return {...r,title:clean(r.title,80),note:clean(r.note,160,false)};}),documents:d.documents.map(canonicalDocument)};
 }
 export const saveInsights=(d:InsightStore)=>decodeInsights(JSON.stringify(d));
 export function eventFingerprint(e:AgendaEvent){return [e.id,e.date,e.amount??"",e.currency??"",e.urgent?1:0,e.kmRemaining??""].join("|");}
@@ -71,9 +72,9 @@ export type ReportModule=keyof typeof reportModules;
 export function rowModule(e:DemoMovement):ReportModule{return e.tax?"tributacion":e.business?"negocios":e.asset?"patrimonio":e.vehicle?"vehiculos":e.loan?"prestamos":e.card?"tarjetas":e.work?"trabajo":"general";}
 export function monthRange(from:string,to:string){if(!validDate(from+"-01")||!validDate(to+"-01")||from>to)return [];const a=new Date(from+"-01T00:00:00Z"),months:string[]=[];while(a.toISOString().slice(0,7)<=to){if(months.length===24)return [];months.push(a.toISOString().slice(0,7));a.setUTCMonth(a.getUTCMonth()+1);}return months;}
 export function monthEnd(m:string){const [y,n]=m.split("-").map(Number);return new Date(Date.UTC(y,n,0)).toISOString().slice(0,10);}
-export function historicalReport(from:string,to:string,entries:Entry[],catalog:Catalog,seeded:boolean,module:ReportModule|"all",values:Valuation[]=[]){
- const months=monthRange(from,to),filtered=(r:DemoMovement)=>module==="all"||rowModule(r)===module;
- const all=[...entries,...(seeded?movements:[])],reversed=new Set(all.flatMap(e=>e.reversalOf?[e.reversalOf]:[]));
+export function historicalReport(from:string,to:string,entries:Entry[],catalog:Catalog,seeded:boolean,module:ReportModule|"all",values:Valuation[]=[],cutoff=validDate(to+"-01")?monthEnd(to):""){
+ const months=validDate(cutoff)&&cutoff.startsWith(to)?monthRange(from,to):[],filtered=(r:DemoMovement)=>module==="all"||rowModule(r)===module;
+ const all=[...entries,...(seeded?movements:[])].filter(e=>e.date<=cutoff),reversed=new Set(all.flatMap(e=>e.reversalOf?[e.reversalOf]:[]));
  const rows=all.filter(e=>months.includes(e.date.slice(0,7))&&filtered(e)).sort((a,b)=>b.date.localeCompare(a.date));
  const active=effectiveRows(all).filter(e=>months.includes(e.date.slice(0,7))&&filtered(e)),income=active.reduce((n,e)=>n+movementIncome(e),0),expense=active.reduce((n,e)=>n+movementExpense(e),0);
  const series=months.map(month=>{const rs=active.filter(e=>e.date.startsWith(month)),inc=rs.reduce((n,e)=>n+movementIncome(e),0),exp=rs.reduce((n,e)=>n+movementExpense(e),0);return {month,income:inc,expense:exp,net:inc-exp};});
@@ -81,8 +82,27 @@ export function historicalReport(from:string,to:string,entries:Entry[],catalog:C
  const expenses=new Map<string,number>();for(const e of active){if(e.postings){for(const p of e.postings.filter(x=>x.account.startsWith("Gasto:")))expenses.set(p.account.slice(6),(expenses.get(p.account.slice(6))??0)+p.debit-p.credit);}else if(movementExpense(e))expenses.set(e.category,(expenses.get(e.category)??0)+movementExpense(e));}
  const categoryRows=[...expenses].map(([category,amount])=>({category,amount})).filter(r=>r.amount!==0).sort((a,b)=>b.amount-a.amount);
  const cash=currencies.map(currency=>({currency,net:rows.reduce((n,r)=>n+catalog.accounts.filter(a=>currencyOf(a)===currency).reduce((s,a)=>s+accountMovement(r,a.id),0),0)}));
- const balances=months.length?summarize(to,entries,seeded,catalog).currencyBalances:[],worth=months.length?netWorth(entries,catalog,seeded,monthEnd(to),values):null;
- return {months,rows,active,reversed,income,expense,net:income-expense,series,modules,categoryRows,cash,balances,worth,expenseRatio:income>0?expense/income*100:null,netRatio:income>0?(income-expense)/income*100:null};
+ const balances=months.length?summarize(to,entries,seeded,catalog,cutoff).currencyBalances:[],worth=months.length?netWorth(entries,catalog,seeded,cutoff,values):null;
+ return {months,cutoff,rows,active,reversed,income,expense,net:income-expense,series,modules,categoryRows,cash,balances,worth,expenseRatio:income>0?expense/income*100:null,netRatio:income>0?(income-expense)/income*100:null};
 }
 export function cashScenario(start:number,inflow:number,outflow:number,months:number){if(![start,inflow,outflow].every(Number.isSafeInteger)||inflow<0||outflow<0||![3,6,12].includes(months))return null;const end=start+(inflow-outflow)*months;return Number.isSafeInteger(end)?{monthly:inflow-outflow,end}:null;}
-export function csvCell(s:string){return '"'+(/^[=+\-@\t\r]/.test(s)?"'"+s:s).replaceAll('"','""')+'"';}
+export function csvCell(s:string){return '"'+(/^[\t\r\n]|^[\s\uFEFF]*[=+\-@]/.test(s)?"'"+s:s).replaceAll('"','""')+'"';}
+
+// Caja histórica identificable: PEN equivalentes de las partidas de cuentas financieras.
+// Excluye aportes, desembolsos, principal cobrado, traspasos y ventas patrimoniales.
+export function cashHealth(rows:DemoMovement[],catalog:Catalog){
+ const accounts=new Set(catalog.accounts.map(a=>"Activo:"+a.id));
+ const cash=(e:DemoMovement)=>e.postings?e.postings.filter(p=>accounts.has(p.account)).reduce((n,p)=>n+p.debit-p.credit,0):e.amount;
+ let receipts=0,service=0;
+ for(const e of rows){
+  if(e.loan?.action==="settle"&&e.loan.direction==="received"&&e.loan.variant!=="refinance"||e.card?.action==="payment"){service-=cash(e);continue;}
+  if(e.loan||e.card||e.asset&&e.asset.action!=="yield")continue;
+  if(e.business){if(e.business.action==="sale")receipts+=cash(e);else if(e.business.action==="settlement"&&e.postings?.some(p=>p.account.startsWith("Activo:Comercial:")&&(e.kind==="reversal"?p.debit>0:p.credit>0)))receipts+=cash(e);}
+  else if(e.tax?.action==="collect"||e.work?.action==="receipt"||!e.tax&&!e.work&&movementIncome(e)!==0)receipts+=cash(e);
+ }
+ return {receipts,service,ratio:receipts>0&&service>=0?service/receipts*100:null};
+}
+export function agendaCashProjection(rows:AgendaEvent[],today:string,horizon:number,currency:Currency){
+ const es=rows.filter(e=>e.currency===currency&&e.date&&e.amount!==undefined&&["in","out"].includes(e.direction??"")&&daysUntil(e.date,today)<=horizon),sum=(past:boolean,direction:"in"|"out")=>es.filter(e=>(e.date<today)===past&&e.direction===direction).reduce((n,e)=>n+e.amount!,0);
+ return {expectedIn:sum(false,"in"),expectedOut:sum(false,"out"),overdueIn:sum(true,"in"),overdueOut:sum(true,"out")};
+}

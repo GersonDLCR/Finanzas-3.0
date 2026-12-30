@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.42)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.43)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -167,3 +167,9 @@ Al repartir un ingreso o gasto entre dos a cinco cuentas, completa el total PEN,
 - En Calendario alterna Mes, Semana y Lista. La semana empieza el lunes e incluye días de meses contiguos. Selecciona un día para filtrar; los eventos sin fecha se muestran aparte.
 - Desde la primera cuota exigible de un préstamo o deuda, pulsa Registrar pago/cobro. Ingresa el importe real (máximo saldo de esa cuota), cuenta en moneda contractual y referencia. Revisa distribución por componentes y confirma que la operación ya ocurrió. No envía dinero. Si cambió la cuota, vuelve a abrir el formulario. Para cuotas futuras, otras fechas, tarjetas o documentos comerciales, usa el módulo de origen.
 - En Alertas > Preferencias elige anticipación general, habilita módulos, umbral por km y excepciones de anticipación por fuente; un campo vacío hereda el general. Marcar leída no afecta el saldo. Una nueva severidad genera una lectura pendiente; las marcas guardadas con el formato anterior no se reutilizan.
+
+### Reportes y referencias documentales — v0.43
+- En Reportes elige rango mensual y **Corte del último mes**. Resultados, saldos y patrimonio excluyen operaciones posteriores al corte. El dashboard utiliza cierre del mes o fecha de hoy, y el mismo cálculo de resultados.
+- El resumen y la lista filtrada se distinguen. CSV resumen contiene totales contables; CSV página y total filtrado contienen metadatos, IDs y totales de la selección exportada. Imprimir/guardar PDF incluye resumen y todo el detalle filtrado, no solo la página visible.
+- Carga de deuda: pagos de préstamos recibidos y tarjetas / cobros operativos identificados en caja, equivalentes PEN históricos. N/D con denominador no positivo o servicio neto negativo. Agenda a 30 días: separa cobros/pagos previstos y vencidos en PEN; no suma metas ni otros importes informativos, no crea movimientos.
+- En Documentos puedes registrar un PDF, PNG o JPEG local de hasta 5 MiB **solo para calcular la huella**. No se sube ni almacena el contenido. Conserva tú el archivo original. Al editar, indica motivo; el sistema conserva las referencias, huellas, vínculos y fechas anteriores, hasta 30 revisiones. Una coincidencia de huellas verifica igualdad de bytes, no autenticidad ni ausencia de malware.
