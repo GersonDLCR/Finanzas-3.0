@@ -102,11 +102,11 @@ F4-RF-064,Trabajo y taxi,Liquidaciones y cobros por canal,E08,DEMO_OPERATIVO,Fun
 F4-RF-065,Trabajo y taxi,Combustible y gastos durante jornada,E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
 F4-RF-066,Trabajo y taxi,Escenarios de costo y rentabilidad taxi,E08,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E08.
 F4-RF-067,Trabajo y taxi,Negocio por actividad e ingresos/gastos,E09,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E09.
-F4-RF-068,Planificación,"Meta, monto objetivo, fecha, aporte inicial",E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
-F4-RF-069,Planificación,Aportes flexibles y frecuencia pactada,E06,PARCIAL,Aportes flexibles; sin programación automática pactada.
-F4-RF-070,Planificación,"Metas personales, familiares y grupales",E06,PARCIAL,Espacios personales/familiares; sin colaboración multiusuario real.
-F4-RF-071,Planificación,"Liberar, reasignar y editar reservas",E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
-F4-RF-072,Planificación,Presupuestos y ajuste histórico,E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
+F4-RF-068,Planificación,"Meta, monto objetivo, fecha, aporte inicial",E06,DEMO_OPERATIVO,"planning-v040.test.mjs: liquidez 1000, reserva 200, meta 800, libre 800 y progreso 25%; no emite asiento. Propósito y cuenta única local; múltiples cuentas elegibles y sobrecumplimiento configurable pendientes."
+F4-RF-069,Planificación,Aportes flexibles y frecuencia pactada,E06,PARCIAL,"planning-v040.test.mjs: aportes 30+70, aplicación neta, calendario semanal/mensual, anticipos/liberación, próximo aporte informativo. Proyección se recalcula con plan vigente desde creación; no asignación por versión contractual ni autorizaciones de servidor."
+F4-RF-070,Planificación,"Metas personales, familiares y grupales",E06,PARCIAL,"Espacios locales independientes; pruebas de planificación y workspaces. No hay reservas cruzadas. Participantes, autor por aporte, membresía autorizada y pruebas multiusuario servidor pendientes."
+F4-RF-071,Planificación,"Liberar, reasignar y editar reservas",E06,DEMO_OPERATIVO,"planning-v040.test.mjs: reasignación 50, liberación 30, motivo, historial de objetivo, respaldo y validación de saldo. Compra desde reserva y liberación en unidad atómica, usuario servidor y trazabilidad horaria pendientes."
+F4-RF-072,Planificación,Presupuestos y ajuste histórico,E06,DEMO_OPERATIVO,"planning-v040.test.mjs: límite 500 gasto 320 disponible 180, ajuste 600 disponible 280, corte histórico y reversión posterior. Presupuestos mensuales/anuales independientes; sin compromisos presupuestarios ni política de bloqueo explícita; servidor pendiente."
 F4-RF-073,Patrimonio,Compra y reventa de bienes e inversiones,E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.
 F4-RF-074,Patrimonio,"Criptoactivos, depósitos y otros instrumentos",E06,PARCIAL,"Alta por tipo de activo; sin unidades, lotes ni cotización."
 F4-RF-075,Patrimonio,Valoración y depreciación,E06,DEMO_OPERATIVO,Función disponible en demo local; verificar alcance en validación de E06.

@@ -280,3 +280,10 @@ Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02
 - RF-026/031/032/035 y AMP-015: 56/135 contrastados (15 validados localmente, 37 parciales, 4 bloqueados, 79 pendientes); controles suplementarios: 29 parciales y 101 abiertos.
 - Nueva versión explícita calculada o pactada, reprogramación sin efectivo, amortización con calendario nuevo, validación previa compartida con constructor, autorización reforzada y trazabilidad local de la hora de pago. Los cambios sin desembolso no generan partidas.
 - Pendientes: devengo/capitalización, conciliación con emisor, evidencia documental con hash y autorización servidor, rehabilitación de cuotas parciales/vencidas y ajuste en periodos cerrados. Continuar con presupuesto, ahorro y patrimonio sin declarar completo lo pendiente.
+
+## Auditoría funcional v0.40 (ola 07, planificación)
+- RF-068 a RF-072 contrastados: 61/135, 18 validados localmente, 39 parciales, 4 bloqueados, 74 pendientes. Controles suplementarios: 32 parciales y 98 abiertos.
+- Programación informativa de aportes netos, calendario, propósito y revisión de metas, motivo de liberación/reasignación, corte histórico y motivos de ajuste presupuestario.
+- Pendientes de planificación: participantes reales, aportes de varias cuentas, compra desde reserva atómica, compromisos presupuestarios y autorización de servidor. Siguiente: RF-073–077 patrimonio; después calendario y alertas.
+- Se añade la fase posterior a la auditoría solicitada por el propietario: [simulación integral de perfiles y escenarios](PLAN_SIMULACION_INTEGRAL.md). No se adelanta esta fase ni se declara ejecutada.
+

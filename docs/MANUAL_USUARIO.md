@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.39)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.40)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -151,3 +151,8 @@ Al repartir un ingreso o gasto entre dos a cinco cuentas, completa el total PEN,
 - Pulsa Revisar nueva versión: confronta capital anterior y nuevo, saldo contractual y futuros vencimientos. La vista previa no guarda. Confirma el acuerdo real documentado y registra. El capital debe coincidir exactamente; los vencimientos nuevos son posteriores a la fecha de revisión. Se rechaza si hay cuotas vencidas/exigibles o parcialmente pagadas. Solo dueño/administrador puede modificar y revertir.
 - La reprogramación sin desembolso es un registro contractual que no contiene partidas ni modifica caja; las revisiones con capital real generan las partidas correspondientes. Revierte únicamente la última operación/vigente desde Historial.
 - Para el pago/cobro indica hora efectiva si la conoces (Lima); la hora no puede ser posterior al momento local de registro. El sistema conserva fecha contable, referencia, instante UTC de registro y hora declarada en la constancia TXT. No ingreses datos ni documentos reales; esto no es un sello de tiempo certificado.
+
+### Presupuestos y metas — v0.40
+- En Presupuesto, selecciona periodo mensual/anual y fecha de corte. En corte anterior a hoy solo hay consulta; Volver a hoy habilita edición según permisos. El historial muestra límite, motivo y disponibilidad calculada con el mismo gasto al corte. Los cambios son informativos; no crean asientos. La reversión se incluye según su fecha contable, no borra un gasto del corte previo.
+- En Ahorros y metas, registra propósito opcional, reserva inicial y programación semanal/mensual. La vista muestra previsto hasta hoy, cubierto con reserva neta, pendiente y primer aporte no cubierto. Anticipos y reserva inicial cuentan hacia las primeras cuotas informativas; liberaciones reducen la cobertura. El plan vigente se recalcula desde la creación bajo la nueva configuración; no se crean aportes automáticos.
+- Para modificar una meta, editar un presupuesto, liberar o reasignar reservas, indica el motivo. Guarda los cambios de objetivo (antes/después) y movimientos en el historial; no cambia saldo real. Solo se reasigna entre metas de la misma cuenta y espacio. No hay autorización multiusuario real todavía.
