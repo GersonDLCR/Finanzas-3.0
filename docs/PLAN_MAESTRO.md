@@ -275,3 +275,8 @@ Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02
 - RF-032, RF-033 y AMP-015: mejora de cobertura sin cerrar aún estos requisitos completos; 56/135 contrastados (15 validados localmente, 37 parciales, 4 bloqueados, 79 pendientes).
 - Comparación común al registro de amortización; adelanto de cuotas futuras completas con calendario intacto; expediente auxiliar patrimonial y personal, protección de salida y respaldo verificable.
 - Pendientes: versión explícita de cronograma pactado, reglas de recálculo real, garantías de terceros y evidencia privada, registro horario, devengo, y ajustes después de cierre. Seguir con las brechas de préstamos y el siguiente bloque de presupuesto/patrimonio.
+
+## Auditoría funcional v0.39 (ola 06, continuación)
+- RF-026/031/032/035 y AMP-015: 56/135 contrastados (15 validados localmente, 37 parciales, 4 bloqueados, 79 pendientes); controles suplementarios: 29 parciales y 101 abiertos.
+- Nueva versión explícita calculada o pactada, reprogramación sin efectivo, amortización con calendario nuevo, validación previa compartida con constructor, autorización reforzada y trazabilidad local de la hora de pago. Los cambios sin desembolso no generan partidas.
+- Pendientes: devengo/capitalización, conciliación con emisor, evidencia documental con hash y autorización servidor, rehabilitación de cuotas parciales/vencidas y ajuste en periodos cerrados. Continuar con presupuesto, ahorro y patrimonio sin declarar completo lo pendiente.
