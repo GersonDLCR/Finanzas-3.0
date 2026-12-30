@@ -89,3 +89,5 @@ v0.39 — [Auditoría de reprogramación y trazabilidad](docs/AUDITORIA_V039.md)
 v0.40 — [Auditoría de presupuestos y metas](docs/AUDITORIA_V040.md): corte histórico, aportes previstos frente a reservas efectivas, versiones y motivos. [Plan posterior de simulación integral](docs/PLAN_SIMULACION_INTEGRAL.md).
 
 v0.41 — [Auditoría de patrimonio e inversiones](docs/AUDITORIA_V041.md): venta parcial de lotes, costos, comisiones y referencias; valoración manual y garantía.
+
+v0.42 — [Auditoría de calendario y alertas](docs/AUDITORIA_V042.md): vistas semanales, pago/cobro de cuota exigible, preferencias y severidad.

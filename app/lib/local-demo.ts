@@ -119,3 +119,6 @@ import {buildHonorIssue,buildHonorCollection,reverseTax,type Honorarium,type Hon
 export const postHonorIssue=(s:string,r:Role,id:string,date:string,input:Honorarium)=>commit(s,r,"post",(all,c)=>buildHonorIssue(id,date,input,all.filter(e=>e.id!==id),c,todayLima(),readTax(s)));
 export const postHonorCollection=(s:string,r:Role,id:string,date:string,input:HonorCollection)=>commit(s,r,"post",(all,c)=>buildHonorCollection(id,date,input,all.filter(e=>e.id!==id),c,todayLima()));
 export const reverseHonorOperation=(s:string,r:Role,id:string,original:string)=>commit(s,r,"reverse",all=>{const existing=all.find(e=>e.id===id);if(existing?.reversalOf===original)return existing;const e=all.find(e=>e.id===original);if(!e)throw Error("Honorario no encontrado.");return reverseTax(id,e,all);});
+
+import {buildAgendaLoanPayment,type AgendaLoanDue} from "./agenda-payment";
+export const postAgendaLoanPayment=(space:string,role:Role,id:string,expected:AgendaLoanDue,date:string,account:string,amount:string,reference:string)=>commit(space,role,"post",(all,c)=>buildAgendaLoanPayment(id,expected,date,account,amount,reference,all,c,todayLima()));

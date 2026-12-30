@@ -292,3 +292,8 @@ Matriz de 135 IDs preservada, 29 contrastados contra criterios originales en E02
 - RF-073 a RF-077 contrastados: 66/135, 20 validados localmente, 42 parciales, 4 bloqueados y 69 pendientes. Controles suplementarios: 35 parciales y 95 abiertos.
 - Lote individual de inversión, venta por unidades con costo proporcional acumulado y comisión; retiro completo con comisión y referencia; valoración manual con fuente y cantidad; bloqueo de ventas parciales con garantía. Dos movimientos ficticios adicionales al generador.
 - Pendientes: fracciones y múltiples lotes por instrumento, custodios, moneda original y rendimiento devengado; política prospectiva de depreciación; titularidad/restricciones legales y permisos duros de servidor. Siguiente: calendario y alertas. La simulación integral por perfiles sigue programada después de la auditoría.
+
+## Auditoría funcional v0.42 (ola 07, calendario y alertas)
+- RF-078 a RF-081: 70/135 contrastados (21 validados localmente, 45 parciales, 4 bloqueados, 65 pendientes); controles 37 parciales y 93 abiertos.
+- Mes/semana/lista; registro de primera cuota exigible desde agenda con previsualización, saldo y versión revalidados, referencia y motor contractual. Umbrales diferenciados y lectura por severidad.
+- Pendientes: acciones directas en tarjetas y comercio, preferencias personales reales, zona horaria configurable, historial de ocurrencias, canales externos/worker y autorización servidor. Siguiente: documentos y reportes según matriz. Simulación integral de perfiles después de la auditoría.

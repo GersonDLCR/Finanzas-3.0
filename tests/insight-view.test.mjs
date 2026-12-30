@@ -18,3 +18,8 @@ test("report differentiates original reversed rows from reversal entries",()=>{
  assert.equal(reportRowState("reversal",true),"reversal");
  assert.equal(reportRowState("income",false),"registered");
 });
+test("semana atraviesa meses y año bisiesto",async()=>{
+ const {agendaWeek,shiftAgendaDate}=await import("../app/lib/insight-view.ts");
+ assert.deepEqual(agendaWeek("2028-02-29"),["2028-02-28","2028-02-29","2028-03-01","2028-03-02","2028-03-03","2028-03-04","2028-03-05"]);
+ assert.equal(shiftAgendaDate("2026-12-31",1),"2027-01-01");
+});

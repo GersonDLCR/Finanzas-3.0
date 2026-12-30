@@ -16,3 +16,6 @@ export function signedBar(value:number,{min,max}:{min:number;max:number}){
 export function reportRowState(kind:string|undefined,reversed:boolean){
  return kind==="reversal"?"reversal":reversed?"reversed":"registered";
 }
+
+export function shiftAgendaDate(day:string,delta:number){const d=new Date(day+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+delta);return d.toISOString().slice(0,10);}
+export function agendaWeek(day:string){const monday=shiftAgendaDate(day,-((new Date(day+"T00:00:00Z").getUTCDay()+6)%7));return Array.from({length:7},(_,i)=>shiftAgendaDate(monday,i));}

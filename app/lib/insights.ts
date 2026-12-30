@@ -1,5 +1,5 @@
 // E11: read-only consolidation from the registered source modules.
-import {validDate,currencyOf,categoryLabel,type Catalog} from "./catalog.ts";
+import {validDate,currencyOf,categoryLabel,parseCents,type Catalog} from "./catalog.ts";
 import {currencies,type Currency} from "./currency.ts";
 import {type Entry} from "./ledger.ts";
 import {movements,summarize,movementIncome,movementExpense,effectiveRows,type DemoMovement} from "./demo.ts";
@@ -15,33 +15,38 @@ import {type WorkStore,channelBalance} from "./work.ts";
 import {netWorth,type Valuation} from "./assets.ts";
 export const sources={recurrentes:"Recurrentes",tarjetas:"Tarjetas",prestamos:"Préstamos por cobrar",deudas:"Deudas",vehiculos:"Vehículos",presupuesto:"Presupuesto",ahorros:"Metas de ahorro",negocios:"Negocios",tributacion:"Tributación",trabajo:"Trabajo y taxi",manual:"Personalizados"} as const;
 export type Source=keyof typeof sources;
-export type AgendaEvent={id:string;source:Source;title:string;date:string;detail:string;amount?:number;currency?:Currency;direction?:"in"|"out"|"reference";entry?:string;urgent?:boolean;kmRemaining?:number};
+import {firstAgendaLoanDue,type AgendaLoanDue} from "./agenda-payment.ts";
+export type AgendaEvent={id:string;source:Source;title:string;date:string;detail:string;amount?:number;currency?:Currency;direction?:"in"|"out"|"reference";entry?:string;urgent?:boolean;kmRemaining?:number;loanDue?:AgendaLoanDue};
 export type Reminder={id:string;title:string;date:string;note:string;entry:string;done:boolean};
 export type DocumentRef={id:string;name:string;date:string;kind:"receipt"|"contract"|"statement"|"other";reference:string;entry:string;note:string;archived:boolean};
-export type InsightStore={horizon:number;enabled:Source[];read:string[];reminders:Reminder[];documents:DocumentRef[]};
+export type InsightStore={horizon:number;enabled:Source[];read:string[];reminders:Reminder[];documents:DocumentRef[];sourceHorizons?:Partial<Record<Source,number>>;kmThreshold?:number};
 export const emptyInsights:InsightStore={horizon:30,enabled:Object.keys(sources) as Source[],read:[],reminders:[],documents:[]};
 const idOk=(v:unknown):v is string=>typeof v==="string"&&/^[a-z]+-[a-z0-9-]{1,90}$/.test(v);
 const clean=(v:unknown,n:number,required=true)=>{if(typeof v!=="string"||v.length>n||required&&!v.trim()||/[\u0000-\u001f\u007f]/.test(v))throw Error("Texto inválido.");return v.trim();};
 export function decodeInsights(raw:string|null):InsightStore{
  if(!raw)return emptyInsights;const d=JSON.parse(raw) as InsightStore;
  if(!d||!Number.isInteger(d.horizon)||d.horizon<1||d.horizon>365||!Array.isArray(d.enabled)||new Set(d.enabled).size!==d.enabled.length||d.enabled.some(s=>!Object.hasOwn(sources,s))||!Array.isArray(d.read)||d.read.length>5000||d.read.some(x=>typeof x!=="string"||!x||x.length>450)||new Set(d.read).size!==d.read.length||!Array.isArray(d.reminders)||d.reminders.length>500||!Array.isArray(d.documents)||d.documents.length>500)throw Error("Agenda inconsistente.");
+ const horizons=d.sourceHorizons;if(horizons!==undefined&&(horizons===null||typeof horizons!=="object"||Array.isArray(horizons)||Object.entries(horizons).some(([k,v])=>!Object.hasOwn(sources,k)||!Number.isInteger(v)||v<1||v>365)))throw Error("Anticipaciones por fuente inválidas.");
+ if(d.kmThreshold!==undefined&&(!Number.isInteger(d.kmThreshold)||d.kmThreshold<1||d.kmThreshold>10000))throw Error("Umbral de kilometraje inválido.");
  const ids=new Set<string>();for(const r of [...d.reminders,...d.documents]){if(!idOk(r.id)||ids.has(r.id)||!validDate(r.date)||typeof r.entry!=="string"||r.entry&&!idOk(r.entry))throw Error("Referencia inválida.");ids.add(r.id);}
- return {horizon:d.horizon,enabled:d.enabled,read:d.read,reminders:d.reminders.map(r=>{if(typeof r.done!=="boolean")throw Error("Recordatorio inválido.");return {...r,title:clean(r.title,80),note:clean(r.note,160,false)};}),documents:d.documents.map(r=>{if(!["receipt","contract","statement","other"].includes(r.kind)||typeof r.archived!=="boolean")throw Error("Documento inválido.");return {...r,name:clean(r.name,80),reference:clean(r.reference,100),note:clean(r.note,160,false)};})};
+ return {horizon:d.horizon,...(horizons!==undefined?{sourceHorizons:horizons}:{}),...(d.kmThreshold!==undefined?{kmThreshold:d.kmThreshold}:{}),enabled:d.enabled,read:d.read,reminders:d.reminders.map(r=>{if(typeof r.done!=="boolean")throw Error("Recordatorio inválido.");return {...r,title:clean(r.title,80),note:clean(r.note,160,false)};}),documents:d.documents.map(r=>{if(!["receipt","contract","statement","other"].includes(r.kind)||typeof r.archived!=="boolean")throw Error("Documento inválido.");return {...r,name:clean(r.name,80),reference:clean(r.reference,100),note:clean(r.note,160,false)};})};
 }
 export const saveInsights=(d:InsightStore)=>decodeInsights(JSON.stringify(d));
 export function eventFingerprint(e:AgendaEvent){return [e.id,e.date,e.amount??"",e.currency??"",e.urgent?1:0,e.kmRemaining??""].join("|");}
 export const daysUntil=(date:string,today:string)=>Math.round((Date.parse(date+"T00:00:00Z")-Date.parse(today+"T00:00:00Z"))/86400000);
-export function eventStatus(e:AgendaEvent,today:string,horizon:number){
+export function eventStatus(e:AgendaEvent,today:string,horizon:number,kmThreshold=500){
  const days=e.date?daysUntil(e.date,today):null;
- return days!==null&&days<0||e.kmRemaining!==undefined&&e.kmRemaining<0?"Vencido":days===0||e.kmRemaining===0?"Vence hoy / límite":e.urgent||days!==null&&days<=horizon||e.kmRemaining!==undefined&&e.kmRemaining<=500?"Atención":days===null?"Sin fecha":"Programado";
+ return days!==null&&days<0||e.kmRemaining!==undefined&&e.kmRemaining<0?"Vencido":days===0||e.kmRemaining===0?"Vence hoy / límite":e.urgent||days!==null&&days<=horizon||e.kmRemaining!==undefined&&e.kmRemaining<=kmThreshold?"Atención":days===null?"Sin fecha":"Programado";
 }
-export function alertEvents(rows:AgendaEvent[],settings:InsightStore,today:string){return rows.filter(e=>settings.enabled.includes(e.source)&&eventStatus(e,today,settings.horizon)!=="Programado"&&eventStatus(e,today,settings.horizon)!=="Sin fecha");}
+export const alertStatus=(e:AgendaEvent,settings:InsightStore,today:string)=>eventStatus(e,today,settings.sourceHorizons?.[e.source]??settings.horizon,settings.kmThreshold??500);
+export function alertReadKey(e:AgendaEvent,settings:InsightStore,today:string){return eventFingerprint(e)+"|"+alertStatus(e,settings,today);}
+export function alertEvents(rows:AgendaEvent[],settings:InsightStore,today:string){return rows.filter(e=>settings.enabled.includes(e.source)&&!["Programado","Sin fecha"].includes(alertStatus(e,settings,today)));}
 type Inputs={entries:Entry[];catalog:Catalog;seeded:boolean;today:string;cards:Card[];vehicles:VehicleStore;fleet:FleetStore;operations:Operations;planning:Planning;business:BusinessStore;tax:TaxStore;work:WorkStore;settings:InsightStore};
 export function buildAgenda(x:Inputs):AgendaEvent[]{
  const {entries,catalog,seeded,today,cards,vehicles,fleet,operations,planning,business,tax,work,settings}=x, rows:AgendaEvent[]=[];
- for(const r of operations.rules.filter(r=>!r.paused)){const date=nextOccurrence(r,entries),a=catalog.accounts.find(a=>a.id===r.account);if(date&&a)rows.push({id:"rec:"+r.id+":"+date,source:"recurrentes",title:r.label,date,detail:"Próxima ocurrencia sin confirmar",amount:Math.round(Number(r.amount)*100),currency:currencyOf(a),direction:r.type==="income"?"in":"out"});}
+ for(const r of operations.rules.filter(r=>!r.paused)){const date=nextOccurrence(r,entries),a=catalog.accounts.find(a=>a.id===r.account);if(date&&a)rows.push({id:"rec:"+r.id+":"+date,source:"recurrentes",title:r.label,date,detail:"Próxima ocurrencia sin confirmar",amount:parseCents(r.amount),currency:currencyOf(a),direction:r.type==="income"?"in":"out"});}
  for(const c of cards){const groups=new Map<string,number>();for(const i of cardSchedule(entries,c.id,today))if(i.pending>0)groups.set(i.due,(groups.get(i.due)??0)+i.pending);for(const [date,amount] of groups)rows.push({id:"card:"+c.id+":"+date,source:"tarjetas",title:c.name,date,detail:"Cuotas pendientes del ciclo",amount,currency:cardCurrency(c),direction:"out"});}
- for(const e of loanOpenings(entries,today)){const l=e.loan!;for(const r of loanSchedule(e,entries,today))if(r.pending>0)rows.push({id:"loan:"+e.id+":"+r.number+":"+r.due,source:l.direction==="received"?"deudas":"prestamos",title:l.name,date:r.due,detail:"Cuota "+r.number+" (capital, interés y cargos pactados)",amount:r.pending,currency:loanCurrency(l),direction:l.direction==="received"?"out":"in",entry:e.id});}
+ for(const e of loanOpenings(entries,today)){const l=e.loan!,first=firstAgendaLoanDue(e.id,entries,today);for(const r of loanSchedule(e,entries,today))if(r.pending>0)rows.push({id:"loan:"+e.id+":"+r.number+":"+r.due,source:l.direction==="received"?"deudas":"prestamos",title:l.name,date:r.due,detail:"Cuota "+r.number+" (capital, interés y cargos pactados)",amount:r.pending,currency:loanCurrency(l),direction:l.direction==="received"?"out":"in",entry:e.id,...(first?.number===r.number&&first.date===r.due?{loanDue:first}:{})});}
  for(const v of vehicles.vehicles.filter(v=>!v.archived)){
   const km=latestMileage(v,vehicles,entries).km;
   for(const d of currentDocuments(vehicles,v.id))rows.push({id:"vehicle-doc:"+d.id,source:"vehiculos",title:v.name+" · "+documentKinds[d.kind],date:d.expires,detail:d.reference||"Vencimiento documental"});
