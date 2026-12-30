@@ -31,7 +31,7 @@ export function assertGuaranteeHistory(rows:readonly Guarantee[],entries:Entry[]
   if(g.kind==="asset"){
    const asset=assetState(g.asset!,entries);
    if(loan.loan?.direction!=="received"||!asset||asset.open.date>g.date)throw Error("Garantía sin bien patrimonial histórico válido; no se puede revertir su alta.");
-   if(asset.disposal&&(!g.release||asset.disposal.date<g.release.date))throw Error("No se puede vender o dar de baja un bien con garantía sin liberación registrada en esa fecha.");
+   if(asset.disposal&&asset.disposal.date<g.date||asset.events.some(e=>["sell","writeoff"].includes(e.asset!.action)&&e.date>=g.date&&(!g.release||e.date<g.release.date)))throw Error("No se puede vender o dar de baja un bien con garantía sin liberación registrada en esa fecha.");
   }
  }
  for(let i=0;i<rows.length;i++)for(let j=i+1;j<rows.length;j++){

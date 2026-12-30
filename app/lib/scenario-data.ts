@@ -121,6 +121,8 @@ function createSpace(w:Workspace,mode:number):RawData{
   const sold=push(buildAssetOpening(id("asset"),start,"Equipo vendido",bank,{type:"equipment",cost:60000,salvage:0,months:0,source:"purchase",restriction:""},c,today));
   push(buildAssetEvent(id("asset"),sold.id,"sell",d,bank,"450",all,c,today));
   const obsolete=push(buildAssetOpening(id("asset"),start,"Equipo dado de baja",bank,{type:"equipment",cost:15000,salvage:0,months:0,source:"existing",restriction:""},c,today));push(buildAssetEvent(id("asset"),obsolete.id,"writeoff",d,bank,"",all,c,today));
+  const lot=push(buildAssetOpening(id("asset"),start,"Lote de inversión DEMO",bank,{type:"investment",cost:100000,salvage:0,months:0,source:"purchase",restriction:"",lot:{units:10,reference:"FICTICIO-LOTE-10"}},c,today));
+  push(buildAssetEvent(id("asset"),lot.id,"sell",d,bank,"520",all,c,today,false,{units:4,fee:0,reference:"FICTICIO-VENTA-4"}));
   let values:Valuation[]=[];values=addValuation(values,all,{id:id("value"),asset:land.id,date:d,value:5200000,note:"Tasación ficticia"},today);put(":assets-values:v1",values);
 
   const v:Vehicle={id:"vehicle-demo-integral",name:"Taxi SUV DEMO",kind:"suv",brand:"Marca ficticia",model:"Modelo demo",year:2018,version:"2.0",plate:"",vin:"",engine:"2.0",color:"Gris",transmission:"Manual",fuels:["gasoline","gnv"],date:start,km:60000,assetId:car.id,loanId:"",archived:false};

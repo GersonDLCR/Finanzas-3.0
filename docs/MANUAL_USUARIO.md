@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.40)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.41)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -156,3 +156,9 @@ Al repartir un ingreso o gasto entre dos a cinco cuentas, completa el total PEN,
 - En Presupuesto, selecciona periodo mensual/anual y fecha de corte. En corte anterior a hoy solo hay consulta; Volver a hoy habilita edición según permisos. El historial muestra límite, motivo y disponibilidad calculada con el mismo gasto al corte. Los cambios son informativos; no crean asientos. La reversión se incluye según su fecha contable, no borra un gasto del corte previo.
 - En Ahorros y metas, registra propósito opcional, reserva inicial y programación semanal/mensual. La vista muestra previsto hasta hoy, cubierto con reserva neta, pendiente y primer aporte no cubierto. Anticipos y reserva inicial cuentan hacia las primeras cuotas informativas; liberaciones reducen la cobertura. El plan vigente se recalcula desde la creación bajo la nueva configuración; no se crean aportes automáticos.
 - Para modificar una meta, editar un presupuesto, liberar o reasignar reservas, indica el motivo. Guarda los cambios de objetivo (antes/después) y movimientos en el historial; no cambia saldo real. Solo se reasigna entre metas de la misma cuenta y espacio. No hay autorización multiusuario real todavía.
+
+### Patrimonio e inversiones — v0.41
+- Nuevo activo: selecciona Inversión o Criptoactivo, indica costo total PEN, unidades enteras y referencia de adquisición. Cada alta representa un lote independiente, no una cuenta de custodia.
+- Vender: precio bruto total, unidades (si es lote), comisión retenida y motivo/referencia. Las unidades restantes conservan costo proporcional por acumulación en centavos; la última venta recupera todo el saldo. El importe recibido es bruto menos comisión. No se confunde venta bruta con ganancia.
+- Valorar: indica fuente manual y valor total de las unidades vigentes en esa fecha. No genera asiento. Si cambia la cantidad, la valoración anterior deja de aplicarse al saldo; el sistema utiliza el valor libro hasta obtener otra valoración.
+- Revertir desde Patrimonio conserva el asiento previo e invierte los efectos. Las garantías activas deben liberarse desde Deudas antes de cualquier venta, incluso parcial. El texto libre de restricción solo informa. La baja sin venta de un lote no está habilitada.
