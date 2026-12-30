@@ -14,5 +14,5 @@ function mutate(s:string,r:Role,fn:(d:InsightStore,e:Entry[])=>InsightStore){if(
 const checkEntry=(id:string,entries:Entry[])=>{if(id&&!entries.some(e=>e.id===id))throw Error("Asiento vinculado no encontrado.");};
 export const saveReminder=(s:string,r:Role,v:Reminder)=>mutate(s,r,(d,e)=>{checkEntry(v.entry,e);return {...d,reminders:d.reminders.some(x=>x.id===v.id)?d.reminders.map(x=>x.id===v.id?v:x):[v,...d.reminders]};});
 export const saveDocumentRef=(s:string,r:Role,v:DocumentRef)=>mutate(s,r,(d,e)=>{checkEntry(v.entry,e);return {...d,documents:d.documents.some(x=>x.id===v.id)?d.documents.map(x=>x.id===v.id?v:x):[v,...d.documents]};});
-export const setAlertPreferences=(s:string,r:Role,horizon:number,enabled:Source[])=>mutate(s,r,d=>({...d,horizon,enabled}));
+export const setAlertPreferences=(s:string,r:Role,horizon:number,enabled:Source[],sourceHorizons:Partial<Record<Source,number>>,kmThreshold:number)=>mutate(s,r,d=>({...d,horizon,enabled,sourceHorizons,kmThreshold}));
 export const markAlert=(s:string,r:Role,key:string,read:boolean)=>mutate(s,r,d=>({...d,read:read?[key,...d.read.filter(x=>x!==key)].slice(0,5000):d.read.filter(x=>x!==key)}));

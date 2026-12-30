@@ -1,0 +1,12 @@
+# Auditoría funcional v0.42 · Calendario y alertas
+
+Contraste de RF-078–081: 70/135 revisados (21 validados localmente, 45 parciales, 4 bloqueados, 65 pendientes). Controles suplementarios: 37 parciales y 93 abiertos.
+
+- RF-078: vistas mes, semana (lunes a domingo, incluso entre meses) y lista; filtros por fuente, prioridad y texto, detalle del módulo y eventos sin fecha. Las ocurrencias informativas no crean asientos. La zona de referencia sigue siendo Lima; se muestra la próxima recurrencia sin confirmar, no todas las futuras.
+- RF-079: primera cuota de préstamo/deuda pendiente y exigible hasta hoy. El formulario registra pago/cobro real en moneda contractual y cuenta compatible, con importe máximo de la cuota y referencia obligatoria. Previsualiza seguro, comisión, interés y capital en el orden del motor especializado. Se relee versión y saldo bajo Web Locks, se aplica la validación de periodo abierto y se publica un solo asiento. Reintento idéntico devuelve el mismo registro; cambios de saldo obligan a refrescar. Reversión desde Préstamos/Deudas. No hace transferencias bancarias. Los pagos de otras fuentes y fechas siguen en el módulo especializado.
+- RF-080: fecha, kilómetros y fuentes existentes; se separan alerta leída de obligación resuelta. La clave de lectura incorpora estado de severidad: una transición a vencida vuelve a requerir atención. Las marcas con formato anterior se conservan en almacenamiento, pero no se aplican a la nueva clave.
+- RF-081: anticipación general/de fuente, habilitación por fuente y umbral de kilómetros de 1 a 10000. Configuración local del espacio; lectura no individual por usuario. No hay worker, entrega automática externa, horario silencioso ni canales reales.
+- Sin infraestructura adicional, datos reales ni MySQL. La autorización robusta, preferencia individual y persistencia multiusuario siguen pendientes; no se simula un proveedor externo.
+
+## Pruebas
+191/191 pruebas automatizadas; tres nuevas: semana bisiesta, umbrales/lectura por severidad, y pago de cuota 550 con abono 200 (saldo 350), idempotencia, concurrencia lógica, exceso, cuenta inválida, reversión y reconstrucción. ESLint, TypeScript y build aprobados. Chromium: mes/semana/lista, preferencias persistidas, marca leída sin asiento, abono desde alertas con una sola operación, alerta reabierta por cambio de saldo, recarga e integridad; calendario y modal a 320/390 px sin desbordamiento.

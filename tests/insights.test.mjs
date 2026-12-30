@@ -55,3 +55,37 @@ test("rangos, proyección hipotética y CSV seguro",()=>{
  assert.deepEqual(monthRange("2026-11","2027-01"),["2026-11","2026-12","2027-01"]);assert.deepEqual(monthRange("2026-11","2029-01"),[]);assert.deepEqual(monthRange("2026-12","2026-11"),[]);assert.equal(monthEnd("2028-02"),"2028-02-29");
  assert.deepEqual(cashScenario(10000,3000,2000,6),{monthly:1000,end:16000});assert.equal(cashScenario(0,-1,0,6),null);assert.equal(csvCell("=1+2"),'"\'=1+2"');
 });
+
+test("anticipaciones por origen, umbral de km y lectura independiente de resolución",async()=>{
+ const {alertStatus,alertReadKey}=await import("../app/lib/insights.ts");
+ const settings=saveInsights({...emptyInsights,horizon:30,sourceHorizons:{manual:1,vehiculos:2},kmThreshold:250});
+ const dated={id:"reminder:test",source:"manual",title:"Recordatorio",date:"2026-12-25",detail:"Prueba"};
+ const km={id:"service:test",source:"vehiculos",title:"Aceite",date:"",detail:"Por km",kmRemaining:300};
+ assert.equal(alertEvents([dated,km],settings,today).length,0);
+ assert.equal(alertStatus({...km,kmRemaining:200},settings,today),"Atención");
+ assert.equal(alertStatus({...km,kmRemaining:-1},settings,today),"Vencido");
+ const dueToday={...dated,date:today};const read=alertReadKey(dueToday,settings,today);
+ assert.notEqual(read,alertReadKey(dueToday,settings,"2026-12-24"));
+ assert.equal(alertEvents([dueToday],{...settings,read:[read]},today).length,1);
+ assert.deepEqual(decodeInsights(JSON.stringify(settings)),settings);
+ assert.throws(()=>saveInsights({...settings,sourceHorizons:{manual:0}}));assert.throws(()=>saveInsights({...settings,kmThreshold:10001}));
+ assert.deepEqual(decodeInsights(JSON.stringify(emptyInsights)),emptyInsights);
+});
+test("pago desde agenda: aplica solo a primera cuota, reintento, saldo cambiado y reversión",async()=>{
+ const {firstAgendaLoanDue,quoteAgendaLoan,buildAgendaLoanPayment}=await import("../app/lib/agenda-payment.ts");
+ const {reverseLoanEntry,loanSchedule}=await import("../app/lib/loans.ts");
+ const {decodeEntries}=await import("../app/lib/ledger.ts");
+ const l=buildLoanOpening("local-loan-agenda",date,"Prueba","Efectivo",{direction:"received",party:"Ficticio",principal:110000,annualRate:0,method:"simple",frequency:"daily",count:2,fee:0,insurance:0},c,today);
+ const events=buildAgenda({...base,entries:[l]});
+ assert.equal(events.filter(e=>e.loanDue).length,1);const expected=firstAgendaLoanDue(l.id,[l],today);
+ assert.equal(expected.pending,55000);assert.equal(quoteAgendaLoan(expected,"200",[l],today).remaining,35000);
+ const p=buildAgendaLoanPayment("local-loan-agenda-pay",expected,today,"Efectivo","200","FICTICIO",[l],c,today);
+ assert.equal(loanSchedule(l,[p,l])[0].pending,35000);
+ assert.deepEqual(buildAgendaLoanPayment(p.id,expected,today,"Efectivo","200","FICTICIO",[p,l],c,today),p);
+ assert.throws(()=>buildAgendaLoanPayment("local-loan-agenda-stale",expected,today,"Efectivo","200","FICTICIO",[p,l],c,today),/cambió/);
+ assert.throws(()=>quoteAgendaLoan(expected,"551",[l],today),/supera/);
+ assert.throws(()=>buildAgendaLoanPayment("local-loan-agenda-bad",expected,today,"No existe","200","FICTICIO",[l],c,today));
+ assert.equal(buildAgenda({...base,entries:[p,l]}).find(e=>e.loanDue).amount,35000);
+ const r=reverseLoanEntry(p,"local-loan-agenda-rev",[p,l]);assert.equal(firstAgendaLoanDue(l.id,[r,p,l],today).pending,55000);
+ assert.deepEqual(decodeEntries(JSON.stringify([r,p,l]),c),[r,p,l]);
+});

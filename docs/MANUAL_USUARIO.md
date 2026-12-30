@@ -1,4 +1,4 @@
-# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.41)
+# Finanzas Gliwy 3.0 — Manual de usuario de la demostración (v0.42)
 
 ## 1. Antes de comenzar
 Abre https://finanzas-gliwy-3.vercel.app/ desde un navegador actualizado. La aplicación es una demostración web, con datos ficticios y almacenamiento local por navegador y origen. No ingreses datos reales, claves SOL, contraseñas, CVV o números completos de tarjetas. El acceso Google/Apple está preparado pero apagado; el dashboard no requiere sesión real. No hay sincronización entre dispositivos, ni pagos, facturación fiscal o declaraciones automáticas. Los datos se pueden perder al limpiar el navegador; descarga copias periódicas.
@@ -162,3 +162,8 @@ Al repartir un ingreso o gasto entre dos a cinco cuentas, completa el total PEN,
 - Vender: precio bruto total, unidades (si es lote), comisión retenida y motivo/referencia. Las unidades restantes conservan costo proporcional por acumulación en centavos; la última venta recupera todo el saldo. El importe recibido es bruto menos comisión. No se confunde venta bruta con ganancia.
 - Valorar: indica fuente manual y valor total de las unidades vigentes en esa fecha. No genera asiento. Si cambia la cantidad, la valoración anterior deja de aplicarse al saldo; el sistema utiliza el valor libro hasta obtener otra valoración.
 - Revertir desde Patrimonio conserva el asiento previo e invierte los efectos. Las garantías activas deben liberarse desde Deudas antes de cualquier venta, incluso parcial. El texto libre de restricción solo informa. La baja sin venta de un lote no está habilitada.
+
+### Calendario y alertas — v0.42
+- En Calendario alterna Mes, Semana y Lista. La semana empieza el lunes e incluye días de meses contiguos. Selecciona un día para filtrar; los eventos sin fecha se muestran aparte.
+- Desde la primera cuota exigible de un préstamo o deuda, pulsa Registrar pago/cobro. Ingresa el importe real (máximo saldo de esa cuota), cuenta en moneda contractual y referencia. Revisa distribución por componentes y confirma que la operación ya ocurrió. No envía dinero. Si cambió la cuota, vuelve a abrir el formulario. Para cuotas futuras, otras fechas, tarjetas o documentos comerciales, usa el módulo de origen.
+- En Alertas > Preferencias elige anticipación general, habilita módulos, umbral por km y excepciones de anticipación por fuente; un campo vacío hereda el general. Marcar leída no afecta el saldo. Una nueva severidad genera una lectura pendiente; las marcas guardadas con el formato anterior no se reutilizan.
